@@ -1,15 +1,18 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
-import { Text } from '@/components/ui/Text';
+import { Text, TextInput } from '@/components/ui/Text';
+import { AppScreen } from '@/components/AppScreen';
 import { Colors } from '@/constants/colors';
-import { AuthButton, AuthDivider, AuthField, AuthLayout, AuthLegalLinks, AuthLink, AuthNotice, AuthSwitch, GoogleAuthButton, OtpCodeField } from '@/components/auth/AuthLayout';
+import { AuthButton, AuthDivider, AuthLegalLinks, AuthLink, AuthNotice, AuthSwitch, GoogleAuthButton } from '@/components/auth/AuthLayout';
 import { checkPhoneAccount, exchangeFirebasePhoneIdentity, loginWithGoogle, normalizePhoneInput, signupWithEmail } from '@/utils/authApi';
 import { useFirebasePhoneOtp } from '@/utils/useFirebasePhoneOtp';
 import { login } from '@/utils/authStore';
+import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+
+const GREEN = '#103D30';
 
 export default function SignupScreen() {
   useAppLanguage();
@@ -76,104 +79,102 @@ export default function SignupScreen() {
     if (router.canGoBack()) router.back();
     else router.replace('/login');
   };
-
+  const ready = !!name.trim() && (mode === 'email' ? !!email.trim() && !!password : !!phone.trim());
   const verifying = mode === 'phone' && !!phoneOtp.challenge;
   const busy = loading || phoneOtp.busy;
+  const label = verifying ? 'VERIFY' : mode === 'phone' ? 'SEND OTP' : 'CREATE ACCOUNT';
+  const muted = verifying ? phoneOtp.code.length < 6 : !ready;
+  const resendOff = phoneOtp.busy || phoneOtp.resendSeconds > 0;
 
   return (
-    <AuthLayout
-      eyebrow="LEMONTRIP / CREATE ACCOUNT"
-      title={verifying ? 'Verify your number' : 'Create your account'}
-      subtitle={verifying ? `Enter the six-digit code sent to ${normalizePhoneInput(phone) ?? phone}.` : 'Sign up to continue your journey'}
-      onBack={handleBack}>
-      {!phoneOtp.challenge ? (
-        <>
-          <AuthField
-            label="Full name"
-            value={name}
-            placeholder="Your full name"
-            onChangeText={(value) => { setName(value); if (errors.name) setErrors((current) => ({ ...current, name: '' })); }}
-            error={errors.name}
-            autoCapitalize="words"
-            icon="person-outline"
-          />
-          <AuthField
-            label="Email or mobile number"
-            value={mode === 'email' ? email : phone}
-            placeholder="you@example.com or 98765 43210"
-            onChangeText={(value) => {
-              setNotice(null);
-              setVerificationSent(false);
-              const phoneMode = Boolean(value.trim()) && /^[+\d\s()-]+$/.test(value.trim());
-              setMode(phoneMode ? 'phone' : 'email');
-              if (phoneMode) {
-                setPhone(value);
-                if (errors.phone) setErrors((current) => ({ ...current, phone: '' }));
-              } else {
-                setEmail(value);
-                if (errors.email) setErrors((current) => ({ ...current, email: '' }));
-              }
-              if (phoneOtp.challenge) void phoneOtp.reset();
-            }}
-            error={mode === 'phone' ? errors.phone : errors.email}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            icon={mode === 'phone' ? 'call-outline' : 'mail-outline'}
-          />
-        </>
-      ) : null}
-
-      {mode === 'phone' && phoneOtp.challenge ? (
-        <>
-          <OtpCodeField value={phoneOtp.code} onChangeText={phoneOtp.setCode} error={phoneOtp.error} />
-          <View style={styles.otpActions}>
-            <TouchableOpacity accessibilityRole="button" onPress={() => void phoneOtp.reset()}><Text style={styles.otpActionText}>Edit phone</Text></TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" disabled={phoneOtp.busy || phoneOtp.resendSeconds > 0} onPress={() => { const number = normalizePhoneInput(phone); if (number) void phoneOtp.sendCode(number); }}>
-              <Text style={[styles.otpActionText, (phoneOtp.busy || phoneOtp.resendSeconds > 0) && styles.otpActionDisabled]}>{phoneOtp.resendSeconds > 0 ? `Resend in ${phoneOtp.resendSeconds}s` : 'Resend code'}</Text>
-            </TouchableOpacity>
-          </View>
-        </>
-      ) : null}
-
-      {mode === 'phone' && !phoneOtp.challenge && Platform.OS === 'web' ? <View id="lemontrip-phone-recaptcha" style={styles.recaptcha} /> : null}
-      {mode === 'phone' && !phoneOtp.challenge ? <AuthNotice>We’ll send an SMS to verify your number. Standard messaging rates may apply.</AuthNotice> : null}
-      {mode === 'phone' && phoneOtp.error && !phoneOtp.challenge ? <AuthNotice tone="error">{phoneOtp.error}</AuthNotice> : null}
-      {mode === 'phone' && phoneOtp.errorCode === 'PHONE_ACCOUNT_EXISTS' ? <AuthLink onPress={() => router.replace('/login')}>Sign in to your existing account</AuthLink> : null}
-
-      {mode === 'email' ? (
-        <AuthField
-          label="Password"
-          value={password}
-          placeholder="Create a password"
-          onChangeText={(value) => { setPassword(value); if (errors.password) setErrors((current) => ({ ...current, password: '' })); }}
-          error={errors.password}
-          hint="Use at least 8 characters."
-          secure={!showPassword}
-          onToggleSecure={() => setShowPassword((visible) => !visible)}
-          autoCapitalize="none"
-          icon="lock-closed-outline"
-        />
-      ) : null}
-
-      {mode === 'email' && notice ? <AuthNotice tone={notice.tone}>{notice.message}</AuthNotice> : null}
-      {mode === 'email' && verificationSent ? <AuthButton label="Continue to sign in" onPress={() => router.replace('/login')} /> :
-        <AuthButton label={mode === 'phone' && !phoneOtp.challenge ? 'Send OTP' : mode === 'phone' ? 'Verify' : 'Create account'} loading={busy} onPress={() => void validateAndSignup()} />}
-
-      {!phoneOtp.challenge ? (
-        <>
-          <AuthDivider />
-          <GoogleAuthButton label="Sign up with Google" onSuccess={async (idToken) => { await login(await loginWithGoogle(idToken, 'signup')); router.replace('/(tabs)/home'); }} />
-          <AuthLegalLinks onTerms={() => router.push('/terms' as Href)} onPrivacy={() => router.push('/privacy' as Href)} />
-          <AuthSwitch prompt="Already have an account?" action="Log in" onPress={() => router.replace('/login')} />
-        </>
-      ) : null}
-    </AuthLayout>
+    <AppScreen headerTone="light" edges={[]}>
+      <View style={s.root}>
+        <View pointerEvents="none" style={s.skyline}>
+          <Image source={require('../../assets/images/Global Landmarks in Green Silhouette.png')} resizeMode="contain" style={s.skylineImg} />
+        </View>
+        <KeyboardAvoidingView style={s.kav} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
+            <View style={s.column}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={verifying ? 'Edit mobile number' : 'Close'} onPress={verifying ? () => void phoneOtp.reset() : handleBack} style={s.close}>
+                <Ionicons name={verifying ? 'arrow-back' : 'close'} size={verifying ? 24 : 26} color={verifying ? GREEN : Colors.textDark} />
+              </TouchableOpacity>
+              <Text accessibilityRole="header" style={s.title}>{verifying ? 'Verify Your Mobile Number' : 'Create Your Account'}</Text>
+              <View style={s.form}>
+                {verifying ? (
+                  <>
+                    <Text style={s.sub}>OTP has been sent to your mobile number</Text>
+                    <TextInput accessibilityLabel="Enter OTP" value={phoneOtp.code} onChangeText={phoneOtp.setCode} placeholder="Enter OTP" placeholderTextColor={Colors.textLight} keyboardType="number-pad" maxLength={6} textContentType="oneTimeCode" autoComplete="sms-otp" autoFocus style={s.input} />
+                    {phoneOtp.error ? <Text accessibilityRole="alert" style={s.err}>{phoneOtp.error}</Text> : null}
+                    <TouchableOpacity accessibilityRole="button" disabled={resendOff} onPress={() => { const n = normalizePhoneInput(phone); if (n) void phoneOtp.sendCode(n); }}>
+                      <Text style={[s.resend, resendOff && s.resendOff]}>{phoneOtp.resendSeconds > 0 ? `Resend in ${phoneOtp.resendSeconds}s` : 'Resend OTP'}</Text>
+                    </TouchableOpacity>
+                  </>
+                ) : (
+                  <>
+                    <TextInput accessibilityLabel="Full name" value={name} placeholder="Enter Full Name" placeholderTextColor={Colors.textLight} autoCapitalize="words" onChangeText={(v) => { setName(v); if (errors.name) setErrors((c) => ({ ...c, name: '' })); }} style={[s.input, !!errors.name && s.inputErr]} />
+                    {errors.name ? <Text accessibilityRole="alert" style={s.err}>{errors.name}</Text> : null}
+                    <TextInput accessibilityLabel="Email or mobile number" value={mode === 'email' ? email : phone} placeholder="Enter Email or Mobile Number" placeholderTextColor={Colors.textLight} autoCapitalize="none" keyboardType="email-address" style={[s.input, !!(mode === 'phone' ? errors.phone : errors.email) && s.inputErr]}
+                      onChangeText={(v) => {
+                        setNotice(null); setVerificationSent(false);
+                        const phoneMode = Boolean(v.trim()) && /^[+\d\s()-]+$/.test(v.trim());
+                        setMode(phoneMode ? 'phone' : 'email');
+                        if (phoneMode) { setPhone(v); if (errors.phone) setErrors((c) => ({ ...c, phone: '' })); }
+                        else { setEmail(v); if (errors.email) setErrors((c) => ({ ...c, email: '' })); }
+                        if (phoneOtp.challenge) void phoneOtp.reset();
+                      }} />
+                    {(mode === 'phone' ? errors.phone : errors.email) ? <Text accessibilityRole="alert" style={s.err}>{mode === 'phone' ? errors.phone : errors.email}</Text> : null}
+                    {mode === 'email' ? (
+                      <>
+                        <View style={s.pwWrap}>
+                          <TextInput accessibilityLabel="Password" value={password} placeholder="Create a Password (min 8 characters)" placeholderTextColor={Colors.textLight} autoCapitalize="none" secureTextEntry={!showPassword} onChangeText={(v) => { setPassword(v); if (errors.password) setErrors((c) => ({ ...c, password: '' })); }} style={s.pwInput} />
+                          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Show password" onPress={() => setShowPassword((x) => !x)} style={s.eye}><Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={Colors.textLight} /></TouchableOpacity>
+                        </View>
+                        {errors.password ? <Text accessibilityRole="alert" style={s.err}>{errors.password}</Text> : null}
+                      </>
+                    ) : null}
+                    {mode === 'phone' && Platform.OS === 'web' ? <View id="lemontrip-phone-recaptcha" style={s.recaptcha} /> : null}
+                    {mode === 'phone' && phoneOtp.error ? <AuthNotice tone="error">{phoneOtp.error}</AuthNotice> : null}
+                    {mode === 'phone' && phoneOtp.errorCode === 'PHONE_ACCOUNT_EXISTS' ? <AuthLink onPress={() => router.replace('/login')}>Sign in to your existing account</AuthLink> : null}
+                    {mode === 'email' && notice ? <AuthNotice tone={notice.tone}>{notice.message}</AuthNotice> : null}
+                  </>
+                )}
+                {mode === 'email' && verificationSent ? <AuthButton label="CONTINUE TO LOG IN" plain onPress={() => router.replace('/login')} /> : <AuthButton label={label} plain muted={muted} loading={busy} onPress={() => void validateAndSignup()} />}
+                {!verifying ? (
+                  <>
+                    <AuthDivider />
+                    <View style={s.icons}><GoogleAuthButton compact label="Sign up with Google" onSuccess={async (idToken) => { await login(await loginWithGoogle(idToken, 'signup')); router.replace('/(tabs)/home'); }} /></View>
+                    <AuthLegalLinks onTerms={() => router.push('/terms' as Href)} onPrivacy={() => router.push('/privacy' as Href)} />
+                    <AuthSwitch prompt="Already have an account?" action="Log in" onPress={() => router.replace('/login')} />
+                  </>
+                ) : null}
+              </View>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </View>
+    </AppScreen>
   );
 }
 
-const styles = StyleSheet.create({
-  otpActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
-  otpActionText: { color: Colors.primary, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, paddingVertical: 6 },
-  otpActionDisabled: { color: Colors.textLight },
-  recaptcha: { minHeight: 78, alignItems: 'flex-start', marginBottom: 12 },
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#FFFFFF' },
+  kav: { flex: 1, backgroundColor: 'transparent' },
+  skyline: { position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', aspectRatio: 2172 / 724 },
+  skylineImg: { width: '100%', height: '100%' },
+  scroll: { flexGrow: 1, paddingBottom: 140 },
+  column: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 20 },
+  close: { width: 44, height: 44, marginTop: 10, marginLeft: -8, alignItems: 'center', justifyContent: 'center' },
+  title: { fontFamily: 'Inter-Bold', fontSize: 22, color: Colors.textDark, textAlign: 'center', marginTop: 40 },
+  sub: { fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.textLight, textAlign: 'center', marginBottom: 16 },
+  form: { marginTop: 32 },
+  input: { minHeight: 54, borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', paddingHorizontal: 14, fontFamily: 'Inter-Regular', fontSize: 15, color: Colors.textDark, marginBottom: 14 },
+  inputErr: { borderColor: '#D64545' },
+  pwWrap: { minHeight: 54, flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', marginBottom: 14 },
+  pwInput: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, fontFamily: 'Inter-Regular', fontSize: 15, color: Colors.textDark },
+  eye: { paddingHorizontal: 14, height: 54, alignItems: 'center', justifyContent: 'center' },
+  err: { fontFamily: 'Inter-Regular', fontSize: 12, color: '#D64545', marginTop: -8, marginBottom: 12 },
+  resend: { fontFamily: 'Inter-SemiBold', fontSize: 14, color: GREEN, marginBottom: 14 },
+  resendOff: { color: Colors.textLight },
+  recaptcha: { minHeight: 0, alignItems: 'flex-start', marginBottom: 0 },
+  icons: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16 },
 });

@@ -150,13 +150,13 @@ export function OtpCodeField({ value, onChangeText, error }: { value: string; on
   );
 }
 
-export function AuthButton({ label, onPress, loading = false, disabled = false }: { label: string; onPress: () => void; loading?: boolean; disabled?: boolean }) {
+export function AuthButton({ label, onPress, loading = false, disabled = false, muted = false, plain = false }: { label: string; onPress: () => void; loading?: boolean; disabled?: boolean; muted?: boolean; plain?: boolean }) {
   const off = loading || disabled;
   return (
-    <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: off, busy: loading }} disabled={off} onPress={onPress} activeOpacity={0.85} style={[styles.primaryButton, off && styles.primaryButtonOff]}>
+    <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: off, busy: loading }} disabled={off} onPress={onPress} activeOpacity={0.85} style={[styles.primaryButton, muted && styles.primaryButtonMuted, off && styles.primaryButtonOff]}>
       {loading ? <ActivityIndicator color={Colors.white} /> : null}
       <Text style={styles.primaryButtonText}>{loading ? 'Please wait…' : label}</Text>
-      {!loading ? <View style={styles.arrowCircle}><Ionicons name="arrow-forward" size={18} color={Colors.primaryDark} /></View> : null}
+      {!loading && !plain ? <View style={styles.arrowCircle}><Ionicons name="arrow-forward" size={18} color={Colors.primaryDark} /></View> : null}
     </TouchableOpacity>
   );
 }
@@ -198,7 +198,7 @@ function GoogleLogo() {
   );
 }
 
-export function GoogleAuthButton({ label, onSuccess }: { label: string; onSuccess: (idToken: string) => Promise<void> }) {
+export function GoogleAuthButton({ label, onSuccess, compact = false }: { label: string; onSuccess: (idToken: string) => Promise<void>; compact?: boolean }) {
   const clientIds = {
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim(),
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim(),
@@ -212,18 +212,18 @@ export function GoogleAuthButton({ label, onSuccess }: { label: string; onSucces
 
   if (!configured) {
     return (
-      <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: true }} disabled style={[styles.googleButton, styles.googleButtonDisabled]}>
+      <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: true }} disabled style={[styles.googleButton, compact && styles.googleRound, styles.googleButtonDisabled]}>
         <View style={styles.googleMark}><GoogleLogo /></View>
-        <Text style={styles.googleButtonText}>Google sign-in not configured</Text>
+        <Text style={[styles.googleButtonText, compact && styles.googleHidden]}>Google sign-in not configured</Text>
       </TouchableOpacity>
     );
   }
 
-  if (Platform.OS === 'web') return <ConfiguredGoogleAuthButton label={label} onSuccess={onSuccess} {...clientIds} />;
-  return <NativeGoogleAuthButton label={label} onSuccess={onSuccess} />;
+  if (Platform.OS === 'web') return <ConfiguredGoogleAuthButton label={label} onSuccess={onSuccess} compact={compact} {...clientIds} />;
+  return <NativeGoogleAuthButton label={label} onSuccess={onSuccess} compact={compact} />;
 }
 
-function NativeGoogleAuthButton({ label, onSuccess }: { label: string; onSuccess: (idToken: string) => Promise<void> }) {
+function NativeGoogleAuthButton({ label, onSuccess, compact }: { label: string; onSuccess: (idToken: string) => Promise<void>; compact?: boolean }) {
   const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState('');
 
@@ -245,9 +245,9 @@ function NativeGoogleAuthButton({ label, onSuccess }: { label: string; onSuccess
 
   return (
     <View>
-      <TouchableOpacity accessibilityRole="button" disabled={loading} onPress={() => void startGoogleAuth()} style={[styles.googleButton, loading && styles.googleButtonDisabled]}>
+      <TouchableOpacity accessibilityRole="button" disabled={loading} onPress={() => void startGoogleAuth()} style={[styles.googleButton, compact && styles.googleRound, loading && styles.googleButtonDisabled]}>
         <View style={styles.googleMark}><GoogleLogo /></View>
-        <Text style={styles.googleButtonText}>{loading ? 'Connecting to Google…' : label}</Text>
+        <Text style={[styles.googleButtonText, compact && styles.googleHidden]}>{loading ? 'Connecting to Google…' : label}</Text>
       </TouchableOpacity>
       {authError ? <Text accessibilityRole="alert" style={styles.googleError}>{authError}</Text> : null}
     </View>
@@ -260,12 +260,14 @@ function ConfiguredGoogleAuthButton({
   webClientId,
   iosClientId,
   androidClientId,
+  compact,
 }: {
   label: string;
   onSuccess: (idToken: string) => Promise<void>;
   webClientId?: string;
   iosClientId?: string;
   androidClientId?: string;
+  compact?: boolean;
 }) {
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
     webClientId,
@@ -310,9 +312,9 @@ function ConfiguredGoogleAuthButton({
 
   return (
     <View>
-      <TouchableOpacity accessibilityRole="button" disabled={!request || loading} onPress={() => void startGoogleAuth()} style={[styles.googleButton, (!request || loading) && styles.googleButtonDisabled]}>
+      <TouchableOpacity accessibilityRole="button" disabled={!request || loading} onPress={() => void startGoogleAuth()} style={[styles.googleButton, compact && styles.googleRound, (!request || loading) && styles.googleButtonDisabled]}>
         <View style={styles.googleMark}><GoogleLogo /></View>
-        <Text style={styles.googleButtonText}>{!request ? 'Preparing Google sign-in…' : loading ? 'Connecting to Google…' : label}</Text>
+        <Text style={[styles.googleButtonText, compact && styles.googleHidden]}>{!request ? 'Preparing Google sign-in…' : loading ? 'Connecting to Google…' : label}</Text>
       </TouchableOpacity>
       {authError ? <Text accessibilityRole="alert" style={styles.googleError}>{authError}</Text> : null}
     </View>
@@ -392,6 +394,7 @@ const styles = StyleSheet.create({
   otpHidden: { position: 'absolute', width: 1, height: 1, opacity: 0 },
   primaryButton: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: Ui.radius.button, backgroundColor: '#103D30' },
   primaryButtonOff: { opacity: 0.6 },
+  primaryButtonMuted: { backgroundColor: '#8E8E8E' },
   primaryButtonText: { color: Colors.white, fontFamily: INTER.extrabold, fontSize: TextSize.bodyLarge },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 16 },
   divider: { flex: 1, height: 1, backgroundColor: Colors.border },
@@ -406,6 +409,8 @@ const styles = StyleSheet.create({
   noticeText: { flex: 1, color: Colors.textDark, fontFamily: INTER.regular, fontSize: TextSize.caption, lineHeight: 18 },
   googleButton: { minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, borderWidth: 1, borderColor: Colors.borderStrong, borderRadius: Ui.radius.button, backgroundColor: Colors.surface },
   googleButtonDisabled: { opacity: 0.55 },
+  googleRound: { width: 56, minHeight: 56, borderRadius: 28, paddingHorizontal: 0, alignSelf: 'center' },
+  googleHidden: { display: 'none' },
   googleError: { color: Colors.error, fontFamily: INTER.regular, fontSize: TextSize.body, lineHeight: 19, marginTop: 6, textAlign: 'center' },
   googleMark: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
   googleMarkText: { color: Colors.googleBlue, fontFamily: INTER.extrabold, fontSize: TextSize.title },
