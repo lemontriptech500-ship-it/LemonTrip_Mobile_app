@@ -51,7 +51,7 @@ export default function WalletScreen() {
   return (
     <AppScreen edges={['top']} headerTone="light">
       <View style={s.root}>
-        <View pointerEvents="none" style={[s.skyline, { bottom: insets.bottom + 72 }]}><Image source={WALLET_HERO} resizeMode="contain" style={s.skylineImg} /></View>
+        <View pointerEvents="none" style={[s.skyline, { bottom: insets.bottom + 56 }]}><Image source={WALLET_HERO} resizeMode="contain" style={s.skylineImg} /></View>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={s.backButton} activeOpacity={0.8}>
           <Ionicons name="arrow-back" size={22} color={BRAND} />
@@ -60,7 +60,7 @@ export default function WalletScreen() {
         <View style={s.backButton} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 170 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
           {/* Wallet banner hidden (commented, not deleted)
           <View style={s.bannerWrap}>
@@ -95,7 +95,7 @@ export default function WalletScreen() {
             <Text style={s.cardTitle}>Manage Your Payments</Text>
             {paymentLinks.map((item, index) => (
               <TouchableOpacity key={item.title} accessibilityRole="button" accessibilityLabel={item.title} onPress={() => (item.route === 'web' ? void openWebsite() : go(item.route))} activeOpacity={0.75} style={[s.row, index < paymentLinks.length - 1 && s.divider]}>
-                <View style={s.iconCircle}><Ionicons name={item.icon} size={30} color="#4A4A4A" /></View>
+                <View style={s.iconCircle}><Ionicons name={item.icon} size={26} color="#4A4A4A" /></View>
                 <View style={s.flex}>
                   <Text style={s.rowTitle}>{item.title}</Text>
                 </View>
@@ -132,7 +132,7 @@ const s = StyleSheet.create({
   bannerTitle: { fontFamily: INTER.extrabold, color: Colors.white, fontSize: TextSize.displaySmall },
   bannerText: { fontFamily: INTER.regular, color: Colors.white, fontSize: TextSize.body, lineHeight: 18, marginTop: 4 },
 
-  balance: { marginHorizontal: 16, marginTop: 16, marginBottom: 22, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#7FB59F' },
+  balance: { marginHorizontal: 16, marginTop: 8, marginBottom: 12, padding: 14, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#7FB59F' },
   balanceHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   label: { fontFamily: INTER.bold, color: '#000000', fontSize: TextSize.micro, letterSpacing: 2 },
@@ -148,8 +148,8 @@ const s = StyleSheet.create({
 
   card: { marginHorizontal: 16, marginBottom: 14, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
   cardTitle: { fontFamily: INTER.extrabold, color: '#000000', fontSize: TextSize.title, marginBottom: 8 },
-  row: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
-  iconCircle: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
+  row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
+  iconCircle: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   rowTitle: { fontFamily: INTER.bold, color: '#000000', fontSize: TextSize.bodyLarge },
   rowDetail: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 17, marginTop: 2 },
   body: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 18 },
