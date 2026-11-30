@@ -1,3 +1,4 @@
+import { Lato_400Regular, Lato_700Bold, Lato_900Black, useFonts } from '@expo-google-fonts/lato';
 import { useAppLanguage } from '@/utils/intl';
 import { getAppLocale } from '@/utils/intl';
 import { Action, Copy, Empty, FeatureScreen, Field, Panel, Row } from '@/components/FeatureScreen';
@@ -143,25 +144,30 @@ function CouponsView({ code, onChangeCode, note, busy, onCheck }: { code: string
 }
 function PaymentStatusView({ reference, onChangeReference }: { reference: string; onChangeReference: (value: string) => void }) {
   return (
-    <BrandedPage hideBanner banner={PAYMENT_BANNER} title="Payment status" subtitle="Keep every payment clear and easy to follow." eyebrow="LEMONTRIP WALLET">
-      <PromoBanner title="Know where your payment stands" text="Check the status of your payments anytime." />
-      <View style={pm.card}>
-        <Text style={pm.addTitle}>Check a payment</Text>
-        <Text style={pm.fieldLabel}>Payment reference</Text>
-        <View style={pm.amountWrap}>
-          <Ionicons name="document-text-outline" size={22} color={BRAND} />
-          <TextInput value={reference} onChangeText={onChangeReference} accessibilityLabel="Payment reference" autoCorrect={false} placeholder="Enter reference from your payment receipt" placeholderTextColor={Colors.textLight} style={pm.amountInput} />
+    <WalletShell title="Payment Status">
+      <View style={wl.couponBanner}>
+        <View style={pm.flex}>
+          <Text style={[wl.secureTitle, { fontFamily: LATO.extrabold, fontSize: 20, lineHeight: 26 }]}>Know where your payment stands</Text>
+          <Text style={[wl.secureBody, { fontFamily: LATO.regular }]}>Check the status of your payments anytime.</Text>
         </View>
-        <Text style={pm.addNote}>No verified payment result is available on this device. Contact support with your reference for help.</Text>
-        <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/contact')} activeOpacity={0.85} style={pm.emptyButton}>
-          <Text style={pm.emptyButtonText}>Contact payment support</Text>
+        <View style={wl.couponArt}><Ionicons name="card" size={40} color={GREEN_UI} /></View>
+      </View>
+      <View style={wl.optCard}>
+        <Text style={[wl.optTitle, { fontFamily: LATO.extrabold, fontSize: 21, marginBottom: 14 }]}>Check a payment</Text>
+        <Text style={{ fontFamily: LATO.bold, fontSize: 15, color: Colors.textDark, marginBottom: 8 }}>Payment reference</Text>
+        <View style={wl.codeWrap}>
+          <Ionicons name="document-text-outline" size={24} color="#6B6B6B" />
+          <TextInput value={reference} onChangeText={onChangeReference} accessibilityLabel="Payment reference" autoCorrect={false} placeholder="Enter reference from your payment receipt" placeholderTextColor={Colors.textLight} style={[pm.amountInput, { fontFamily: LATO.regular }]} />
+        </View>
+        <Text style={[wl.secureBody, { fontFamily: LATO.regular, marginTop: 12 }]}>No verified payment result is available on this device. Contact support with your reference for help.</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/contact' as never)} activeOpacity={0.85} style={[wl.darkBtn, { marginBottom: 14 }]}>
+          <Text style={wl.darkBtnText}>Contact payment support</Text>
           <Ionicons name="arrow-forward" size={20} color={Colors.white} />
         </TouchableOpacity>
       </View>
-    </BrandedPage>
+    </WalletShell>
   );
 }
-
 type TransactionItem = { id: string; description: string; amount: number; status: string; date: string };
 
 function TransactionsView({ signedIn, items }: { signedIn: boolean; items: TransactionItem[]; error: string }) {
@@ -195,9 +201,11 @@ function TransactionsView({ signedIn, items }: { signedIn: boolean; items: Trans
   );
 }
 const GREEN_UI = '#2E9E44';
+const LATO = { regular: 'Lato_400Regular', medium: 'Lato_400Regular', bold: 'Lato_700Bold', extrabold: 'Lato_900Black' } as const;
 const WALLET_ART = require('../../../assets/images/Green Wallet and Travel Finance Icons.png');
 
 function WalletShell({ title, children }: { title: string; children: React.ReactNode }) {
+  useFonts({ Lato_400Regular, Lato_700Bold, Lato_900Black });
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/wallet' as never));
   return (
     <AppScreen headerTone="light" edges={['top']}>
@@ -222,20 +230,20 @@ const wl = StyleSheet.create({
   art: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   topBar: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, backgroundColor: Colors.surface },
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  topTitle: { flex: 1, textAlign: 'center', fontFamily: INTER.bold, fontSize: 17, color: Colors.textDark },
+  topTitle: { flex: 1, textAlign: 'center', fontFamily: LATO.bold, fontSize: 17, color: Colors.textDark },
   scroll: { flexGrow: 1, paddingBottom: 160 },
   column: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 12 },
   secureCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 18, borderWidth: 1.5, borderColor: GREEN_UI, backgroundColor: Colors.surface },
   secureSep: { width: 1, alignSelf: 'stretch', backgroundColor: Colors.border },
-  secureTitle: { fontFamily: INTER.bold, fontSize: 15, color: Colors.textDark },
-  secureBody: { fontFamily: INTER.regular, fontSize: 13, lineHeight: 19, color: Colors.textLight, marginTop: 3 },
+  secureTitle: { fontFamily: LATO.bold, fontSize: 15, color: Colors.textDark },
+  secureBody: { fontFamily: LATO.regular, fontSize: 13, lineHeight: 19, color: Colors.textLight, marginTop: 3 },
   optCard: { marginTop: 16, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 6, borderRadius: 22, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
-  optTitle: { fontFamily: INTER.bold, fontSize: 18, color: Colors.textDark, marginBottom: 6 },
+  optTitle: { fontFamily: LATO.bold, fontSize: 18, color: Colors.textDark, marginBottom: 6 },
   optRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   optIcon: { width: 36, alignItems: 'center' },
   optText: { flex: 1, minHeight: 62, flexDirection: 'row', alignItems: 'center' },
   optDivider: { borderBottomWidth: 1, borderBottomColor: Colors.border },
-  optName: { flex: 1, fontFamily: INTER.bold, fontSize: 15, color: Colors.textDark },
+  optName: { flex: 1, fontFamily: LATO.bold, fontSize: 15, color: Colors.textDark },
   couponBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, borderWidth: 1.5, borderColor: GREEN_UI, backgroundColor: Colors.surface },
   couponArt: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E6F4EA' },
   codeWrap: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
@@ -243,11 +251,11 @@ const wl = StyleSheet.create({
   pairBtn: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 24 },
   pairDark: { backgroundColor: BRAND },
   pairOutline: { borderWidth: 1.5, borderColor: BRAND, backgroundColor: Colors.surface },
-  outlineBtnText: { fontFamily: INTER.bold, fontSize: 14, color: BRAND },
+  outlineBtnText: { fontFamily: LATO.bold, fontSize: 14, color: BRAND },
   centerCard: { marginTop: 80, alignItems: 'center', padding: 24, borderRadius: 22, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
-  centerTitle: { fontFamily: INTER.bold, fontSize: 18, color: Colors.textDark, marginTop: 18, textAlign: 'center' },
+  centerTitle: { fontFamily: LATO.bold, fontSize: 18, color: Colors.textDark, marginTop: 18, textAlign: 'center' },
   darkBtn: { minHeight: 48, marginTop: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 28, borderRadius: 24, backgroundColor: BRAND },
-  darkBtnText: { fontFamily: INTER.bold, fontSize: 15, color: Colors.white },
+  darkBtnText: { fontFamily: LATO.bold, fontSize: 15, color: Colors.white },
 });
 
 const pm = StyleSheet.create({
