@@ -16,6 +16,7 @@ import { Colors } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 
 // Wallet pages use the same slightly smaller type scale as Explore.
@@ -206,11 +207,12 @@ const WALLET_ART = require('../../../assets/images/Green Wallet and Travel Finan
 
 function WalletShell({ title, children }: { title: string; children: React.ReactNode }) {
   useFonts({ Lato_400Regular, Lato_700Bold, Lato_900Black });
+  const insets = useSafeAreaInsets();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/wallet' as never));
   return (
     <AppScreen headerTone="light" edges={['top']}>
       <View style={wl.page}>
-        <View pointerEvents="none" style={wl.artWrap}><Image source={WALLET_ART} resizeMode="cover" style={wl.art} /></View>
+        <View pointerEvents="none" style={[wl.artWrap, { bottom: insets.bottom }]}><Image source={WALLET_ART} resizeMode="cover" style={wl.art} /></View>
         <View style={wl.topBar}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={wl.back}><Ionicons name="arrow-back" size={26} color={GREEN_UI} /></TouchableOpacity>
           <Text accessibilityRole="header" style={wl.topTitle}>{title}</Text>
@@ -230,20 +232,20 @@ const wl = StyleSheet.create({
   art: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   topBar: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, backgroundColor: Colors.surface },
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  topTitle: { flex: 1, textAlign: 'center', fontFamily: LATO.bold, fontSize: 17, color: Colors.textDark },
+  topTitle: { flex: 1, textAlign: 'center', fontFamily: LATO.bold, fontSize: 16, color: Colors.textDark },
   scroll: { flexGrow: 1, paddingBottom: 160 },
   column: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 12 },
   secureCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 18, borderWidth: 1.5, borderColor: GREEN_UI, backgroundColor: Colors.surface },
   secureSep: { width: 1, alignSelf: 'stretch', backgroundColor: Colors.border },
-  secureTitle: { fontFamily: LATO.bold, fontSize: 15, color: Colors.textDark },
-  secureBody: { fontFamily: LATO.regular, fontSize: 13, lineHeight: 19, color: Colors.textLight, marginTop: 3 },
+  secureTitle: { fontFamily: LATO.bold, fontSize: 14, color: Colors.textDark },
+  secureBody: { fontFamily: LATO.regular, fontSize: 12, lineHeight: 19, color: Colors.textLight, marginTop: 3 },
   optCard: { marginTop: 16, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 6, borderRadius: 22, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
-  optTitle: { fontFamily: LATO.bold, fontSize: 18, color: Colors.textDark, marginBottom: 6 },
+  optTitle: { fontFamily: LATO.bold, fontSize: 17, color: Colors.textDark, marginBottom: 6 },
   optRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   optIcon: { width: 36, alignItems: 'center' },
   optText: { flex: 1, minHeight: 62, flexDirection: 'row', alignItems: 'center' },
   optDivider: { borderBottomWidth: 1, borderBottomColor: Colors.border },
-  optName: { flex: 1, fontFamily: LATO.bold, fontSize: 15, color: Colors.textDark },
+  optName: { flex: 1, fontFamily: LATO.bold, fontSize: 14, color: Colors.textDark },
   couponBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, borderWidth: 1.5, borderColor: GREEN_UI, backgroundColor: Colors.surface },
   couponArt: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E6F4EA' },
   codeWrap: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
@@ -253,7 +255,7 @@ const wl = StyleSheet.create({
   pairOutline: { borderWidth: 1.5, borderColor: BRAND, backgroundColor: Colors.surface },
   outlineBtnText: { fontFamily: LATO.bold, fontSize: 14, color: BRAND },
   centerCard: { marginTop: 80, alignItems: 'center', padding: 24, borderRadius: 22, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
-  centerTitle: { fontFamily: LATO.bold, fontSize: 18, color: Colors.textDark, marginTop: 18, textAlign: 'center' },
+  centerTitle: { fontFamily: LATO.bold, fontSize: 17, color: Colors.textDark, marginTop: 18, textAlign: 'center' },
   darkBtn: { minHeight: 48, marginTop: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 28, borderRadius: 24, backgroundColor: BRAND },
   darkBtnText: { fontFamily: LATO.bold, fontSize: 15, color: Colors.white },
 });

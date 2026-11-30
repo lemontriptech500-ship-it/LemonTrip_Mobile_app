@@ -10,6 +10,7 @@ import { login } from '@/utils/authStore';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 const GREEN = '#103D30';
@@ -79,6 +80,7 @@ export default function SignupScreen() {
     if (router.canGoBack()) router.back();
     else router.replace('/login');
   };
+  const insets = useSafeAreaInsets();
   const ready = !!name.trim() && (mode === 'email' ? !!email.trim() && !!password : !!phone.trim());
   const verifying = mode === 'phone' && !!phoneOtp.challenge;
   const busy = loading || phoneOtp.busy;
@@ -89,7 +91,7 @@ export default function SignupScreen() {
   return (
     <AppScreen headerTone="light" edges={[]}>
       <View style={s.root}>
-        <View pointerEvents="none" style={s.skyline}>
+        <View pointerEvents="none" style={[s.skyline, { bottom: insets.bottom }]}>
           <Image source={require('../../assets/images/Global Landmarks in Green Silhouette.png')} resizeMode="contain" style={s.skylineImg} />
         </View>
         <KeyboardAvoidingView style={s.kav} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -164,13 +166,13 @@ const s = StyleSheet.create({
   scroll: { flexGrow: 1, paddingBottom: 140 },
   column: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 20 },
   close: { width: 44, height: 44, marginTop: 10, marginLeft: -8, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Inter-Bold', fontSize: 22, color: Colors.textDark, textAlign: 'center', marginTop: 40 },
+  title: { fontFamily: 'Inter-Bold', fontSize: 21, color: Colors.textDark, textAlign: 'center', marginTop: 40 },
   sub: { fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.textLight, textAlign: 'center', marginBottom: 16 },
   form: { marginTop: 32 },
-  input: { minHeight: 54, borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', paddingHorizontal: 14, fontFamily: 'Inter-Regular', fontSize: 15, color: Colors.textDark, marginBottom: 14 },
+  input: { minHeight: 54, borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', paddingHorizontal: 14, fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.textDark, marginBottom: 14 },
   inputErr: { borderColor: '#D64545' },
   pwWrap: { minHeight: 54, flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', marginBottom: 14 },
-  pwInput: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, fontFamily: 'Inter-Regular', fontSize: 15, color: Colors.textDark },
+  pwInput: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.textDark },
   eye: { paddingHorizontal: 14, height: 54, alignItems: 'center', justifyContent: 'center' },
   err: { fontFamily: 'Inter-Regular', fontSize: 12, color: '#D64545', marginTop: -8, marginBottom: 12 },
   resend: { fontFamily: 'Inter-SemiBold', fontSize: 14, color: GREEN, marginBottom: 14 },
