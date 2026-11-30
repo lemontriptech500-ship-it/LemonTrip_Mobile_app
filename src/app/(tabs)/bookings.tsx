@@ -18,7 +18,7 @@ import { Image, ImageBackground, Platform, RefreshControl, ScrollView, StyleShee
 import { requestPinWidget } from 'react-native-android-widget';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const INTER = { regular: 'Inter-Regular', medium: 'Inter-Medium', semibold: 'Inter-SemiBold', bold: 'Inter-Bold', extrabold: 'Inter-ExtraBold' } as const;
+const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 const QUICK_ACTIONS: { label: string; icon: React.ComponentProps<typeof Ionicons>['name']; route: string }[] = [
   { label: 'Book Flights', icon: 'airplane-outline', route: '/(tabs)/explore/flights' },
   { label: 'Book Hotels', icon: 'business-outline', route: '/(tabs)/explore/hotels' },

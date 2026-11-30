@@ -41,7 +41,7 @@ type AuthFieldProps = {
 
 /* ---------- layout ---------- */
 
-const INTER = { regular: 'Inter-Regular', medium: 'Inter-Medium', semibold: 'Inter-SemiBold', bold: 'Inter-Bold', extrabold: 'Inter-ExtraBold' } as const;
+const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 const HERO = require('../../../assets/images/Hot Air Balloons Over Mountain Lake.png');
 const LOGO = require('../../../assets/images/Glossy Lemon Trip Logo.png');
 

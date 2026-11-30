@@ -91,7 +91,7 @@ export default function SignupScreen() {
   return (
     <AppScreen headerTone="light" edges={[]}>
       <View style={s.root}>
-        <View pointerEvents="none" style={[s.skyline, { bottom: insets.bottom }]}>
+        <View pointerEvents="none" style={[s.skyline, { bottom: Math.max(insets.bottom, 48) }]}>
           <Image source={require('../../assets/images/Global Landmarks in Green Silhouette.png')} resizeMode="contain" style={s.skylineImg} />
         </View>
         <KeyboardAvoidingView style={s.kav} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -166,16 +166,16 @@ const s = StyleSheet.create({
   scroll: { flexGrow: 1, paddingBottom: 140 },
   column: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 20 },
   close: { width: 44, height: 44, marginTop: 10, marginLeft: -8, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Inter-Bold', fontSize: 21, color: Colors.textDark, textAlign: 'center', marginTop: 40 },
-  sub: { fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.textLight, textAlign: 'center', marginBottom: 16 },
+  title: { fontFamily: 'Lato-Bold', fontSize: 21, color: Colors.textDark, textAlign: 'center', marginTop: 40 },
+  sub: { fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textLight, textAlign: 'center', marginBottom: 16 },
   form: { marginTop: 32 },
-  input: { minHeight: 54, borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', paddingHorizontal: 14, fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.textDark, marginBottom: 14 },
+  input: { minHeight: 54, borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', paddingHorizontal: 14, fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark, marginBottom: 14 },
   inputErr: { borderColor: '#D64545' },
   pwWrap: { minHeight: 54, flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', marginBottom: 14 },
-  pwInput: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.textDark },
+  pwInput: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark },
   eye: { paddingHorizontal: 14, height: 54, alignItems: 'center', justifyContent: 'center' },
-  err: { fontFamily: 'Inter-Regular', fontSize: 12, color: '#D64545', marginTop: -8, marginBottom: 12 },
-  resend: { fontFamily: 'Inter-SemiBold', fontSize: 14, color: GREEN, marginBottom: 14 },
+  err: { fontFamily: 'Lato-Regular', fontSize: 12, color: '#D64545', marginTop: -8, marginBottom: 12 },
+  resend: { fontFamily: 'Lato-Bold', fontSize: 14, color: GREEN, marginBottom: 14 },
   resendOff: { color: Colors.textLight },
   recaptcha: { minHeight: 0, alignItems: 'flex-start', marginBottom: 0 },
   icons: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16 },

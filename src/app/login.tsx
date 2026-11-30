@@ -98,7 +98,7 @@ export default function LoginScreen() {
   return (
     <AppScreen headerTone="light" edges={[]}>
       <View style={s.root}>
-        <View pointerEvents="none" style={[s.skyline, { bottom: insets.bottom }]}>
+        <View pointerEvents="none" style={[s.skyline, { bottom: Math.max(insets.bottom, 48) }]}>
           <Image source={require('../../assets/images/Global Landmarks in Green Silhouette.png')} resizeMode="contain" style={s.skylineImg} />
         </View>
         <KeyboardAvoidingView style={s.kav} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -185,31 +185,31 @@ const s = StyleSheet.create({
   kav: { flex: 1, backgroundColor: 'transparent' },
   skyline: { position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', aspectRatio: 2172 / 724 },
   skylineImg: { width: '100%', height: '100%' },
-  emailInput: { minHeight: 54, borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', paddingHorizontal: 14, fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.textDark, marginBottom: 14 },
+  emailInput: { minHeight: 54, borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', paddingHorizontal: 14, fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark, marginBottom: 14 },
   mobileLink: { alignSelf: 'center', paddingVertical: 14, marginTop: 4 },
-  mobileLinkText: { fontFamily: 'Inter-SemiBold', fontSize: 14, color: GREEN },
+  mobileLinkText: { fontFamily: 'Lato-Bold', fontSize: 14, color: GREEN },
   scroll: { flexGrow: 1, paddingBottom: 140 },
   column: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 20 },
   close: { width: 44, height: 44, marginTop: 10, marginLeft: -8, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Inter-Bold', fontSize: 21, color: Colors.textDark, textAlign: 'center', marginTop: 56 },
-  sub: { fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.textLight, textAlign: 'center', marginTop: 8 },
+  title: { fontFamily: 'Lato-Bold', fontSize: 21, color: Colors.textDark, textAlign: 'center', marginTop: 56 },
+  sub: { fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textLight, textAlign: 'center', marginTop: 8 },
   form: { marginTop: 36 },
   phoneWrap: { minHeight: 54, flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: Colors.surface, marginBottom: 14 },
   cc: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
   flag: { width: 28, height: 20, borderRadius: 2, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border },
-  ccText: { fontFamily: 'Inter-SemiBold', fontSize: 14, color: Colors.textDark },
+  ccText: { fontFamily: 'Lato-Bold', fontSize: 14, color: Colors.textDark },
   sep: { width: 1, height: 26, backgroundColor: Colors.border },
-  phoneInput: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.textDark },
-  otpInput: { minHeight: 54, borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: Colors.surface, paddingHorizontal: 14, fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.textDark, marginBottom: 14 },
+  phoneInput: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark },
+  otpInput: { minHeight: 54, borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: Colors.surface, paddingHorizontal: 14, fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark, marginBottom: 14 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  muted: { fontFamily: 'Inter-Regular', fontSize: 13, color: Colors.textLight },
-  timer: { fontFamily: 'Inter-SemiBold', fontSize: 13, color: Colors.textDark },
-  resend: { fontFamily: 'Inter-Bold', fontSize: 14, color: GREEN, marginBottom: 28 },
+  muted: { fontFamily: 'Lato-Regular', fontSize: 13, color: Colors.textLight },
+  timer: { fontFamily: 'Lato-Bold', fontSize: 13, color: Colors.textDark },
+  resend: { fontFamily: 'Lato-Bold', fontSize: 14, color: GREEN, marginBottom: 28 },
   resendOff: { color: Colors.textLight },
-  err: { fontFamily: 'Inter-Regular', fontSize: 12, color: Colors.error, marginBottom: 10 },
+  err: { fontFamily: 'Lato-Regular', fontSize: 12, color: Colors.error, marginBottom: 10 },
   recaptcha: { minHeight: 0, alignItems: 'flex-start', marginBottom: 0 },
   icons: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16 },
   round: { width: 56, height: 56, borderRadius: 28, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center' },
-  referral: { fontFamily: 'Inter-SemiBold', fontSize: 13, color: Colors.textDark, textAlign: 'center', marginTop: 22 },
-  referralStrong: { color: GREEN, fontFamily: 'Inter-Bold' },
+  referral: { fontFamily: 'Lato-Bold', fontSize: 13, color: Colors.textDark, textAlign: 'center', marginTop: 22 },
+  referralStrong: { color: GREEN, fontFamily: 'Lato-Bold' },
 });
