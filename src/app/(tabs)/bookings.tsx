@@ -16,6 +16,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Image, ImageBackground, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { requestPinWidget } from 'react-native-android-widget';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const INTER = { regular: 'Inter-Regular', medium: 'Inter-Medium', semibold: 'Inter-SemiBold', bold: 'Inter-Bold', extrabold: 'Inter-ExtraBold' } as const;
 const QUICK_ACTIONS: { label: string; icon: React.ComponentProps<typeof Ionicons>['name']; route: string }[] = [
@@ -36,6 +37,7 @@ const statusTabs: { key: StatusFilter; label: string }[] = [
 
 export default function BookingsScreen() {
   useAppLanguage();
+  const insets = useSafeAreaInsets();
   const bookings = useBookings();
   const [refreshing, setRefreshing] = useState(false);
   const [addingWidget, setAddingWidget] = useState(false);
@@ -85,14 +87,14 @@ export default function BookingsScreen() {
 
   return (
     <AppScreen edges={['top']} headerTone="light">
+      <View style={styles.root}>
+      {bookings.length === 0 ? <View pointerEvents="none" style={[styles.artWrap, { bottom: insets.bottom }]}><Image source={require('../../../assets/images/Green Wallet and Travel Finance Icons.png')} resizeMode="contain" style={styles.artImg} /></View> : null}
       <View style={styles.topBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home' as never))} style={styles.topBtn}>
-          <Ionicons name="arrow-back" size={22} color={Colors.textDark} />
+          <Ionicons name="arrow-back" size={24} color="#1E8E3E" />
         </TouchableOpacity>
         <Text style={styles.topTitle}>My Trips</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as never)} style={[styles.topBtn, styles.topBtnTint]}>
-          <Ionicons name="settings-outline" size={20} color={Colors.primary} />
-        </TouchableOpacity>
+        <View style={styles.topBtn} />
       </View>
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -208,16 +210,17 @@ export default function BookingsScreen() {
             </>
           ) : (
             <View style={styles.emptyCard}>
-              <View style={styles.emptyIcon}><Ionicons name="airplane-outline" size={30} color={Colors.primaryDark} /></View>
-              <Text style={styles.emptyTitle}>Your next journey could start here</Text>
+              <Ionicons name="airplane-outline" size={44} color="#6B6B6B" />
+              <Text style={styles.emptyTitle}>No trips yet</Text>
               <Text style={styles.emptyText}>You do not have any bookings yet. Explore flights, hotels and experiences to plan your next adventure.</Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/(tabs)/explore' as never)} style={styles.emptyBtn}>
                 <Text style={styles.emptyBtnText}>Explore journeys</Text>
                 <Ionicons name="arrow-forward" size={18} color={Colors.white} />
               </TouchableOpacity>
-            </View>
-          )}
+            </View>          )}
 
+    {bookings.length > 0 ? (
+    <>
     {/* Widget banner */}
     <View style={styles.widgetWrap}>
           <ImageBackground source={require('../../../assets/images/Mediterranean Travel App Escape.png')} style={styles.widgetCard} imageStyle={styles.widgetCardImage} resizeMode="cover">
@@ -248,8 +251,11 @@ export default function BookingsScreen() {
               <Text style={styles.helpSub}>Your LemonTrip travel details stay organized in one place.</Text>
             </View>
           </View>
+    </>
+    ) : null}
         </View>
       </ScrollView>
+      </View>
     </AppScreen>
   );
 }
@@ -270,17 +276,17 @@ const styles = StyleSheet.create({
   widgetSub: { fontFamily: INTER.regular, fontSize: 11, lineHeight: 16, color: Colors.textDark, marginTop: 4 },
   addBtn: { alignSelf: 'flex-start', marginTop: 12, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 20, backgroundColor: Colors.primary },
   addBtnText: { fontFamily: INTER.bold, fontSize: 12, color: Colors.white },
-  topBar: { backgroundColor: Colors.surface, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 16 },
+  topBar: { backgroundColor: '#FFFFFF', paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 16 },
   topBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   topBtnTint: { backgroundColor: Colors.successSoft },
-  topTitle: { flex: 1, fontFamily: INTER.bold, fontSize: TextSize.title, color: '#103D30' },
-  emptyCard: { ...Ui.card, marginHorizontal: 10, marginBottom: Ui.space.section, alignItems: 'center', padding: 18, borderRadius: 24 },
+  topTitle: { flex: 1, textAlign: 'center', fontFamily: INTER.bold, fontSize: TextSize.title, color: '#000000' },
+  emptyCard: { ...Ui.card, backgroundColor: '#FFFFFF', marginTop: 90, marginHorizontal: 24, marginBottom: Ui.space.section, alignItems: 'center', padding: 20, borderRadius: 24 },
   filterEmpty: { ...Ui.card, marginHorizontal: 10, alignItems: 'center', gap: 6, padding: 18, borderRadius: 24 },
   cardBase: { marginHorizontal: 10, borderRadius: 22 },
   emptyIcon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E3F0EA' },
-  emptyTitle: { fontFamily: INTER.bold, fontSize: 16, color: Colors.primaryDark, textAlign: 'center', marginTop: 12 },
+  emptyTitle: { fontFamily: INTER.bold, fontSize: 16, color: '#000000', textAlign: 'center', marginTop: 12 },
   emptyText: { fontFamily: INTER.regular, fontSize: 12, lineHeight: 17, color: Colors.textLight, textAlign: 'center', marginTop: 6 },
-  emptyBtn: { alignSelf: 'stretch', minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16, borderRadius: 16, backgroundColor: '#103D30' },
+  emptyBtn: { alignSelf: 'stretch', minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16, borderRadius: 999, backgroundColor: '#103D30' },
   emptyBtnText: { fontFamily: INTER.bold, fontSize: 13, color: Colors.white },
   sectionTitle: { fontFamily: INTER.extrabold, fontSize: TextSize.title, color: Colors.primaryDark, marginHorizontal: 14, marginTop: 8, marginBottom: 10 },
   quickCard: { ...Ui.card, marginHorizontal: 10, marginBottom: Ui.space.section, flexDirection: 'row', gap: 8, padding: 10, borderRadius: 22 },
@@ -316,4 +322,7 @@ const styles = StyleSheet.create({
   right: { alignItems: 'flex-end' },
   price: { fontFamily: INTER.extrabold, fontSize: 15, color: Colors.primaryDark },
   noticeGap: { marginTop: 4 },
+  root: { flex: 1, backgroundColor: '#FFFFFF' },
+  artWrap: { position: 'absolute', left: 0, right: 0, width: '100%', aspectRatio: 3.2 },
+  artImg: { width: '100%', height: '100%' },
 });

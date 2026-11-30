@@ -11,6 +11,7 @@ import { loadWallet, type WalletData } from '@/utils/featureApi';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator, Image, ImageBackground, Linking, ScrollView, StyleSheet, View } from 'react-native';
 
 // Inter (static weights, loaded in app/_layout.tsx).
@@ -36,6 +37,7 @@ const paymentLinks: { title: string; icon: IconName; route: string }[] = [
 
 export default function WalletScreen() {
   useAppLanguage();
+  const insets = useSafeAreaInsets();
   const user = useAuth(); const [wallet, setWallet] = useState<{ actor: string; data: WalletData } | null>(null); const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
   const [hidden, setHidden] = useState(false);
   useEffect(() => { let active = true; if (!user || !process.env.EXPO_PUBLIC_WALLET_API_URL) return; void Promise.resolve().then(() => { if (active) setLoading(true); return loadWallet(); }).then(data => { if (active) setWallet({ actor: user.id, data }); }).catch(cause => { if (active) setError(cause instanceof Error ? cause.message : 'Wallet unavailable.'); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [user]);
@@ -49,7 +51,7 @@ export default function WalletScreen() {
   return (
     <AppScreen edges={['top']} headerTone="light">
       <View style={s.root}>
-        <View pointerEvents="none" style={s.skyline}><Image source={WALLET_HERO} resizeMode="contain" style={s.skylineImg} /></View>
+        <View pointerEvents="none" style={[s.skyline, { bottom: insets.bottom + 56 }]}><Image source={WALLET_HERO} resizeMode="contain" style={s.skylineImg} /></View>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={s.backButton} activeOpacity={0.8}>
           <Ionicons name="arrow-back" size={22} color={BRAND} />
@@ -58,7 +60,7 @@ export default function WalletScreen() {
         <View style={s.backButton} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 170 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
           {/* Wallet banner hidden (commented, not deleted)
           <View style={s.bannerWrap}>
@@ -93,7 +95,7 @@ export default function WalletScreen() {
             <Text style={s.cardTitle}>Manage Your Payments</Text>
             {paymentLinks.map((item, index) => (
               <TouchableOpacity key={item.title} accessibilityRole="button" accessibilityLabel={item.title} onPress={() => (item.route === 'web' ? void openWebsite() : go(item.route))} activeOpacity={0.75} style={[s.row, index < paymentLinks.length - 1 && s.divider]}>
-                <View style={s.iconCircle}><Ionicons name={item.icon} size={30} color="#4A4A4A" /></View>
+                <View style={s.iconCircle}><Ionicons name={item.icon} size={26} color="#4A4A4A" /></View>
                 <View style={s.flex}>
                   <Text style={s.rowTitle}>{item.title}</Text>
                 </View>
@@ -119,7 +121,7 @@ const s = StyleSheet.create({
 
   header: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#FFFFFF' },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  headerTitle: { fontFamily: INTER.bold, flex: 1, color: '#000000', fontSize: TextSize.heading, textAlign: 'center' },
+  headerTitle: { fontFamily: INTER.bold, flex: 1, color: '#000000', fontSize: TextSize.title, textAlign: 'center' },
   gearButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: Colors.surfaceMuted },
 
   bannerWrap: { paddingHorizontal: 16, marginTop: 14, marginBottom: 14 },
@@ -130,7 +132,7 @@ const s = StyleSheet.create({
   bannerTitle: { fontFamily: INTER.extrabold, color: Colors.white, fontSize: TextSize.displaySmall },
   bannerText: { fontFamily: INTER.regular, color: Colors.white, fontSize: TextSize.body, lineHeight: 18, marginTop: 4 },
 
-  balance: { marginHorizontal: 16, marginTop: 16, marginBottom: 22, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#7FB59F' },
+  balance: { marginHorizontal: 16, marginTop: 8, marginBottom: 12, padding: 14, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#7FB59F' },
   balanceHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   label: { fontFamily: INTER.bold, color: '#000000', fontSize: TextSize.micro, letterSpacing: 2 },
@@ -145,10 +147,10 @@ const s = StyleSheet.create({
   errorText: { flex: 1, fontFamily: INTER.medium, fontSize: TextSize.caption, lineHeight: 17, color: Colors.error },
 
   card: { marginHorizontal: 16, marginBottom: 14, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
-  cardTitle: { fontFamily: INTER.extrabold, color: '#000000', fontSize: TextSize.heading, marginBottom: 8 },
-  row: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
-  iconCircle: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
-  rowTitle: { fontFamily: INTER.bold, color: '#000000', fontSize: TextSize.title },
+  cardTitle: { fontFamily: INTER.extrabold, color: '#000000', fontSize: TextSize.title, marginBottom: 8 },
+  row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
+  iconCircle: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
+  rowTitle: { fontFamily: INTER.bold, color: '#000000', fontSize: TextSize.bodyLarge },
   rowDetail: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 17, marginTop: 2 },
   body: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 18 },
 
