@@ -51,7 +51,7 @@ export default function WalletScreen() {
   return (
     <AppScreen edges={['top']} headerTone="light">
       <View style={s.root}>
-        <View pointerEvents="none" style={[s.skyline, { bottom: insets.bottom }]}><Image source={WALLET_HERO} resizeMode="contain" style={s.skylineImg} /></View>
+        <View pointerEvents="none" style={[s.skyline, { bottom: insets.bottom + 72 }]}><Image source={WALLET_HERO} resizeMode="contain" style={s.skylineImg} /></View>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={s.backButton} activeOpacity={0.8}>
           <Ionicons name="arrow-back" size={22} color={BRAND} />

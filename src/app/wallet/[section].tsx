@@ -148,14 +148,14 @@ function PaymentStatusView({ reference, onChangeReference }: { reference: string
     <WalletShell title="Payment Status">
       <View style={wl.couponBanner}>
         <View style={pm.flex}>
-          <Text style={[wl.secureTitle, { fontFamily: LATO.extrabold, fontSize: 20, lineHeight: 26 }]}>Know where your payment stands</Text>
+          <Text style={[wl.secureTitle, { fontFamily: LATO.bold, fontSize: 14, lineHeight: 20 }]}>Know where your payment stands</Text>
           <Text style={[wl.secureBody, { fontFamily: LATO.regular }]}>Check the status of your payments anytime.</Text>
         </View>
         <View style={wl.couponArt}><Ionicons name="card" size={40} color={GREEN_UI} /></View>
       </View>
       <View style={wl.optCard}>
-        <Text style={[wl.optTitle, { fontFamily: LATO.extrabold, fontSize: 21, marginBottom: 14 }]}>Check a payment</Text>
-        <Text style={{ fontFamily: LATO.bold, fontSize: 15, color: Colors.textDark, marginBottom: 8 }}>Payment reference</Text>
+        <Text style={[wl.optTitle, { fontFamily: LATO.bold, fontSize: 17, marginBottom: 14 }]}>Check a payment</Text>
+        <Text style={{ fontFamily: LATO.bold, fontSize: 14, color: Colors.textDark, marginBottom: 8 }}>Payment reference</Text>
         <View style={wl.codeWrap}>
           <Ionicons name="document-text-outline" size={24} color="#6B6B6B" />
           <TextInput value={reference} onChangeText={onChangeReference} accessibilityLabel="Payment reference" autoCorrect={false} placeholder="Enter reference from your payment receipt" placeholderTextColor={Colors.textLight} style={[pm.amountInput, { fontFamily: LATO.regular }]} />
@@ -212,7 +212,7 @@ function WalletShell({ title, children }: { title: string; children: React.React
   return (
     <AppScreen headerTone="light" edges={['top']}>
       <View style={wl.page}>
-        <View pointerEvents="none" style={[wl.artWrap, { bottom: insets.bottom }]}><Image source={WALLET_ART} resizeMode="cover" style={wl.art} /></View>
+        <View pointerEvents="none" style={[wl.artWrap, { bottom: Math.max(insets.bottom, 48) }]}><Image source={WALLET_ART} resizeMode="cover" style={wl.art} /></View>
         <View style={wl.topBar}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={wl.back}><Ionicons name="arrow-back" size={26} color={GREEN_UI} /></TouchableOpacity>
           <Text accessibilityRole="header" style={wl.topTitle}>{title}</Text>
