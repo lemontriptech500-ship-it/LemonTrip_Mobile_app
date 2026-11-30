@@ -155,7 +155,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: Colors.background },
+  safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
   page: { paddingBottom: 32 },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 10 },
 
