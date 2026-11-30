@@ -133,7 +133,7 @@ export default function ProfileScreen() {
               <Text style={styles.planTitle}>Planning a trip?</Text>
               <Text style={styles.planText}>Explore destinations, book flights, hotels and more on LemonTrip.</Text>
             </View>
-            <View style={styles.planBtn}><Text style={styles.planBtnText}>Explore Destinations</Text><Ionicons name="arrow-forward" size={14} color="#1E8E3E" /></View>
+            <View style={styles.planBtn}><Text style={styles.planBtnText}>Explore</Text><Ionicons name="arrow-forward" size={14} color="#1E8E3E" /></View>
           </TouchableOpacity>
           <Section title="My Travel" items={travelLinks} />
           <Section title="Account & Payments" items={accountLinks} />

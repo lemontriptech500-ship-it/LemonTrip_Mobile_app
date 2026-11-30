@@ -16,10 +16,10 @@ export const BRAND = '#103D30';
 // Banner artwork lives in assets/images (file name as saved in the project).
 const BANNER = require('../../../assets/images/Tropical Travel Essentials in Green.png');
 
-type Props = { banner?: ImageSourcePropType; title: string; subtitle: string; eyebrow: string; onBack?: () => void; footer?: ReactNode; hideBanner?: boolean; promo?: { title: string; text: string }; children: ReactNode };
+type Props = { banner?: ImageSourcePropType; title: string; subtitle: string; eyebrow: string; onBack?: () => void; footer?: ReactNode; hideBanner?: boolean; white?: boolean; promo?: { title: string; text: string }; children: ReactNode };
 
 /** Light header (back, title, settings) + green banner + scrolling body + optional sticky footer. */
-export function BrandedPage({ banner, title, subtitle, eyebrow, onBack, footer, hideBanner, promo, children }: Props) {
+export function BrandedPage({ banner, title, subtitle, eyebrow, onBack, footer, hideBanner, white, promo, children }: Props) {
   const insets = useSafeAreaInsets();
   const goBack = onBack ?? (() => { if (router.canGoBack()) router.back(); else router.replace('/(tabs)/profile' as Href); });
   return (
@@ -33,7 +33,7 @@ export function BrandedPage({ banner, title, subtitle, eyebrow, onBack, footer, 
           <Ionicons name="settings-outline" size={20} color={BRAND} />
         </TouchableOpacity>
       </View>
-      <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={[s.flex, white && { backgroundColor: Colors.surface }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 28 }}>
           <View style={s.content}>
             {promo ? <InfoBanner title={promo.title} text={promo.text} /> : null}
