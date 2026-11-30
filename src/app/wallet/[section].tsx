@@ -75,35 +75,42 @@ function AddMoneyView({ amount, onChangeAmount, note, busy, onContinue }: { amou
   const off = busy || !amount.trim();
   const good = note.startsWith('Payment verified');
   return (
-    <BrandedPage hideBanner banner={WALLET_BANNER} title="Add money" subtitle="Keep every payment clear and easy to follow." eyebrow="LEMONTRIP WALLET">
-      <PromoBanner title="Top up in a few taps" text="Add money to your wallet securely and book faster." />
-      <View style={pm.card}>
-        <Text style={pm.addTitle}>How much would you like to add?</Text>
-        <Text style={pm.fieldLabel}>Amount (INR)</Text>
-        <View style={pm.amountWrap}>
-          <Text style={pm.rupee}>₹</Text>
-          <TextInput value={amount} onChangeText={onChangeAmount} accessibilityLabel="Amount (INR)" keyboardType="decimal-pad" placeholder="Enter amount" placeholderTextColor={Colors.textLight} style={pm.amountInput} />
+    <WalletShell title="Add Money">
+      <View style={wl.couponBanner}>
+        <View style={pm.flex}>
+          <Text style={[wl.secureTitle, { fontFamily: LATO.bold, fontSize: 15, lineHeight: 21 }]}>Top up in a few taps</Text>
+          <Text style={[wl.secureBody, { fontFamily: LATO.regular }]}>Add money to your wallet securely and book faster.</Text>
         </View>
-        <Text style={pm.addNote}>Wallet top-ups are processed in Razorpay test mode. Your balance changes only after payment verification.</Text>
+        <View style={wl.couponArt}><Ionicons name="wallet" size={38} color={GREEN_UI} /></View>
+      </View>
+      <View style={wl.optCard}>
+        <Text style={[wl.optTitle, { fontFamily: LATO.bold }]}>How much would you like to add?</Text>
+        <Text style={[wl.secureTitle, { fontFamily: LATO.bold, fontSize: 14, marginBottom: 8 }]}>Amount (INR)</Text>
+        <View style={wl.codeWrap}>
+          <Text style={[wl.secureTitle, { fontFamily: LATO.bold, fontSize: 20 }]}>{'\u20B9'}</Text>
+          <TextInput value={amount} onChangeText={onChangeAmount} accessibilityLabel="Amount (INR)" keyboardType="decimal-pad" placeholder="Enter amount" placeholderTextColor={Colors.textLight} style={[pm.amountInput, { fontFamily: LATO.regular }]} />
+        </View>
+        <Text style={[wl.secureBody, { fontFamily: LATO.regular, marginTop: 12 }]}>Wallet top-ups are processed in Razorpay test mode. Your balance changes only after payment verification.</Text>
         {note ? (
           <View accessibilityRole={good ? undefined : 'alert'} style={[pm.resultNote, good ? pm.resultGood : pm.resultBad]}>
             <Ionicons name={good ? 'checkmark-circle' : 'alert-circle'} size={18} color={good ? Colors.success : Colors.error} />
-            <Text style={[pm.resultText, !good && { color: Colors.error }]}>{note}</Text>
+            <Text style={[pm.resultText, { fontFamily: LATO.regular }, !good && { color: Colors.error }]}>{note}</Text>
           </View>
         ) : null}
-        <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: off, busy }} disabled={off} onPress={onContinue} activeOpacity={0.85} style={[pm.emptyButton, pm.payButton, off && { opacity: 0.6 }]}>
-          <Text style={pm.emptyButtonText}>{busy ? 'Creating order...' : 'Continue to secure payment'}</Text>
-          <View style={pm.arrowCircle}><Ionicons name="arrow-forward" size={18} color={BRAND} /></View>
-        </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={() => router.replace('/wallet')} activeOpacity={0.85} style={pm.outlineButton}>
-          <Text style={pm.outlineText}>Access website wallet</Text>
-          <Ionicons name="arrow-forward" size={18} color={BRAND} />
-        </TouchableOpacity>
+        <View style={[wl.btnRow, { marginBottom: 12 }]}>
+          <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: off, busy }} disabled={off} onPress={onContinue} activeOpacity={0.85} style={[wl.pairBtn, wl.pairDark, off && { opacity: 0.6 }]}>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[wl.darkBtnText, { fontFamily: LATO.bold, fontSize: 14, flexShrink: 1 }]}>{busy ? 'Creating order...' : 'Continue to pay'}</Text>
+            <Ionicons name="arrow-forward" size={18} color={Colors.white} />
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.replace('/wallet')} activeOpacity={0.85} style={[wl.pairBtn, wl.pairOutline]}>
+            <Text style={[wl.outlineBtnText, { fontFamily: LATO.bold }]}>Website Wallet</Text>
+            <Ionicons name="arrow-forward" size={18} color={BRAND} />
+          </TouchableOpacity>
+        </View>
       </View>
-    </BrandedPage>
+    </WalletShell>
   );
 }
-
 function CouponsView({ code, onChangeCode, note, busy, onCheck }: { code: string; onChangeCode: (value: string) => void; note: string; busy: boolean; onCheck: () => void }) {
   const off = busy || !code.trim();
   const good = /is valid for/.test(note);
