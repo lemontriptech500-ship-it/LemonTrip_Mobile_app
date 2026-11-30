@@ -2,7 +2,7 @@ import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text, TextInput } from '@/components/ui/Text';
-import { BrandedPage, BRAND, INTER } from '@/components/account/BrandedPage';
+import { BrandedPage, BRAND } from '@/components/account/BrandedPage';
 import { Colors } from '@/constants/colors';
 import { supportContact } from '@/constants/navigation';
 import { getAccessToken, useAuth } from '@/utils/authStore';
@@ -12,6 +12,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View, type TextInputProps } from 'react-native';
 
+// Contact page uses Lato (registered in app/_layout.tsx). Lato has no Medium or SemiBold, so those map to Regular and Bold.
+const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 5000;
 
