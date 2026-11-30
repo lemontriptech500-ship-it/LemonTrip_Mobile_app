@@ -77,9 +77,6 @@ export default function WalletScreen() {
               <View style={s.flex}>
                 <View style={s.labelRow}>
                   <Text style={s.label}>AVAILABLE BALANCE</Text>
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={hidden ? 'Show balance' : 'Hide balance'} onPress={() => setHidden((v) => !v)} hitSlop={8}>
-                    <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={16} color={BRAND} />
-                  </TouchableOpacity>
                 </View>
                 {loading ? <ActivityIndicator color={BRAND} style={{ alignSelf: 'flex-start', marginTop: 12 }} /> : <Text style={s.amount} numberOfLines={1}>{hidden ? '\u2022\u2022\u2022\u2022\u2022\u2022' : amount}</Text>}
               </View>
@@ -96,7 +93,7 @@ export default function WalletScreen() {
             <Text style={s.cardTitle}>Manage Your Payments</Text>
             {paymentLinks.map((item, index) => (
               <TouchableOpacity key={item.title} accessibilityRole="button" accessibilityLabel={item.title} onPress={() => (item.route === 'web' ? void openWebsite() : go(item.route))} activeOpacity={0.75} style={[s.row, index < paymentLinks.length - 1 && s.divider]}>
-                <View style={s.iconCircle}><Ionicons name={item.icon} size={20} color={BRAND} /></View>
+                <View style={s.iconCircle}><Ionicons name={item.icon} size={30} color="#4A4A4A" /></View>
                 <View style={s.flex}>
                   <Text style={s.rowTitle}>{item.title}</Text>
                 </View>
@@ -122,7 +119,7 @@ const s = StyleSheet.create({
 
   header: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#FFFFFF' },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  headerTitle: { fontFamily: INTER.bold, flex: 1, color: Colors.textDark, fontSize: TextSize.heading, textAlign: 'center' },
+  headerTitle: { fontFamily: INTER.bold, flex: 1, color: '#000000', fontSize: TextSize.heading, textAlign: 'center' },
   gearButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: Colors.surfaceMuted },
 
   bannerWrap: { paddingHorizontal: 16, marginTop: 14, marginBottom: 14 },
@@ -136,7 +133,7 @@ const s = StyleSheet.create({
   balance: { marginHorizontal: 16, marginTop: 16, marginBottom: 22, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#7FB59F' },
   balanceHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  label: { fontFamily: INTER.bold, color: BRAND, fontSize: TextSize.micro, letterSpacing: 2 },
+  label: { fontFamily: INTER.bold, color: '#000000', fontSize: TextSize.micro, letterSpacing: 2 },
   amount: { fontFamily: INTER.extrabold, color: BRAND, fontSize: TextSize.display, marginTop: 6 },
   balanceIcon: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: '#E8F2EE' },
   note: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.body, marginTop: 6 },
@@ -148,10 +145,10 @@ const s = StyleSheet.create({
   errorText: { flex: 1, fontFamily: INTER.medium, fontSize: TextSize.caption, lineHeight: 17, color: Colors.error },
 
   card: { marginHorizontal: 16, marginBottom: 14, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
-  cardTitle: { fontFamily: INTER.extrabold, color: BRAND, fontSize: TextSize.title, marginBottom: 8 },
+  cardTitle: { fontFamily: INTER.extrabold, color: '#000000', fontSize: TextSize.heading, marginBottom: 8 },
   row: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
-  iconCircle: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: 'transparent' },
-  rowTitle: { fontFamily: INTER.bold, color: Colors.textDark, fontSize: TextSize.bodyLarge },
+  iconCircle: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
+  rowTitle: { fontFamily: INTER.bold, color: '#000000', fontSize: TextSize.title },
   rowDetail: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 17, marginTop: 2 },
   body: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 18 },
 
