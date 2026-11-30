@@ -1,4 +1,5 @@
-﻿import { useFonts } from 'expo-font';
+import { useFonts } from 'expo-font';
+import { Lato_400Regular, Lato_700Bold, Lato_900Black } from '@expo-google-fonts/lato';
 import { Stack } from 'expo-router';
 import { usePreferences } from '@/utils/preferencesStore';
 import * as SplashScreen from 'expo-splash-screen';
@@ -15,6 +16,9 @@ export default function RootLayout() {
   // immediately; font failures must not block routes or change hydration markup.
   useFonts({
     ...Ionicons.font,
+    'Lato-Regular': Lato_400Regular,
+    'Lato-Bold': Lato_700Bold,
+    'Lato-Black': Lato_900Black,
     'Inter-Regular': require('../../assets/fonts/Inter-Regular.ttf'),
     'Inter-Medium': require('../../assets/fonts/Inter-Medium.ttf'),
     'Inter-SemiBold': require('../../assets/fonts/Inter-SemiBold.ttf'),
