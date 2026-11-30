@@ -73,7 +73,7 @@ export default function ContactScreen() {
   const counter = length < MESSAGE_MIN ? `${MESSAGE_MIN - length} more to go` : `${length}/${MESSAGE_MAX}`;
 
   return (
-    <BrandedPage
+    <BrandedPage white
       hideBanner
       title="Contact support"
       subtitle="Tell us what’s going on and we’ll help."
