@@ -19,6 +19,7 @@ const BRAND = '#103D30';
 // Wallet uses the same slightly smaller type scale as Explore.
 const TextSize = { micro: 10, caption: 11, body: 13, bodyLarge: 14, title: 16, heading: 18, displaySmall: 20, display: 24 } as const;
 // Banner artwork lives in assets/images (file name as saved in the project).
+const WALLET_HERO = require('../../assets/images/Green Wallet and Travel Finance Icons.png');
 const WALLET_BANNER = require('../../assets/images/Green Wallet, Golden Rupee, Rising Flight.png');
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -48,7 +49,7 @@ export default function WalletScreen() {
   return (
     <AppScreen edges={['top']} headerTone="light">
       <View style={s.root}>
-        <View pointerEvents="none" style={s.skyline}><Image source={require('../../assets/images/Global Landmarks in Green Silhouette.png')} resizeMode="contain" style={s.skylineImg} /></View>
+        <View pointerEvents="none" style={s.skyline}><Image source={WALLET_HERO} resizeMode="contain" style={s.skylineImg} /></View>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={s.backButton} activeOpacity={0.8}>
           <Ionicons name="arrow-back" size={22} color={BRAND} />
@@ -57,7 +58,7 @@ export default function WalletScreen() {
         <View style={s.backButton} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 170 }}>
         <View style={s.content}>
           {/* Wallet banner hidden (commented, not deleted)
           <View style={s.bannerWrap}>
@@ -87,6 +88,8 @@ export default function WalletScreen() {
             <Text style={s.note}>{loading ? 'Checking your balance...' : !user ? 'Sign in to access your wallet' : verified ? 'Verified wallet balance' : 'Demo balance'}</Text>
           </View>
 
+          
+
           {error ? <View accessibilityRole="alert" style={s.error}><Ionicons name="alert-circle" size={18} color={Colors.error} /><Text style={s.errorText}>{error}</Text></View> : null}
 
           <View style={s.card}>
@@ -110,8 +113,9 @@ export default function WalletScreen() {
 
 const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
+  hero: { width: '100%', aspectRatio: 2.3, marginBottom: 14 },
   root: { flex: 1, backgroundColor: '#FFFFFF' },
-  skyline: { position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', aspectRatio: 2172 / 724 },
+  skyline: { position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', aspectRatio: 3.2 },
   skylineImg: { width: '100%', height: '100%' },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   divider: { borderBottomWidth: 1, borderBottomColor: Colors.border },
@@ -146,8 +150,8 @@ const s = StyleSheet.create({
   card: { marginHorizontal: 16, marginBottom: 14, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
   cardTitle: { fontFamily: INTER.extrabold, color: BRAND, fontSize: TextSize.title, marginBottom: 8 },
   row: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
-  iconCircle: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: Colors.surfaceMuted },
-  rowTitle: { fontFamily: INTER.bold, color: Colors.textDark, fontSize: TextSize.body },
+  iconCircle: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: 'transparent' },
+  rowTitle: { fontFamily: INTER.bold, color: Colors.textDark, fontSize: TextSize.bodyLarge },
   rowDetail: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 17, marginTop: 2 },
   body: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 18 },
 
