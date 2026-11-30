@@ -111,9 +111,9 @@ export default function SignupScreen() {
                   </>
                 ) : (
                   <>
-                    <TextInput accessibilityLabel="Full name" value={name} placeholder="Enter Full Name" placeholderTextColor={Colors.textLight} autoCapitalize="words" onChangeText={(v) => { setName(v); if (errors.name) setErrors((c) => ({ ...c, name: '' })); }} style={[s.input, !!errors.name && s.inputErr]} />
+                    <TextInput accessibilityLabel="Full name" autoComplete="name" value={name} placeholder="Enter Full Name" placeholderTextColor={Colors.textLight} autoCapitalize="words" onChangeText={(v) => { setName(v); if (errors.name) setErrors((c) => ({ ...c, name: '' })); }} style={[s.input, !!errors.name && s.inputErr]} />
                     {errors.name ? <Text accessibilityRole="alert" style={s.err}>{errors.name}</Text> : null}
-                    <TextInput accessibilityLabel="Email or mobile number" value={mode === 'email' ? email : phone} placeholder="Enter Email or Mobile Number" placeholderTextColor={Colors.textLight} autoCapitalize="none" keyboardType="email-address" style={[s.input, !!(mode === 'phone' ? errors.phone : errors.email) && s.inputErr]}
+                    <TextInput accessibilityLabel="Email or mobile number" autoComplete="email" value={mode === 'email' ? email : phone} placeholder="Enter Email or Mobile Number" placeholderTextColor={Colors.textLight} autoCapitalize="none" keyboardType="email-address" style={[s.input, !!(mode === 'phone' ? errors.phone : errors.email) && s.inputErr]}
                       onChangeText={(v) => {
                         setNotice(null); setVerificationSent(false);
                         const phoneMode = Boolean(v.trim()) && /^[+\d\s()-]+$/.test(v.trim());
@@ -126,7 +126,7 @@ export default function SignupScreen() {
                     {mode === 'email' ? (
                       <>
                         <View style={s.pwWrap}>
-                          <TextInput accessibilityLabel="Password" value={password} placeholder="Create a Password (min 8 characters)" placeholderTextColor={Colors.textLight} autoCapitalize="none" secureTextEntry={!showPassword} onChangeText={(v) => { setPassword(v); if (errors.password) setErrors((c) => ({ ...c, password: '' })); }} style={s.pwInput} />
+                          <TextInput accessibilityLabel="Password" autoComplete="new-password" value={password} placeholder="Create a Password (min 8 characters)" placeholderTextColor={Colors.textLight} autoCapitalize="none" secureTextEntry={!showPassword} onChangeText={(v) => { setPassword(v); if (errors.password) setErrors((c) => ({ ...c, password: '' })); }} style={s.pwInput} />
                           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Show password" onPress={() => setShowPassword((x) => !x)} style={s.eye}><Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={Colors.textLight} /></TouchableOpacity>
                         </View>
                         {errors.password ? <Text accessibilityRole="alert" style={s.err}>{errors.password}</Text> : null}

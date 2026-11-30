@@ -19,16 +19,19 @@ const BRAND = '#103D30';
 // Wallet uses the same slightly smaller type scale as Explore.
 const TextSize = { micro: 10, caption: 11, body: 13, bodyLarge: 14, title: 16, heading: 18, displaySmall: 20, display: 24 } as const;
 // Banner artwork lives in assets/images (file name as saved in the project).
+const WALLET_HERO = require('../../assets/images/Green Wallet and Travel Finance Icons.png');
 const WALLET_BANNER = require('../../assets/images/Green Wallet, Golden Rupee, Rising Flight.png');
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
-const paymentLinks: { title: string; detail: string; icon: IconName; route: string }[] = [
-  { title: 'Transactions', detail: 'Top-ups, bookings and refunds', icon: 'receipt-outline', route: '/wallet/transactions' },
-  { title: 'Add money', detail: 'Top up securely', icon: 'add-circle-outline', route: '/wallet/add-money' },
-  { title: 'Payment methods', detail: 'Choose how to pay', icon: 'card-outline', route: '/wallet/payment-methods' },
-  { title: 'Coupons & promo codes', detail: 'A little extra for your journey', icon: 'pricetag-outline', route: '/wallet/coupons' },
-  { title: 'Payment status', detail: 'Track a payment', icon: 'checkmark-circle-outline', route: '/wallet/payment-status' },
+const paymentLinks: { title: string; icon: IconName; route: string }[] = [
+  { title: 'Transactions', icon: 'document-text-outline', route: '/wallet/transactions' },
+  { title: 'Payment Methods', icon: 'card-outline', route: '/wallet/payment-methods' },
+  { title: 'Coupons & Promo Codes', icon: 'pricetag-outline', route: '/wallet/coupons' },
+  { title: 'Payment Status', icon: 'checkmark-circle-outline', route: '/wallet/payment-status' },
+  { title: 'View Offers', icon: 'gift-outline', route: '/offers' },
+  { title: 'Open Website Wallet', icon: 'globe-outline', route: 'web' },
+  { title: 'Wallet Support', icon: 'headset-outline', route: '/contact' },
 ];
 
 export default function WalletScreen() {
@@ -40,21 +43,22 @@ export default function WalletScreen() {
   const verified = user && wallet?.actor === user.id ? wallet.data : null;
   const go = (path: string) => router.push(path as Href);
   const goBack = () => { if (router.canGoBack()) router.back(); else router.replace('/(tabs)/home' as Href); };
-  const amount = verified ? new Intl.NumberFormat(getAppLocale(), { style: 'currency', currency: verified.currency }).format(verified.balance) : '—';
+  const DEMO_BALANCE = 2500; // TODO: remove when live balance is ready
+  const amount = verified ? new Intl.NumberFormat(getAppLocale(), { style: 'currency', currency: verified.currency }).format(verified.balance) : '\u20B9' + DEMO_BALANCE.toLocaleString('en-IN');
 
   return (
     <AppScreen edges={['top']} headerTone="light">
+      <View style={s.root}>
+        <View pointerEvents="none" style={s.skyline}><Image source={WALLET_HERO} resizeMode="contain" style={s.skylineImg} /></View>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={s.backButton} activeOpacity={0.8}>
           <Ionicons name="arrow-back" size={22} color={BRAND} />
         </TouchableOpacity>
         <Text accessibilityRole="header" style={s.headerTitle}>My Wallet</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => go('/settings')} style={s.gearButton} activeOpacity={0.8}>
-          <Ionicons name="settings-outline" size={20} color={BRAND} />
-        </TouchableOpacity>
+        <View style={s.backButton} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 170 }}>
         <View style={s.content}>
           {/* Wallet banner hidden (commented, not deleted)
           <View style={s.bannerWrap}>
@@ -77,76 +81,48 @@ export default function WalletScreen() {
                     <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={16} color={BRAND} />
                   </TouchableOpacity>
                 </View>
-                {loading ? <ActivityIndicator color={BRAND} style={{ alignSelf: 'flex-start', marginTop: 12 }} /> : <Text style={s.amount} numberOfLines={1}>{hidden && verified ? '••••••' : amount}</Text>}
+                {loading ? <ActivityIndicator color={BRAND} style={{ alignSelf: 'flex-start', marginTop: 12 }} /> : <Text style={s.amount} numberOfLines={1}>{hidden ? '\u2022\u2022\u2022\u2022\u2022\u2022' : amount}</Text>}
               </View>
-              <View style={s.balanceIcon}><Ionicons name="wallet-outline" size={26} color={BRAND} /></View>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add money" onPress={() => (user ? go('/wallet/add-money') : router.push('/login'))} style={s.balanceIcon} activeOpacity={0.8}><Ionicons name="add" size={32} color={BRAND} /></TouchableOpacity>
             </View>
-            <Text style={s.note}>{loading ? 'Checking your balance…' : !user ? 'Sign in to access your wallet' : verified ? 'Verified wallet balance' : 'Your balance is unavailable right now.'}</Text>
-            <TouchableOpacity accessibilityRole="button" onPress={() => (user ? go('/wallet/add-money') : router.push('/login'))} style={s.addButton} activeOpacity={0.85}>
-              <Text style={s.addText}>{user ? 'Add money' : 'Sign in'}</Text>
-              <View style={s.addArrow}><Ionicons name="arrow-forward" size={20} color={BRAND} /></View>
-            </TouchableOpacity>
+            <Text style={s.note}>{loading ? 'Checking your balance...' : !user ? 'Sign in to access your wallet' : verified ? 'Verified wallet balance' : 'Demo balance'}</Text>
           </View>
+
+          
 
           {error ? <View accessibilityRole="alert" style={s.error}><Ionicons name="alert-circle" size={18} color={Colors.error} /><Text style={s.errorText}>{error}</Text></View> : null}
 
           <View style={s.card}>
-            <Text style={s.cardTitle}>Manage your payments</Text>
+            <Text style={s.cardTitle}>Manage Your Payments</Text>
             {paymentLinks.map((item, index) => (
-              <TouchableOpacity key={item.title} accessibilityRole="button" accessibilityLabel={item.title} onPress={() => go(item.route)} activeOpacity={0.75} style={[s.row, index < paymentLinks.length - 1 && s.divider]}>
+              <TouchableOpacity key={item.title} accessibilityRole="button" accessibilityLabel={item.title} onPress={() => (item.route === 'web' ? void openWebsite() : go(item.route))} activeOpacity={0.75} style={[s.row, index < paymentLinks.length - 1 && s.divider]}>
                 <View style={s.iconCircle}><Ionicons name={item.icon} size={20} color={BRAND} /></View>
                 <View style={s.flex}>
                   <Text style={s.rowTitle}>{item.title}</Text>
-                  <Text style={s.rowDetail}>{item.detail}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
+                <Ionicons name="chevron-forward" size={20} color={BRAND} />
               </TouchableOpacity>
             ))}
           </View>
-
-          <View style={s.promo}>
-            <View style={s.promoCopy}>
-              <Text style={s.promoTitle}>Explore more, spend smarter!</Text>
-              <Text style={s.promoText}>Get exclusive wallet offers and cashbacks on your next trip.</Text>
-              <TouchableOpacity accessibilityRole="button" onPress={() => go('/offers')} style={s.promoButton} activeOpacity={0.85}>
-                <Text style={s.promoButtonText}>View Offers</Text>
-                <Ionicons name="arrow-forward" size={16} color={BRAND} />
-              </TouchableOpacity>
-            </View>
-            <View style={s.promoArtBox}><Image source={WALLET_BANNER} style={s.promoArt} resizeMode="cover" /></View>
-          </View>
-
-          <View style={s.card}>
-            <Text style={s.cardTitle}>Need another way to access your wallet?</Text>
-            <Text style={s.body}>View your wallet on the LemonTrip website using your website sign-in.</Text>
-            <TouchableOpacity accessibilityRole="button" onPress={() => void openWebsite()} style={s.outlineButton} activeOpacity={0.85}>
-              <Ionicons name="globe-outline" size={20} color={BRAND} /><Text style={s.outlineText}>Open website wallet</Text>
-              <Ionicons name="open-outline" size={17} color={BRAND} />
-            </TouchableOpacity>
-          </View>
-
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Wallet support" onPress={() => go('/contact')} activeOpacity={0.8} style={s.support}>
-            <View style={s.iconCircle}><Ionicons name="headset-outline" size={20} color={BRAND} /></View>
-            <View style={s.flex}>
-              <Text style={s.rowTitle}>Wallet support</Text>
-              <Text style={s.rowDetail}>Get help with your wallet, payments and refunds</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
-          </TouchableOpacity>
         </View>
       </ScrollView>
+      </View>
     </AppScreen>
   );
 }
 
 const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
+  hero: { width: '100%', aspectRatio: 2.3, marginBottom: 14 },
+  root: { flex: 1, backgroundColor: '#FFFFFF' },
+  skyline: { position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', aspectRatio: 3.2 },
+  skylineImg: { width: '100%', height: '100%' },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   divider: { borderBottomWidth: 1, borderBottomColor: Colors.border },
 
-  header: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
+  header: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#FFFFFF' },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  headerTitle: { fontFamily: INTER.bold, flex: 1, color: BRAND, fontSize: TextSize.title },
+  headerTitle: { fontFamily: INTER.bold, flex: 1, color: Colors.textDark, fontSize: TextSize.heading, textAlign: 'center' },
   gearButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: Colors.surfaceMuted },
 
   bannerWrap: { paddingHorizontal: 16, marginTop: 14, marginBottom: 14 },
@@ -157,7 +133,7 @@ const s = StyleSheet.create({
   bannerTitle: { fontFamily: INTER.extrabold, color: Colors.white, fontSize: TextSize.displaySmall },
   bannerText: { fontFamily: INTER.regular, color: Colors.white, fontSize: TextSize.body, lineHeight: 18, marginTop: 4 },
 
-  balance: { marginHorizontal: 16, marginTop: 16, marginBottom: 22, padding: 18, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  balance: { marginHorizontal: 16, marginTop: 16, marginBottom: 22, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#7FB59F' },
   balanceHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   label: { fontFamily: INTER.bold, color: BRAND, fontSize: TextSize.micro, letterSpacing: 2 },
@@ -171,11 +147,11 @@ const s = StyleSheet.create({
   error: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginBottom: 14, padding: 12, borderRadius: 14, backgroundColor: Colors.errorSoft },
   errorText: { flex: 1, fontFamily: INTER.medium, fontSize: TextSize.caption, lineHeight: 17, color: Colors.error },
 
-  card: { marginHorizontal: 16, marginBottom: 14, padding: 18, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  card: { marginHorizontal: 16, marginBottom: 14, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
   cardTitle: { fontFamily: INTER.extrabold, color: BRAND, fontSize: TextSize.title, marginBottom: 8 },
   row: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
-  iconCircle: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: Colors.surfaceMuted },
-  rowTitle: { fontFamily: INTER.bold, color: Colors.textDark, fontSize: TextSize.body },
+  iconCircle: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: 'transparent' },
+  rowTitle: { fontFamily: INTER.bold, color: Colors.textDark, fontSize: TextSize.bodyLarge },
   rowDetail: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 17, marginTop: 2 },
   body: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 18 },
 
@@ -191,6 +167,6 @@ const s = StyleSheet.create({
   outlineButton: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1, borderColor: Colors.secondary, backgroundColor: Colors.surface },
   outlineText: { fontFamily: INTER.bold, color: BRAND, fontSize: TextSize.caption },
 
-  support: { marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  support: { marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
 });
 
