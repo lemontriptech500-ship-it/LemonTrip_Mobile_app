@@ -7,6 +7,7 @@ import { APP_API_URL } from '@/utils/apiConfig';
 import { openRazorpayCheckout } from '@/utils/razorpayCheckout';
 import { RazorpayCheckoutHost } from '@/components/RazorpayCheckoutHost';
 import { BrandedPage, BRAND, INTER } from '@/components/account/BrandedPage';
+import { AppScreen } from '@/components/AppScreen';
 import { Text, TextInput } from '@/components/ui/Text';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 
@@ -14,21 +15,14 @@ import { Colors } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 
 // Wallet pages use the same slightly smaller type scale as Explore.
 const TextSize = { micro: 10, caption: 11, body: 13, bodyLarge: 14, title: 16, heading: 18, displaySmall: 20, display: 24 } as const;
 // Banner artwork lives in assets/images (file name as saved in the project).
 const PAYMENT_BANNER = require('../../../assets/images/Secure Travel Payment Illustration.png');
-const COUPON_BANNER = require('../../../assets/images/Tropical Travel Essentials in Green.png');
 const WALLET_BANNER = require('../../../assets/images/Green Wallet, Golden Rupee, Rising Flight.png');
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
-const waysToPay: { title: string; detail: string; icon: IconName; highlight?: boolean }[] = [
-  { title: 'UPI', detail: 'Available when secure checkout is connected', icon: 'phone-portrait-outline' },
-  { title: 'Credit / debit card', detail: 'Card details are handled securely by our payment provider', icon: 'card-outline' },
-  { title: 'Net banking', detail: 'Pay securely with your bank', icon: 'business-outline' },
-  { title: 'LemonTrip wallet', detail: 'Use a verified balance', icon: 'wallet-outline', highlight: true },
-];
 
 function PromoBanner({ title, text }: { title: string; text: string }) {
   return (
@@ -42,41 +36,39 @@ function PromoBanner({ title, text }: { title: string; text: string }) {
   );
 }
 
+const OPTIONS: { title: string; icon: IconName }[] = [
+  { title: 'UPI', icon: 'phone-portrait-outline' },
+  { title: 'Credit / Debit Card', icon: 'card-outline' },
+  { title: 'Net Banking', icon: 'business-outline' },
+  { title: 'LemonTrip Wallet', icon: 'wallet-outline' },
+];
+
 function PaymentMethodsView() {
   return (
-    <BrandedPage hideBanner banner={PAYMENT_BANNER} title="Payment methods" subtitle="Keep every payment clear and easy to follow." eyebrow="LEMONTRIP WALLET">
-      <View style={pm.promo}>
+    <WalletShell title="Payment Methods">
+      <View style={wl.secureCard}>
+        <Ionicons name="shield-checkmark-outline" size={40} color={Colors.textDark} />
+        <View style={wl.secureSep} />
         <View style={pm.flex}>
-          <Text style={pm.promoTitle}>Fast, secure and hassle-free payments</Text>
-          <Text style={pm.promoText}>Enjoy a smoother travel experience with multiple payment options.</Text>
+          <Text style={wl.secureTitle}>Secure and trusted payments</Text>
+          <Text style={wl.secureBody}>Payment methods will become selectable when a secure payment provider is available.</Text>
         </View>
-        <View style={pm.promoArtBox}><Image source={PAYMENT_BANNER} style={pm.promoArt} resizeMode="cover" /></View>
       </View>
-
-      <View style={pm.card}>
-        <Text style={pm.cardTitle}>Ways to pay</Text>
-        <Text style={pm.cardSub}>Options you can use at checkout.</Text>
-        {waysToPay.map((item, index) => (
-          <View key={item.title} style={[pm.row, index < waysToPay.length - 1 && pm.divider]}>
-            <View style={[pm.iconCircle, item.highlight && pm.iconHighlight]}><Ionicons name={item.icon} size={22} color={BRAND} /></View>
-            <View style={pm.flex}>
-              <Text style={pm.rowTitle}>{item.title}</Text>
-              <Text style={pm.rowDetail}>{item.detail}</Text>
+      <View style={wl.optCard}>
+        <Text style={wl.optTitle}>Options to pay</Text>
+        {OPTIONS.map((item, index) => (
+          <View key={item.title} style={wl.optRow}>
+            <View style={wl.optIcon}><Ionicons name={item.icon} size={28} color={Colors.textDark} /></View>
+            <View style={[wl.optText, index < OPTIONS.length - 1 && wl.optDivider]}>
+              <Text style={wl.optName}>{item.title}</Text>
+              <Ionicons name="chevron-forward" size={20} color={GREEN_UI} />
             </View>
           </View>
         ))}
-        <View style={pm.notice}>
-          <View style={pm.noticeIcon}><Ionicons name="shield-checkmark-outline" size={22} color={BRAND} /></View>
-          <View style={pm.flex}>
-            <Text style={pm.noticeTitle}>Secure and trusted payments</Text>
-            <Text style={pm.noticeBody}>Payment methods will become selectable when a secure payment provider is available.</Text>
-          </View>
-        </View>
       </View>
-    </BrandedPage>
+    </WalletShell>
   );
 }
-
 function AddMoneyView({ amount, onChangeAmount, note, busy, onContinue }: { amount: string; onChangeAmount: (value: string) => void; note: string; busy: boolean; onContinue: () => void }) {
   const off = busy || !amount.trim();
   const good = note.startsWith('Payment verified');
@@ -114,35 +106,41 @@ function CouponsView({ code, onChangeCode, note, busy, onCheck }: { code: string
   const off = busy || !code.trim();
   const good = /is valid for/.test(note);
   return (
-    <BrandedPage hideBanner banner={COUPON_BANNER} title="Coupons & promo codes" subtitle="Keep every payment clear and easy to follow." eyebrow="LEMONTRIP WALLET">
-      <PromoBanner title="Save more on every trip" text="Apply coupons and promo codes for extra savings." />
-      <View style={pm.card}>
-        <Text style={pm.addTitle}>Have a promo code?</Text>
-        <Text style={pm.fieldLabel}>Promo code</Text>
-        <View style={pm.amountWrap}>
-          <Ionicons name="pricetag-outline" size={22} color={BRAND} />
+    <WalletShell title="Coupons & Promo Codes">
+      <View style={wl.couponBanner}>
+        <View style={pm.flex}>
+          <Text style={wl.secureTitle}>Save more on every trip</Text>
+          <Text style={wl.secureBody}>Apply coupons and promo codes for extra savings.</Text>
+        </View>
+        <View style={wl.couponArt}><Ionicons name="pricetag" size={40} color={GREEN_UI} /></View>
+      </View>
+      <View style={wl.optCard}>
+        <Text style={wl.optTitle}>Have a promo code?</Text>
+        <View style={wl.codeWrap}>
+          <Ionicons name="pricetag-outline" size={24} color="#6B6B6B" />
           <TextInput value={code} onChangeText={onChangeCode} accessibilityLabel="Promo code" autoCapitalize="characters" autoCorrect={false} placeholder="Enter code" placeholderTextColor={Colors.textLight} style={pm.amountInput} />
         </View>
-        <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: off, busy }} disabled={off} onPress={onCheck} activeOpacity={0.85} style={[pm.emptyButton, pm.payButton, off && { opacity: 0.6 }]}>
-          <Text style={pm.emptyButtonText}>{busy ? 'Checking...' : 'Check code'}</Text>
-          <View style={pm.arrowCircle}><Ionicons name="arrow-forward" size={18} color={BRAND} /></View>
-        </TouchableOpacity>
+        <View style={wl.btnRow}>
+          <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: off, busy }} disabled={off} onPress={onCheck} activeOpacity={0.85} style={[wl.pairBtn, wl.pairDark, off && { opacity: 0.6 }]}>
+            <Text style={wl.darkBtnText}>{busy ? 'Checking...' : 'Check code'}</Text>
+            <Ionicons name="arrow-forward" size={18} color={Colors.white} />
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/offers')} activeOpacity={0.85} style={[wl.pairBtn, wl.pairOutline]}>
+            <Text style={wl.outlineBtnText}>Browse offers</Text>
+            <Ionicons name="arrow-forward" size={18} color={BRAND} />
+          </TouchableOpacity>
+        </View>
         {note ? (
           <View accessibilityRole={good ? undefined : 'alert'} style={[pm.resultNote, good ? pm.resultGood : pm.resultBad]}>
             <Ionicons name={good ? 'checkmark-circle' : 'alert-circle'} size={18} color={good ? Colors.success : Colors.error} />
             <Text style={[pm.resultText, !good && { color: Colors.error }]}>{note}</Text>
           </View>
         ) : null}
-        <Text style={pm.addNote}>Coupon eligibility is verified at checkout. Browse offers for the full terms.</Text>
-        <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/offers')} activeOpacity={0.85} style={[pm.outlineButton, { marginTop: 14 }]}>
-          <Text style={pm.outlineText}>Browse offers</Text>
-          <Ionicons name="arrow-forward" size={18} color={BRAND} />
-        </TouchableOpacity>
+        <Text style={[wl.secureBody, { marginTop: 12, marginBottom: 12 }]}>Coupon eligibility is verified at checkout. Browse offers for the full terms.</Text>
       </View>
-    </BrandedPage>
+    </WalletShell>
   );
 }
-
 function PaymentStatusView({ reference, onChangeReference }: { reference: string; onChangeReference: (value: string) => void }) {
   return (
     <BrandedPage hideBanner banner={PAYMENT_BANNER} title="Payment status" subtitle="Keep every payment clear and easy to follow." eyebrow="LEMONTRIP WALLET">
@@ -166,10 +164,9 @@ function PaymentStatusView({ reference, onChangeReference }: { reference: string
 
 type TransactionItem = { id: string; description: string; amount: number; status: string; date: string };
 
-function TransactionsView({ signedIn, items, error }: { signedIn: boolean; items: TransactionItem[]; error: string }) {
+function TransactionsView({ signedIn, items }: { signedIn: boolean; items: TransactionItem[]; error: string }) {
   return (
-    <BrandedPage hideBanner banner={PAYMENT_BANNER} title="Wallet transactions" subtitle="Keep every payment clear and easy to follow." eyebrow="LEMONTRIP WALLET">
-      <PromoBanner title="Every payment, in one place" text="Track top-ups, bookings and refunds at a glance." />
+    <WalletShell title="Wallet Transactions">
       {items.length ? (
         <View style={pm.card}>
           <Text style={pm.cardTitle}>Recent activity</Text>
@@ -178,26 +175,80 @@ function TransactionsView({ signedIn, items, error }: { signedIn: boolean; items
               <View style={pm.iconCircle}><Ionicons name="receipt-outline" size={22} color={BRAND} /></View>
               <View style={pm.flex}>
                 <Text style={pm.rowTitle} numberOfLines={2}>{item.description}</Text>
-                <Text style={pm.rowDetail}>{item.status.charAt(0).toUpperCase() + item.status.slice(1)} · {item.date}</Text>
+                <Text style={pm.rowDetail}>{`${item.status.charAt(0).toUpperCase() + item.status.slice(1)} \u00B7 ${item.date}`}</Text>
               </View>
               <Text style={pm.txAmount}>{item.amount.toLocaleString(getAppLocale())}</Text>
             </View>
           ))}
         </View>
       ) : (
-        <View style={pm.empty}>
-          <View style={pm.emptyIcon}><Ionicons name="receipt-outline" size={34} color={BRAND} /></View>
-          <Text style={pm.emptyTitle}>{!signedIn ? 'Sign in to see your transactions' : 'Transactions unavailable'}</Text>
-          <Text style={pm.emptyText}>{error || 'Verified wallet activity will appear here when your wallet service is available.'}</Text>
-          <TouchableOpacity accessibilityRole="button" onPress={() => router.push((!signedIn ? '/login' : '/contact') as never)} style={pm.emptyButton} activeOpacity={0.85}>
-            <Text style={pm.emptyButtonText}>{!signedIn ? 'Sign in' : 'Wallet support'}</Text>
+        <View style={wl.centerCard}>
+          <Ionicons name="headset-outline" size={54} color="#6B6B6B" />
+          <Text style={wl.centerTitle}>{!signedIn ? 'Sign in to see your transactions' : 'Transactions Unavailable'}</Text>
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.push((!signedIn ? '/login' : '/contact') as never)} activeOpacity={0.85} style={wl.darkBtn}>
+            <Text style={wl.darkBtnText}>{!signedIn ? 'Sign in' : 'Wallet Support'}</Text>
             <Ionicons name="arrow-forward" size={20} color={Colors.white} />
           </TouchableOpacity>
         </View>
       )}
-    </BrandedPage>
+    </WalletShell>
   );
 }
+const GREEN_UI = '#2E9E44';
+const WALLET_ART = require('../../../assets/images/Green Wallet and Travel Finance Icons.png');
+
+function WalletShell({ title, children }: { title: string; children: React.ReactNode }) {
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/wallet' as never));
+  return (
+    <AppScreen headerTone="light" edges={['top']}>
+      <View style={wl.page}>
+        <View pointerEvents="none" style={wl.artWrap}><Image source={WALLET_ART} resizeMode="cover" style={wl.art} /></View>
+        <View style={wl.topBar}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={wl.back}><Ionicons name="arrow-back" size={26} color={GREEN_UI} /></TouchableOpacity>
+          <Text accessibilityRole="header" style={wl.topTitle}>{title}</Text>
+          <View style={wl.back} />
+        </View>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={wl.scroll}>
+          <View style={wl.column}>{children}</View>
+        </ScrollView>
+      </View>
+    </AppScreen>
+  );
+}
+
+const wl = StyleSheet.create({
+  page: { flex: 1, backgroundColor: Colors.surface },
+  artWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, aspectRatio: 2164 / 727, overflow: 'hidden' },
+  art: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  topBar: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, backgroundColor: Colors.surface },
+  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  topTitle: { flex: 1, textAlign: 'center', fontFamily: INTER.bold, fontSize: 17, color: Colors.textDark },
+  scroll: { flexGrow: 1, paddingBottom: 160 },
+  column: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 12 },
+  secureCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 18, borderWidth: 1.5, borderColor: GREEN_UI, backgroundColor: Colors.surface },
+  secureSep: { width: 1, alignSelf: 'stretch', backgroundColor: Colors.border },
+  secureTitle: { fontFamily: INTER.bold, fontSize: 15, color: Colors.textDark },
+  secureBody: { fontFamily: INTER.regular, fontSize: 13, lineHeight: 19, color: Colors.textLight, marginTop: 3 },
+  optCard: { marginTop: 16, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 6, borderRadius: 22, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  optTitle: { fontFamily: INTER.bold, fontSize: 18, color: Colors.textDark, marginBottom: 6 },
+  optRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  optIcon: { width: 36, alignItems: 'center' },
+  optText: { flex: 1, minHeight: 62, flexDirection: 'row', alignItems: 'center' },
+  optDivider: { borderBottomWidth: 1, borderBottomColor: Colors.border },
+  optName: { flex: 1, fontFamily: INTER.bold, fontSize: 15, color: Colors.textDark },
+  couponBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, borderWidth: 1.5, borderColor: GREEN_UI, backgroundColor: Colors.surface },
+  couponArt: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E6F4EA' },
+  codeWrap: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
+  btnRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  pairBtn: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 24 },
+  pairDark: { backgroundColor: BRAND },
+  pairOutline: { borderWidth: 1.5, borderColor: BRAND, backgroundColor: Colors.surface },
+  outlineBtnText: { fontFamily: INTER.bold, fontSize: 14, color: BRAND },
+  centerCard: { marginTop: 80, alignItems: 'center', padding: 24, borderRadius: 22, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  centerTitle: { fontFamily: INTER.bold, fontSize: 18, color: Colors.textDark, marginTop: 18, textAlign: 'center' },
+  darkBtn: { minHeight: 48, marginTop: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 28, borderRadius: 24, backgroundColor: BRAND },
+  darkBtnText: { fontFamily: INTER.bold, fontSize: 15, color: Colors.white },
+});
 
 const pm = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },

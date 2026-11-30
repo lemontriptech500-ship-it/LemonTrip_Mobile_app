@@ -57,7 +57,8 @@
       "expo-build-properties",
       "@react-native-google-signin/google-signin",
       "expo-sharing",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,
