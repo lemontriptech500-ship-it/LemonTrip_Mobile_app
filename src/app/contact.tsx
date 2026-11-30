@@ -57,7 +57,7 @@ export default function ContactScreen() {
 
   if (received) {
     return (
-      <BrandedPage title="Request received" subtitle="Thanks for reaching out. We’ll be in touch." eyebrow="LEMONTRIP / SUPPORT" onBack={back}
+      <BrandedPage white title="Request received" subtitle="Thanks for reaching out. We’ll be in touch." eyebrow="LEMONTRIP / SUPPORT" onBack={back}
         footer={<><PrimaryButton label="View my support requests" onPress={() => router.replace('/manage/support-requests' as never)} /><View style={{ height: 10 }} /><SoftButton label="Back to help" onPress={() => router.replace('/help' as never)} /></>}>
         <View style={s.done}>
           <View style={s.doneIcon}><Ionicons name="checkmark" size={34} color={BRAND} /></View>
