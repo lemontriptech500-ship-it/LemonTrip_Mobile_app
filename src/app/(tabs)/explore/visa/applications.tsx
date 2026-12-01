@@ -9,16 +9,18 @@ import { getAccessToken, useAuth } from '@/utils/authStore';
 import { getVisaApplications, openVisaApplicationDocument, type VisaApplication } from '@/utils/visaService';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-native';
 import { AppScreen as SafeAreaView } from '@/components/AppScreen';
 
-const INTER = { regular: 'Inter-Regular', semibold: 'Inter-SemiBold', bold: 'Inter-Bold', extrabold: 'Inter-ExtraBold' } as const;
+const INTER = { regular: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 const GREEN = '#103D30';
-const documentLabels = { passportFront: 'Passport front', passportBack: 'Passport back', applicantPhoto: 'Applicant photo' } as const;
+const documentLabels = { passportFront: 'Passport Front', passportBack: 'Passport Back', applicantPhoto: 'Applicant Photo' } as const;
 
 export default function VisaApplicationsScreen() {
   useAppLanguage();
+  const insets = useSafeAreaInsets();
   const user = useAuth();
   const [items, setItems] = useState<VisaApplication[]>([]);
   const [loading, setLoading] = useState(true);
@@ -59,18 +61,17 @@ export default function VisaApplicationsScreen() {
 
   return (
     <SafeAreaView headerTone="light" style={styles.safe} edges={['top']}>
+      <View pointerEvents="none" style={[styles.art, { bottom: Math.max(insets.bottom, 48) + 56 }]}><Image source={require('../../../../../assets/images/Green Wallet and Travel Finance Icons.png')} resizeMode="contain" style={styles.artImg} /></View>
       <View style={styles.topBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/explore/visa'))} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color={GREEN} />
         </TouchableOpacity>
         <Text style={styles.topTitle}>Visa Applications</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings')} style={styles.gear}>
-          <Ionicons name="settings-outline" size={22} color={GREEN} />
-        </TouchableOpacity>
+        <View style={styles.backBtn} />
       </View>
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
         <View style={styles.content}>
-          <InfoBanner flush title="Your visa applications" text="View your requests, documents and latest updates." />
+          <InfoBanner flush white title="Your visa applications" text="View your requests, documents and latest updates." />
           {/* Banner hidden (commented, not deleted)
           <View style={styles.banner}>
             <Image source={require('../../../../../assets/images/Visa Travel Documents in Green Landscape.png')} resizeMode="cover" style={styles.bannerImg} />
@@ -98,26 +99,19 @@ export default function VisaApplicationsScreen() {
                 <Text style={styles.country}>{item.country}</Text>
                 <Text style={styles.visaType}>{item.visaType}</Text>
                 <Text style={styles.reference}>Reference: {item.referenceId}</Text>
-                <TouchableOpacity accessibilityRole="button" style={styles.button} onPress={() => router.push({ pathname: '/visa-application/[id]', params: { id: item.id, view: 'tracking' } })}>
-                  <Text style={styles.buttonText}>Track status</Text>
-                  <Ionicons name="arrow-forward" size={18} color={Colors.white} />
+                <View style={styles.docRow}>
+                  {(Object.keys(documentLabels) as (keyof typeof documentLabels)[]).map((key, i) => (
+                    <TouchableOpacity key={key} accessibilityRole="button" accessibilityLabel={`Open ${documentLabels[key]}`} disabled={!item.documents[key] || Boolean(opening)} style={[styles.docItem, i > 0 && styles.docSep]} onPress={() => void openDocument(item, key)}>
+                      {opening === `${item.id}:${key}` ? <ActivityIndicator size="small" color={GREEN} /> : <Ionicons name="document-text-outline" size={22} color="#1E8E3E" />}
+                      <Text style={styles.docText}>{documentLabels[key]}</Text>
+                      <Ionicons name="chevron-forward" size={18} color="#1E8E3E" />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <TouchableOpacity accessibilityRole="button" style={styles.trackRow} onPress={() => router.push({ pathname: '/visa-application/[id]', params: { id: item.id, view: 'tracking' } })}>
+                  <Text style={styles.trackText}>Track Status</Text>
+                  <Ionicons name="chevron-forward" size={22} color="#1E8E3E" />
                 </TouchableOpacity>
-                <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.detailButton} onPress={() => setExpanded(open ? '' : item.id)}>
-                  <Text style={styles.detailText}>Application details</Text>
-                  <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={GREEN} />
-                </TouchableOpacity>
-                {open ? <View style={styles.documents}>
-                  {(Object.keys(documentLabels) as (keyof typeof documentLabels)[]).filter((key) => item.documents[key]).map((key) => {
-                    const busy = opening === `${item.id}:${key}`;
-                    return (
-                      <TouchableOpacity key={key} accessibilityRole="button" accessibilityLabel={`Open ${documentLabels[key]}`} disabled={Boolean(opening)} style={styles.document} onPress={() => void openDocument(item, key)}>
-                        <View style={styles.docIcon}>{busy ? <ActivityIndicator size="small" color={GREEN} /> : <Ionicons name="document-text-outline" size={20} color={GREEN} />}</View>
-                        <Text style={styles.documentText}>{documentLabels[key]}</Text>
-                        <Ionicons name="open-outline" size={18} color={Colors.textLight} />
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View> : null}
               </View>
             );
           }) : null}
@@ -130,10 +124,10 @@ export default function VisaApplicationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.background },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: Colors.surface },
+  safe: { flex: 1, backgroundColor: '#FFFFFF' },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFFFFF' },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  topTitle: { flex: 1, fontFamily: INTER.bold, fontSize: TextSize.title, color: GREEN },
+  topTitle: { flex: 1, textAlign: 'center', fontFamily: INTER.bold, fontSize: TextSize.title, color: '#000000' },
   gear: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.successSoft },
   page: { paddingBottom: 32 },
   content: { width: '100%', maxWidth: 820, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 12 },
@@ -144,7 +138,7 @@ const styles = StyleSheet.create({
   bannerTitle: { fontFamily: INTER.bold, fontSize: 18, lineHeight: 22, color: Colors.white, marginTop: 4 },
   bannerSub: { fontFamily: INTER.regular, fontSize: 11, lineHeight: 15, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
   loader: { marginTop: 48 },
-  card: { marginTop: 14, padding: 16, borderRadius: 22, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  card: { marginTop: 14, padding: 16, borderRadius: 22, borderWidth: 1, borderColor: Colors.border, backgroundColor: '#FFFFFF' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   tag: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: Colors.successSoft },
   tagText: { fontFamily: INTER.semibold, fontSize: TextSize.caption, color: GREEN, textTransform: 'capitalize' },
@@ -157,10 +151,18 @@ const styles = StyleSheet.create({
   detailButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: 6 },
   detailText: { fontFamily: INTER.semibold, fontSize: TextSize.body, color: GREEN },
   documents: { gap: 8, marginTop: 4 },
+  docRow: { flexDirection: 'row', marginTop: 16, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  docItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 4 },
+  docSep: { borderLeftWidth: 1, borderLeftColor: Colors.border, paddingLeft: 8 },
+  docText: { flex: 1, fontFamily: INTER.regular, fontSize: 11, color: '#000000' },
+  trackRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginTop: 6 },
+  trackText: { fontFamily: INTER.bold, fontSize: TextSize.bodyLarge, color: '#000000' },
+  art: { position: 'absolute', left: 0, right: 0, width: '100%', aspectRatio: 3.2 },
+  artImg: { width: '100%', height: '100%' },
   document: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderRadius: 14, backgroundColor: Colors.surfaceMuted, borderWidth: 1, borderColor: Colors.border },
   docIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.successSoft },
   documentText: { flex: 1, fontFamily: INTER.regular, fontSize: TextSize.body, color: Colors.textDark },
-  empty: { alignItems: 'center', marginTop: 24, padding: 24, borderRadius: 18, backgroundColor: Colors.surfaceMuted },
+  empty: { alignItems: 'center', marginTop: 24, padding: 24, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
   emptyTitle: { fontFamily: INTER.bold, fontSize: TextSize.title, color: GREEN, marginTop: 10 },
   copy: { fontFamily: INTER.regular, fontSize: TextSize.body, lineHeight: 19, color: Colors.textLight, marginTop: 5, textAlign: 'center' },
 });
