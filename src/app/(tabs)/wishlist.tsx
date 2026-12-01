@@ -51,6 +51,7 @@ export default function WishlistScreen() {
 
   return (
     <AppScreen edges={['top']} headerTone="light">
+      <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={s.backButton} activeOpacity={0.8}>
           <Ionicons name="arrow-back" size={24} color="#1E8E3E" />
@@ -84,12 +85,8 @@ export default function WishlistScreen() {
               <Text style={s.emptyTitle}>No saved places yet</Text>
               <Text style={s.emptyText}>Tap the heart on any destination, hotel or package to keep it here for later.</Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/(tabs)/explore')} style={s.exploreButton} activeOpacity={0.85}>
-                <Text style={s.exploreText}>Explore destinations</Text>
-                <View style={s.exploreArrow}><Ionicons name="arrow-forward" size={16} color={BRAND} /></View>
-              </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/packages' as Href)} style={s.softButton} activeOpacity={0.85}>
-                <Text style={s.softText}>Browse packages</Text>
-                <Ionicons name="umbrella-outline" size={17} color={BRAND} />
+                <Text style={s.exploreText}>Explore destinations</Text><Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+                
               </TouchableOpacity>
             </View>
           ) : items.length === 0 ? (
@@ -127,6 +124,7 @@ export default function WishlistScreen() {
           )}
         </View>
       </ScrollView>
+      </View>
     </AppScreen>
   );
 }
@@ -150,7 +148,7 @@ const s = StyleSheet.create({
   emptyIcon: { width: 72, height: 72, alignItems: 'center', justifyContent: 'center', borderRadius: 36, backgroundColor: Colors.surfaceMuted },
   emptyTitle: { fontFamily: INTER.extrabold, marginTop: 14, color: '#000000', fontSize: TextSize.title, textAlign: 'center' },
   emptyText: { marginTop: 6, marginBottom: 18, color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption, lineHeight: 18, textAlign: 'center' },
-  exploreButton: { alignSelf: 'stretch', minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 24, paddingRight: 6, borderRadius: 999, backgroundColor: BRAND },
+  exploreButton: { alignSelf: 'stretch', minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 24, borderRadius: 999, backgroundColor: BRAND },
   exploreText: { fontFamily: INTER.extrabold, color: Colors.white, fontSize: TextSize.body },
   exploreArrow: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: Colors.white },
   softButton: { alignSelf: 'stretch', minHeight: 48, marginTop: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, backgroundColor: Colors.surfaceMuted },
