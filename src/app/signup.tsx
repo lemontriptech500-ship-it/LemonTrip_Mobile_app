@@ -92,7 +92,7 @@ export default function SignupScreen() {
   const resendOff = phoneOtp.busy || phoneOtp.resendSeconds > 0;
 
   return (
-    <AppScreen headerTone="light" edges={[]}>
+    <AppScreen headerTone="light" edges={[]} lato>
       <View style={s.root}>
         <View pointerEvents="none" style={[s.skyline, { bottom: Math.max(insets.bottom, 48) }]}>
           <Image source={require('../../assets/images/Global Landmarks in Green Silhouette.png')} resizeMode="contain" style={s.skylineImg} />

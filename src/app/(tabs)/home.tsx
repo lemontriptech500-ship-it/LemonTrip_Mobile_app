@@ -286,7 +286,6 @@ export default function HomeScreen() {
                     <View>
                       <Text style={styles.destCountry}>{destinationCountries[item.id] ?? 'Explore'}</Text>
                       <Text style={styles.destName}>{item.name}</Text>
-                      <Text style={styles.destSub} numberOfLines={2}>{item.priceFrom}</Text>
                     </View>
                   </ImageBackground>
                 </TouchableOpacity>
@@ -302,9 +301,9 @@ export default function HomeScreen() {
             {TOP_EXPERIENCES.map((e) => (
               <TouchableOpacity key={e.name} accessibilityRole="button" accessibilityLabel={`${e.name} experiences`} activeOpacity={0.9} onPress={() => router.navigate('/(tabs)/explore')} style={styles.expCard}>
                 <ImageBackground source={{ uri: e.image }} style={styles.expImg}>
-                  <View style={styles.expPill}>
+                  <View style={styles.expOverlayRow}>
                     <Text style={styles.expLabel}>{e.name}</Text>
-                    <Ionicons name="arrow-forward-circle-outline" size={20} color="#000000" />
+                    <View style={styles.expArrow}><Ionicons name="arrow-forward" size={14} color="#000000" /></View>
                   </View>
                 </ImageBackground>
               </TouchableOpacity>
@@ -360,19 +359,6 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        {/* Promises */}
-        <View style={styles.section}>
-          <SectionHeader title="LemonTrip Promises" action="Learn more" onPress={() => router.push('/help')} />
-          <View style={styles.promiseGrid}>
-            {promises.map((item) => (
-              <View key={item.label} style={[styles.promiseTile, { width: promiseTileWidth }]}>
-                <View style={styles.promiseIcon}><Ionicons name={item.icon} size={22} color="#000000" /></View>
-                <Text style={styles.promiseTileLabel} numberOfLines={2}>{item.label}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-
         {/* Stories */}
         {visibleStories.length > 0 ? (
           <View style={styles.section}>
@@ -391,6 +377,19 @@ export default function HomeScreen() {
             </ScrollView>
           </View>
         ) : null}
+
+        {/* Promises */}
+        <View style={styles.section}>
+          <SectionHeader title="LemonTrip Promises" action="Learn more" onPress={() => router.push('/help')} />
+          <View style={styles.promiseGrid}>
+            {promises.map((item) => (
+              <View key={item.label} style={[styles.promiseTile, { width: promiseTileWidth }]}>
+                <View style={styles.promiseIcon}><Ionicons name={item.icon} size={22} color="#000000" /></View>
+                <Text style={styles.promiseTileLabel} numberOfLines={2}>{item.label}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
 
         {/* AI Trip Planner */}
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="AI Trip Planner. Start planning" activeOpacity={0.92} style={styles.aiShadow} onPress={() => router.push('/ai-planner' as never)}>
@@ -423,7 +422,7 @@ function OfferRow({ offers, height = 156 }: { offers: Offer[]; height?: number }
       {offers.map((offer) => (
         <TouchableOpacity key={offer.id} style={[styles.offerCard, { width: cardWidth, height }]} onPress={() => router.push('/offers')} activeOpacity={0.92}>
           <Image source={{ uri: offer.image }} style={StyleSheet.absoluteFill} />
-          <LinearGradient colors={['rgba(8,24,40,0.72)', 'rgba(8,24,40,0.06)']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
+          <LinearGradient colors={['rgba(8,24,40,0.35)', 'rgba(8,24,40,0.02)']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
           <View style={styles.offerBody}>
             <View style={styles.offerPill}>
               <Text style={styles.offerPillText} numberOfLines={1}>{offer.category}</Text>
@@ -735,13 +734,13 @@ const styles = StyleSheet.create({
   saveButton: { position: 'absolute', top: 8, right: 8, zIndex: 1, width: 26, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   destCountry: { color: '#FFFFFF', fontFamily: INTER.semibold, fontSize: 10 },
   destName: { color: '#FFFFFF', fontFamily: INTER.extrabold, fontSize: 16 },
-  destSub: { color: '#FFFFFF', fontFamily: INTER.semibold, fontSize: 10, lineHeight: 13, marginTop: 1 },
 
   // Top experiences (same as Explore)
   expCard: { width: 132, height: 138, borderRadius: 14, overflow: 'hidden', backgroundColor: Colors.surfaceMuted },
-  expImg: { flex: 1, justifyContent: 'flex-end', padding: 6 },
-  expPill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 11, backgroundColor: '#FFFFFF' },
-  expLabel: { fontFamily: INTER.semibold, fontSize: 11, color: Colors.textDark },
+  expImg: { flex: 1, justifyContent: 'flex-end', padding: 8 },
+  expOverlayRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  expLabel: { fontFamily: INTER.extrabold, fontSize: 16, color: Colors.white, textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 5, textShadowOffset: { width: 0, height: 1 } },
+  expArrow: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center', borderRadius: 13, backgroundColor: Colors.white },
 
   // Packages
   pkgCard: { width: 204, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, borderRadius: 18, ...cardShadow, shadowOpacity: 0.035, elevation: 1 },
