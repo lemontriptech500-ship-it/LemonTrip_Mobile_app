@@ -1,6 +1,7 @@
 import { translate, useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
+import { AppScreen } from '@/components/AppScreen';
 import { EditProfileScreen } from '@/components/account/EditProfileScreen';
 import { NotificationSettingsScreen, NotificationsScreen } from '@/components/account/NotificationScreens';
 import { PersonalInformationScreen } from '@/components/account/PersonalInformationScreen';
@@ -17,7 +18,7 @@ import { usePreferences } from '@/utils/preferencesStore';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { Image, StyleSheet, Switch, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type Note = { text: string; tone: 'good' | 'error' } | null;
@@ -127,7 +128,7 @@ export default function ManageScreen() {
         ))}
       </>
     ) : (
-      <EmptyCard icon="search-outline" title={section === 'recent-searches' ? 'Start with a new journey' : 'Your favourite searches belong here'} copy="Recent searches can be saved and repeated from this device." action="Search travel services" onPress={() => goTo('/manage/search')} />
+      <EmptyCard icon="search-outline" title={section === 'recent-searches' ? 'No recent searches yet' : 'No saved searches yet'} copy="Your recent searches can be saved and repeated from this device." action="Search travel services" onPress={() => goTo('/manage/search')} />
     );
   } else if (section === 'search') {
     content = (
@@ -274,6 +275,35 @@ export default function ManageScreen() {
     content = <EmptyCard icon="chatbubbles-outline" title="Your support conversations" copy="Verified support requests will appear here when support tracking is available. Contact our team for help with an existing request." action="Contact support" onPress={() => goTo('/contact')} />;
   }
 
+  if (section === 'saved-searches') {
+    const hasItems = searches.items.length > 0;
+    return (
+      <AppScreen edges={['top']} headerTone="light">
+        <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+          <View style={{ minHeight: 60, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#FFFFFF' }}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/profile' as never))} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="arrow-back" size={24} color="#1E8E3E" />
+            </TouchableOpacity>
+            <Text accessibilityRole="header" style={{ flex: 1, textAlign: 'center', fontFamily: 'Lato-Bold', fontSize: 16, color: '#000000' }}>Saved Searches</Text>
+            <View style={{ width: 40, height: 40 }} />
+          </View>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28 }}>
+            {hasItems ? content : (
+              <View style={{ marginHorizontal: 24, marginTop: 70, alignItems: 'center', padding: 22, borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border }}>
+                <Ionicons name="search-outline" size={44} color="#6B6B6B" />
+                <Text style={{ fontFamily: 'Lato-Black', fontSize: 16, color: '#000000', marginTop: 14, textAlign: 'center' }}>No saved searches yet</Text>
+                <Text style={{ fontFamily: 'Lato-Regular', fontSize: 12, lineHeight: 18, color: Colors.textLight, marginTop: 6, marginBottom: 18, textAlign: 'center' }}>Your recent searches can be saved and repeated from this device.</Text>
+                <TouchableOpacity accessibilityRole="button" onPress={() => goTo('/manage/search')} style={{ alignSelf: 'stretch', minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, backgroundColor: '#103D30' }}>
+                  <Text style={{ fontFamily: 'Lato-Bold', fontSize: 13, color: '#FFFFFF' }}>Search travel services</Text>
+                  <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+                </TouchableOpacity>
+              </View>
+            )}
+          </ScrollView>
+        </View>
+      </AppScreen>
+    );
+  }
   if (section === 'personal-information') return <PersonalInformationScreen />;
   if (section === 'notifications') return <NotificationsScreen bookings={bookings} loading={accountBookings.loading} error={accountBookings.error} />;
   if (section === 'notification-settings') return <NotificationSettingsScreen updates={updates} onChange={(key, value) => void preferences.update({ [key]: value })} error={preferences.error} />;
@@ -316,7 +346,7 @@ function InfoRow({ icon, label, value, last = false }: { icon: IconName; label: 
 const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   gap: { height: 12 },
-  body: { fontFamily: 'Manrope', fontSize: 13, lineHeight: 20, color: Colors.textLight },
+  body: { fontFamily: 'Lato-Regular', fontSize: 13, lineHeight: 20, color: Colors.textLight },
   center: { textAlign: 'center' },
   buttonRow: { flexDirection: 'row', gap: 10, marginTop: 10 },
   iconButton: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.errorSoft },
@@ -324,16 +354,16 @@ const s = StyleSheet.create({
   infoDivider: { borderBottomWidth: 1, borderBottomColor: Colors.border },
   infoIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.accentSoft },
   infoLabel: { ...Ui.eyebrow, color: Colors.textLight, marginBottom: 2 },
-  infoValue: { fontFamily: 'Manrope', fontSize: 15, fontWeight: '800', color: Colors.textDark },
+  infoValue: { fontFamily: 'Lato-Black', fontSize: 15, color: Colors.textDark },
   empty: { alignItems: 'center', paddingVertical: 24 },
   emptyIcon: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#103D30', marginBottom: 12 },
-  emptyTitle: { fontFamily: 'Manrope', fontSize: 18, fontWeight: '800', color: Colors.textDark, marginBottom: 6, textAlign: 'center' },
+  emptyTitle: { fontFamily: 'Lato-Black', fontSize: 18, color: Colors.textDark, marginBottom: 6, textAlign: 'center' },
   emptyAction: { alignSelf: 'stretch', marginTop: 16 },
   hero: { overflow: 'hidden', alignItems: 'center', marginHorizontal: Ui.space.page, marginBottom: 12, paddingVertical: 16, paddingHorizontal: 18, borderRadius: Ui.radius.card, backgroundColor: Colors.successSoft },
   heroIcon: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface },
   heroBg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  heroTitle: { fontFamily: 'Inter-Bold', fontSize: 18, color: Colors.primaryDark, marginTop: 10, textAlign: 'center' },
-  heroText: { fontFamily: 'Inter-Regular', fontSize: 14, lineHeight: 20, color: Colors.textDark, marginTop: 6, textAlign: 'center' },
+  heroTitle: { fontFamily: 'Lato-Bold', fontSize: 18, color: Colors.primaryDark, marginTop: 10, textAlign: 'center' },
+  heroText: { fontFamily: 'Lato-Regular', fontSize: 14, lineHeight: 20, color: Colors.textDark, marginTop: 6, textAlign: 'center' },
 });
 
 export function generateStaticParams() { return Object.keys(titles).map((section) => ({ section })); }
