@@ -1,6 +1,6 @@
 import { StepProgress } from '@/components/ui/StepProgress';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize } from '@/constants/typography';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
@@ -13,6 +13,7 @@ import { AppScreen } from '@/components/AppScreen';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
+const LATO = { regular: 'Lato-Regular', bold: 'Lato-Bold', black: 'Lato-Black' } as const;
 
 export const goTo = (path: string, params?: Record<string, string>) => router.push((params ? { pathname: path, params } : path) as Href);
 export const replaceTo = (path: string) => router.replace(path as Href);
@@ -139,43 +140,43 @@ const s = StyleSheet.create({
   dot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 2, borderColor: Colors.borderStrong },
   dotDone: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   dotActive: { borderColor: Colors.primary, backgroundColor: Colors.accent },
-  dotText: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.extraBold, color: Colors.textLight },
+  dotText: { fontFamily: LATO.black, fontSize: TextSize.micro, color: Colors.textLight },
   dotTextActive: { color: Colors.primaryDark },
-  stepLabel: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.bold, color: Colors.textLight, marginTop: 5 },
+  stepLabel: { fontFamily: LATO.bold, fontSize: TextSize.micro, color: Colors.textLight, marginTop: 5 },
   stepLabelOn: { color: Colors.primary },
   footerWrap: { backgroundColor: Colors.surface, borderTopWidth: 1, borderTopColor: Colors.border },
   card: { ...Ui.card, marginHorizontal: Ui.space.page, marginBottom: 14, padding: Ui.space.card },
   sectionTitle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 },
   eyebrow: { ...Ui.eyebrow, color: Colors.secondary, marginBottom: 3 },
-  sectionText: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark },
+  sectionText: { fontFamily: LATO.black, fontSize: TextSize.bodyLarge, color: Colors.textDark },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
-  pillText: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.extraBold },
+  pillText: { fontFamily: LATO.black, fontSize: TextSize.micro },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.surface },
   chipOn: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  chipText: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.bold, color: Colors.textDark },
+  chipText: { fontFamily: LATO.bold, fontSize: TextSize.body, color: Colors.textDark },
   chipTextOn: { color: Colors.white },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 6 },
-  rowLabel: { fontFamily: FontFamily.sans, fontSize: TextSize.body, color: Colors.textLight, flexShrink: 1 },
-  rowValue: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.bold, color: Colors.textDark, textAlign: 'right', flexShrink: 1 },
-  rowBold: { fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark },
+  rowLabel: { fontFamily: LATO.regular, fontSize: TextSize.body, color: Colors.textLight, flexShrink: 1 },
+  rowValue: { fontFamily: LATO.bold, fontSize: TextSize.body, color: Colors.textDark, textAlign: 'right', flexShrink: 1 },
+  rowBold: { fontFamily: LATO.black, fontSize: TextSize.bodyLarge, color: Colors.textDark },
   field: { marginBottom: 12 },
-  fieldLabel: { ...Ui.eyebrow, letterSpacing: 0.9, color: Colors.textLight, marginBottom: 6 },
+  fieldLabel: { ...Ui.eyebrow, fontFamily: LATO.black, letterSpacing: 0.9, color: Colors.textLight, marginBottom: 6 },
   inputWrap: { minHeight: Ui.field.minHeight, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: Ui.field.borderRadius, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
   inputError: { borderColor: Colors.error, backgroundColor: Colors.errorSoft },
-  input: { flex: 1, minWidth: 0, minHeight: Ui.field.minHeight, fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, color: Colors.textDark },
-  errorText: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.error, marginTop: 4 },
+  input: { flex: 1, minWidth: 0, minHeight: Ui.field.minHeight, fontFamily: LATO.regular, fontSize: TextSize.bodyLarge, color: Colors.textDark },
+  errorText: { fontFamily: LATO.regular, fontSize: TextSize.caption, color: Colors.error, marginTop: 4 },
   button: { ...Ui.button, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 18 },
-  buttonText: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold },
+  buttonText: { fontFamily: LATO.black, fontSize: TextSize.body },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: Ui.space.page, paddingVertical: 12, width: '100%', maxWidth: 760, alignSelf: 'center' },
   footerPrice: { minWidth: 96 },
-  footerCaption: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, color: Colors.textLight, fontWeight: FontWeight.bold },
-  footerAmount: { fontFamily: FontFamily.sans, fontSize: TextSize.heading, fontWeight: FontWeight.extraBold, color: Colors.primaryDark, marginTop: 1 },
+  footerCaption: { fontFamily: LATO.bold, fontSize: TextSize.micro, color: Colors.textLight },
+  footerAmount: { fontFamily: LATO.black, fontSize: TextSize.heading, color: Colors.primaryDark, marginTop: 1 },
   footerAction: { flex: 1 },
   empty: { alignItems: 'center', padding: 28, marginHorizontal: Ui.space.page, ...Ui.card },
   emptyIcon: { width: 54, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.accentSoft },
-  emptyTitle: { fontFamily: FontFamily.sans, fontSize: TextSize.title, fontWeight: FontWeight.extraBold, color: Colors.textDark, marginTop: 12, textAlign: 'center' },
-  emptyText: { fontFamily: FontFamily.sans, fontSize: TextSize.body, lineHeight: 19, color: Colors.textLight, marginTop: 5, textAlign: 'center' },
+  emptyTitle: { fontFamily: LATO.black, fontSize: TextSize.title, color: Colors.textDark, marginTop: 12, textAlign: 'center' },
+  emptyText: { fontFamily: LATO.regular, fontSize: TextSize.body, lineHeight: 19, color: Colors.textLight, marginTop: 5, textAlign: 'center' },
   notice: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, marginHorizontal: Ui.space.page, marginBottom: 14 },
-  noticeTitle: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, color: Colors.primaryDark, marginBottom: 2 },
-  noticeText: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, lineHeight: 18, color: Colors.textDark },
+  noticeTitle: { fontFamily: LATO.black, fontSize: TextSize.body, color: Colors.primaryDark, marginBottom: 2 },
+  noticeText: { fontFamily: LATO.regular, fontSize: TextSize.caption, lineHeight: 18, color: Colors.textDark },
 });

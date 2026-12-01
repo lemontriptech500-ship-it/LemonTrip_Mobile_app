@@ -1,6 +1,6 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { AppScreen } from '@/components/AppScreen';
 import { ServiceTopBar } from '@/components/ui/ServiceHeader';
@@ -18,6 +18,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 type Sort = 'earliest' | 'fastest' | 'cheapest' | 'rated';
 type Slot = 'any' | 'morning' | 'afternoon' | 'evening' | 'night';
@@ -86,7 +88,7 @@ export default function BusesScreen() {
 
   return (
     <AppScreen headerTone="light" edges={['top']}>
-      <ServiceTopBar title="Buses" />
+      <ServiceTopBar title="Buses" titleFontFamily="Lato-Bold" />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
           <BusBanner title="Book bus tickets" text="Search routes, compare buses and pick your seat." />
@@ -179,11 +181,11 @@ const s = StyleSheet.create({
   pad: { paddingHorizontal: 10 },
   stations: { gap: 8, position: 'relative' },
   station: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
-  stationLabel: { ...Ui.eyebrow, color: Colors.textLight, letterSpacing: 1 },
+  stationLabel: { ...Ui.eyebrow, fontFamily: 'Lato-Black', color: Colors.textLight, letterSpacing: 1 },
   stationValue: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark, marginTop: 2 },
   stationCode: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, color: Colors.textLight, marginTop: 1 },
   swap: { position: 'absolute', right: 44, top: '50%', marginTop: -19, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: '#103D30', borderWidth: 3, borderColor: Colors.surface, zIndex: 2 },
-  label: { ...Ui.eyebrow, color: Colors.textLight, marginTop: 16, marginBottom: 8 },
+  label: { ...Ui.eyebrow, fontFamily: 'Lato-Black', color: Colors.textLight, marginTop: 16, marginBottom: 8 },
   chips: { gap: 8, alignItems: 'center' },
   error: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.error, marginTop: 10 },
   popular: { flexDirection: 'row', gap: 8, paddingRight: Ui.space.page },
@@ -191,7 +193,7 @@ const s = StyleSheet.create({
   routeText: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, color: Colors.primary },
   resultHead: { marginBottom: 12, marginTop: 4 },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6 },
-  found: { fontFamily: 'Inter-Regular', fontSize: TextSize.caption, color: Colors.textLight, marginTop: 2 },
-  eyebrow: { ...Ui.eyebrow, color: Colors.secondary },
+  found: { fontFamily: 'Lato-Regular', fontSize: TextSize.caption, color: Colors.textLight, marginTop: 2 },
+  eyebrow: { ...Ui.eyebrow, fontFamily: 'Lato-Black', color: Colors.secondary },
   count: { fontFamily: FontFamily.sans, fontSize: TextSize.title, fontWeight: FontWeight.extraBold, color: Colors.textDark, marginTop: 3 },
 });

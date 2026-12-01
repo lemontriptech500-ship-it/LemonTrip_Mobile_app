@@ -1,13 +1,14 @@
 import { Text } from '@/components/ui/Text';
 import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
-import { FontFamily, FontWeight, TextSize } from '@/constants/typography';
+import { TextSize } from '@/constants/typography';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 const HALO = 36;
 const DOT = 26;
 const TRACK = 3;
+const LATO = { bold: 'Lato-Bold', black: 'Lato-Black' } as const;
 
 /**
  * Shared step indicator for every booking flow.
@@ -57,9 +58,9 @@ const s = StyleSheet.create({
   dot: { width: DOT, height: DOT, borderRadius: DOT / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 2, borderColor: Colors.borderStrong },
   dotDone: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   dotActive: { backgroundColor: Colors.accent, borderColor: Colors.primary },
-  dotText: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.extraBold, color: Colors.textLight },
+  dotText: { fontFamily: LATO.black, fontSize: TextSize.micro, color: Colors.textLight },
   dotTextActive: { color: Colors.primaryDark },
-  label: { marginTop: 4, maxWidth: '100%', fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.bold, color: Colors.textLight },
+  label: { marginTop: 4, maxWidth: '100%', fontFamily: LATO.bold, fontSize: TextSize.micro, color: Colors.textLight },
   labelDone: { color: Colors.primary },
-  labelActive: { color: Colors.textDark, fontWeight: FontWeight.extraBold },
+  labelActive: { color: Colors.textDark, fontFamily: LATO.black },
 });

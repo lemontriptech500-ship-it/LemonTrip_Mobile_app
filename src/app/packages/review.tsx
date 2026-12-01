@@ -1,6 +1,5 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { PACKAGE_ROUTES, PackageFareSummary, PackageHero, PackageProgress, PackageSummary, PackageTopBar } from '@/components/packages/PackageUi';
@@ -131,26 +130,26 @@ const s = StyleSheet.create({
   card: { ...Ui.card, marginHorizontal: 10, marginBottom: 12, padding: 14, borderRadius: 22 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   body: { marginTop: 10 },
-  cardEyebrow: { fontFamily: 'Inter-ExtraBold', fontSize: 11, letterSpacing: 1.2, color: GREEN },
-  cardTitle: { fontFamily: 'Inter-ExtraBold', fontSize: 16, color: Colors.textDark, marginTop: 2 },
+  cardEyebrow: { fontFamily: 'Lato-Black', fontSize: 11, letterSpacing: 1.2, color: GREEN },
+  cardTitle: { fontFamily: 'Lato-Black', fontSize: 16, color: Colors.textDark, marginTop: 2 },
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: '#E3F0EA' },
-  edit: { fontFamily: 'Inter-SemiBold', fontSize: 11, color: GREEN },
+  edit: { fontFamily: 'Lato-Bold', fontSize: 11, color: GREEN },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 },
-  lineLabel: { fontFamily: 'Inter-Regular', fontSize: 12, color: Colors.textLight, width: 76 },
-  lineValue: { flex: 1, fontFamily: 'Inter-ExtraBold', fontSize: 12, color: Colors.textDark },
+  lineLabel: { fontFamily: 'Lato-Regular', fontSize: 12, color: Colors.textLight, width: 76 },
+  lineValue: { flex: 1, fontFamily: 'Lato-Black', fontSize: 12, color: Colors.textDark },
   paxBox: { borderWidth: 1, borderColor: Colors.border, borderRadius: 16, paddingHorizontal: 12 },
   pax: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   paxBorder: { borderTopWidth: 1, borderTopColor: Colors.border },
   avatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: GREEN },
-  avatarText: { fontFamily: 'Inter-ExtraBold', fontSize: 14, color: Colors.white },
-  paxName: { fontFamily: 'Inter-ExtraBold', fontSize: 14, color: Colors.textDark },
-  paxMeta: { fontFamily: 'Inter-Regular', fontSize: 12, color: Colors.textLight, marginTop: 2 },
+  avatarText: { fontFamily: 'Lato-Black', fontSize: 14, color: Colors.white },
+  paxName: { fontFamily: 'Lato-Black', fontSize: 14, color: Colors.textDark },
+  paxMeta: { fontFamily: 'Lato-Regular', fontSize: 12, color: Colors.textLight, marginTop: 2 },
   req: { alignItems: 'flex-start', gap: 6, marginTop: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: Colors.border },
-  reqText: { fontFamily: 'Inter-Regular', fontSize: 12, lineHeight: 17, color: Colors.textDark },
+  reqText: { fontFamily: 'Lato-Regular', fontSize: 12, lineHeight: 17, color: Colors.textDark },
   bullet: { flexDirection: 'row', gap: 8, marginTop: 4 },
   dot: { color: GREEN, fontSize: 12, lineHeight: 17 },
-  infoText: { flex: 1, fontFamily: 'Inter-Regular', fontSize: 11, lineHeight: 16, color: Colors.textLight },
+  infoText: { flex: 1, fontFamily: 'Lato-Regular', fontSize: 11, lineHeight: 16, color: Colors.textLight },
   agree: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 12 },
-  agreeText: { flex: 1, fontFamily: 'Inter-Regular', fontSize: 12, lineHeight: 17, color: Colors.textDark },
-  error: { fontFamily: 'Inter-Regular', fontSize: 11, color: Colors.error, marginTop: 8 },
+  agreeText: { flex: 1, fontFamily: 'Lato-Regular', fontSize: 12, lineHeight: 17, color: Colors.textDark },
+  error: { fontFamily: 'Lato-Regular', fontSize: 11, color: Colors.error, marginTop: 8 },
 });

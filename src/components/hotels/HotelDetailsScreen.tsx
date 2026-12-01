@@ -1,11 +1,12 @@
 import { useAppLanguage } from '@/utils/intl';
 import { Alert } from '@/components/ui/Alert';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { StaySummary } from '@/components/hotels/HotelBookingCards';
 import { HotelHeader, Card, EmptyState, FlowScreen, FooterBar, HOTEL_ROUTES, HotelProgress, Pill, PrimaryButton, SectionTitle, goBackOr, goTo, replaceTo } from '@/components/hotels/HotelUi';
 import { Colors } from '@/constants/colors';
+
 import { Ui } from '@/constants/theme';
 import { MAX_GUESTS, MAX_ROOMS, cancellationInfo, computeHotelFare, getRoomOptions, inr, nightsBetween, parsePrice } from '@/data/hotelBooking';
 import { defaultHotelSearch, mockHotels } from '@/data/mockHotels';
@@ -15,6 +16,8 @@ import { isInWishlist, toggleWishlist, useWishlist } from '@/utils/wishlistStore
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 export default function HotelDetailsScreen() {
   useAppLanguage();

@@ -10,13 +10,13 @@ import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native'
 const GREEN = '#103D30';
 
 /** White top bar: back, title, mint settings gear. */
-export function ServiceTopBar({ title, fallback = '/(tabs)/explore' }: { title: string; fallback?: string }) {
+export function ServiceTopBar({ title, fallback = '/(tabs)/explore', titleFontFamily = 'Inter-Bold' }: { title: string; fallback?: string; titleFontFamily?: 'Inter-Bold' | 'Lato-Bold' }) {
   return (
     <View style={s.topBar}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback as never))} style={s.topBtn}>
         <Ionicons name="arrow-back" size={22} color={GREEN} />
       </TouchableOpacity>
-      <Text accessibilityRole="header" style={s.topTitle}>{title}</Text>
+      <Text accessibilityRole="header" style={[s.topTitle, { fontFamily: titleFontFamily }]}>{title}</Text>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as never)} style={[s.topBtn, s.topBtnTint]}>
         <Ionicons name="settings-outline" size={20} color={GREEN} />
       </TouchableOpacity>

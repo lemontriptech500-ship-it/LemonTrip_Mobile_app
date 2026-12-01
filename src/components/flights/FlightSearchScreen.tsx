@@ -1,11 +1,12 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { FlightBanner } from '@/components/flights/FlightFlowUi';
 import { AppScreen } from '@/components/AppScreen';
 import { Card, Chip, Notice, PrimaryButton, SectionTitle } from '@/components/trains/TrainUi';
 import { Colors } from '@/constants/colors';
+
 import { Ui } from '@/constants/theme';
 import { addDaysISO, defaultTravelDate, formatShortDate, isRealDate } from '@/data/trains';
 import { recordRecentSearch } from '@/utils/personalStore';
@@ -20,6 +21,8 @@ import { searchFlights } from './flightApi';
 import { setFlightSelection } from './flightSelectionStore';
 import FlightResults from './FlightResults';
 import type { FlightOffer, FlightSearchRequest, SpecialFare, TripType } from './types';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 const TRIP_TYPES: { id: TripType; label: string }[] = [{ id: 'roundTrip', label: 'Round trip' }, { id: 'oneWay', label: 'One way' }, { id: 'multiCity', label: 'Multi city' }];
 const CABINS = ['Economy', 'Premium', 'Business', 'First'];
@@ -268,18 +271,18 @@ const s = StyleSheet.create({
   topBar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
   topBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   topBtnTint: { backgroundColor: Colors.successSoft },
-  topTitle: { flex: 1, fontFamily: 'Inter-Bold', fontSize: TextSize.title, color: '#103D30' },
+  topTitle: { flex: 1, fontFamily: 'Lato-Bold', fontSize: TextSize.title, color: '#103D30' },
   bannerWrap: { paddingHorizontal: Ui.space.page, marginTop: 14, marginBottom: 16 },
   banner: { width: '100%', aspectRatio: 2172 / 724, borderRadius: 22, overflow: 'hidden', justifyContent: 'center', backgroundColor: '#103D30' },
   bannerImg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   bannerCopy: { width: '58%', paddingLeft: 16 },
-  bannerEyebrow: { fontFamily: 'Inter-ExtraBold', fontSize: TextSize.micro, letterSpacing: 0.8, color: Colors.white },
-  bannerTitle: { fontFamily: 'Inter-Bold', fontSize: 18, lineHeight: 22, color: Colors.white, marginTop: 4 },
-  bannerSub: { fontFamily: 'Inter-Regular', fontSize: 11, lineHeight: 15, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
+  bannerEyebrow: { fontFamily: 'Lato-Black', fontSize: TextSize.micro, letterSpacing: 0.8, color: Colors.white },
+  bannerTitle: { fontFamily: 'Lato-Bold', fontSize: 18, lineHeight: 22, color: Colors.white, marginTop: 4 },
+  bannerSub: { fontFamily: 'Lato-Regular', fontSize: 11, lineHeight: 15, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
   pairRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
   field: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 58, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
   fieldLabel: { ...Ui.eyebrow, color: Colors.textLight, letterSpacing: 0.4 },
-  fieldValue: { fontFamily: 'Inter-SemiBold', fontSize: TextSize.body, color: Colors.textDark, marginTop: 2 },
+  fieldValue: { fontFamily: 'Lato-Bold', fontSize: TextSize.body, color: Colors.textDark, marginTop: 2 },
   menuRow: { marginTop: 10 },
   faresRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, minHeight: 36 },
   faresText: { ...Ui.eyebrow, color: Colors.primary },

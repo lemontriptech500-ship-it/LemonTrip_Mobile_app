@@ -1,12 +1,15 @@
 import { useAppLanguage } from '@/utils/intl';
 import { getAppLocale } from '@/utils/intl';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { Ui } from '@/constants/theme';
 import { Colors } from '@/constants/colors';
+
 import { Ionicons } from '@expo/vector-icons';
 import { Image, StyleSheet, View } from 'react-native';
 import type { FlightOffer } from './types';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 type FlightItineraryCardProps = { offer: FlightOffer };
 

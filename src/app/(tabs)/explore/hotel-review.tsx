@@ -1,6 +1,6 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { HotelFareSummary, StaySummary } from '@/components/hotels/HotelBookingCards';
 import { HotelHeader, Card, EmptyState, FlowScreen, FooterBar, HOTEL_ROUTES, HotelProgress, Notice, Pill, PrimaryButton, SectionTitle, goBackOr, goTo, replaceTo } from '@/components/hotels/HotelUi';
@@ -10,6 +10,8 @@ import { currentFare, useHotelBooking } from '@/utils/hotelBookingStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+
+const LATO = { regular: 'Lato-Regular', bold: 'Lato-Bold', black: 'Lato-Black' } as const;
 
 export default function HotelReviewScreen() {
   useAppLanguage();
@@ -115,27 +117,27 @@ function Line({ icon, label, value }: { icon: React.ComponentProps<typeof Ionico
 
 const s = StyleSheet.create({
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
-  edit: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, color: Colors.primary },
+  edit: { fontFamily: LATO.black, fontSize: TextSize.body, color: Colors.primary },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 },
-  lineLabel: { fontFamily: FontFamily.sans, fontSize: TextSize.body, color: Colors.textLight, width: 84 },
-  lineValue: { flex: 1, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.bold, color: Colors.textDark, textAlign: 'right' },
+  lineLabel: { fontFamily: LATO.regular, fontSize: TextSize.body, color: Colors.textLight, width: 84 },
+  lineValue: { flex: 1, fontFamily: LATO.bold, fontSize: TextSize.body, color: Colors.textDark, textAlign: 'right' },
   status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: Colors.border },
-  statusLabel: { fontFamily: FontFamily.sans, fontSize: TextSize.body, color: Colors.textLight },
+  statusLabel: { fontFamily: LATO.regular, fontSize: TextSize.body, color: Colors.textLight },
   pax: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   paxBorder: { borderTopWidth: 1, borderTopColor: Colors.border },
   avatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: '#103D30' },
-  avatarText: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.white },
-  paxName: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark },
-  paxMeta: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.textLight, marginTop: 2 },
+  avatarText: { fontFamily: LATO.black, fontSize: TextSize.bodyLarge, color: Colors.white },
+  paxName: { fontFamily: LATO.black, fontSize: TextSize.bodyLarge, color: Colors.textDark },
+  paxMeta: { fontFamily: LATO.regular, fontSize: TextSize.caption, color: Colors.textLight, marginTop: 2 },
   opts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  note: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, lineHeight: 18, color: Colors.textDark, marginTop: 10 },
+  note: { fontFamily: LATO.regular, fontSize: TextSize.caption, lineHeight: 18, color: Colors.textDark, marginTop: 10 },
   info: { marginHorizontal: 20, marginBottom: 14, padding: 16, borderRadius: 20, backgroundColor: Colors.surfaceMuted },
   infoHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  infoTitle: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, color: Colors.white },
+  infoTitle: { fontFamily: LATO.black, fontSize: TextSize.body, color: Colors.white },
   bullet: { flexDirection: 'row', gap: 8, marginTop: 5 },
   dot: { color: Colors.primary, fontSize: TextSize.body, lineHeight: 19 },
-  infoText: { flex: 1, fontFamily: FontFamily.sans, fontSize: TextSize.caption, lineHeight: 19, color: Colors.textDark },
+  infoText: { flex: 1, fontFamily: LATO.regular, fontSize: TextSize.caption, lineHeight: 19, color: Colors.textDark },
   agree: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginHorizontal: 20, marginTop: 2 },
-  agreeText: { flex: 1, fontFamily: FontFamily.sans, fontSize: TextSize.body, lineHeight: 19, color: Colors.textDark },
-  error: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.error, marginHorizontal: 20, marginTop: 8 },
+  agreeText: { flex: 1, fontFamily: LATO.regular, fontSize: TextSize.body, lineHeight: 19, color: Colors.textDark },
+  error: { fontFamily: LATO.regular, fontSize: TextSize.caption, color: Colors.error, marginHorizontal: 20, marginTop: 8 },
 });

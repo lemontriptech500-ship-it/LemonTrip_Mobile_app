@@ -232,7 +232,7 @@ function DobField({ label, value, onChange, error }: { label: string; value: str
   );
 }
 
-const webInput = { minHeight: 54, width: '100%', boxSizing: 'border-box', border: 'none', borderRadius: 18, padding: '0 14px', fontSize: 14, fontFamily: 'Inter-Regular, inherit', backgroundColor: Colors.surfaceMuted, color: Colors.textDark } as const;
+const webInput = { minHeight: 54, width: '100%', boxSizing: 'border-box', border: 'none', borderRadius: 18, padding: '0 14px', fontSize: 14, fontFamily: 'Lato-Regular, inherit', backgroundColor: Colors.surfaceMuted, color: Colors.textDark } as const;
 
 const s = StyleSheet.create({
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },

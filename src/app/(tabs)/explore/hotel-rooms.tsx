@@ -1,6 +1,6 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { StaySummary } from '@/components/hotels/HotelBookingCards';
 import { HotelHeader, Card, EmptyState, FlowScreen, FooterBar, HOTEL_ROUTES, HotelProgress, Notice, Pill, PrimaryButton, SectionTitle, goBackOr, goTo, replaceTo } from '@/components/hotels/HotelUi';
@@ -12,6 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+
+const LATO = { regular: 'Lato-Regular', black: 'Lato-Black' } as const;
 
 export default function HotelRoomsScreen() {
   useAppLanguage();
@@ -125,18 +127,18 @@ const s = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: Colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderColor: Colors.primary },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.primary },
-  optionTitle: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark },
-  optionMeta: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.textLight, marginTop: 3 },
+  optionTitle: { fontFamily: LATO.black, fontSize: TextSize.bodyLarge, color: Colors.textDark },
+  optionMeta: { fontFamily: LATO.regular, fontSize: TextSize.caption, color: Colors.textLight, marginTop: 3 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   priceCol: { alignItems: 'flex-end' },
-  optionFare: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.primaryDark },
-  perNight: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, color: Colors.textLight, marginTop: 1 },
-  hint: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, lineHeight: 18, color: Colors.textLight, marginTop: 12 },
+  optionFare: { fontFamily: LATO.black, fontSize: TextSize.bodyLarge, color: Colors.primaryDark },
+  perNight: { fontFamily: LATO.regular, fontSize: TextSize.micro, color: Colors.textLight, marginTop: 1 },
+  hint: { fontFamily: LATO.regular, fontSize: TextSize.caption, lineHeight: 18, color: Colors.textLight, marginTop: 12 },
   sep: { height: 1, backgroundColor: Colors.border, marginVertical: 12 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   stepIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E3F0EA' },
-  stepLabel: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, color: Colors.textDark },
-  hint2: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.textLight, marginTop: 1 },
+  stepLabel: { fontFamily: LATO.black, fontSize: TextSize.body, color: Colors.textDark },
+  hint2: { fontFamily: LATO.regular, fontSize: TextSize.caption, color: Colors.textLight, marginTop: 1 },
   stepBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.surface },
-  stepValue: { minWidth: 24, textAlign: 'center', fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark },
+  stepValue: { minWidth: 24, textAlign: 'center', fontFamily: LATO.black, fontSize: TextSize.bodyLarge, color: Colors.textDark },
 });

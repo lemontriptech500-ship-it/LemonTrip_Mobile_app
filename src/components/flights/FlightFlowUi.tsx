@@ -1,5 +1,5 @@
 import { StepProgress } from '@/components/ui/StepProgress';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { Pill } from '@/components/trains/TrainUi';
 import { formatDuration, formatTime } from './flightFormat';
@@ -19,8 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export { formatDuration, formatPrice, formatTime } from './flightFormat';
 
-// Inter (static weights, loaded in app/_layout.tsx).
-export const INTER = { regular: 'Inter-Regular', medium: 'Inter-Medium', semibold: 'Inter-SemiBold', bold: 'Inter-Bold', extrabold: 'Inter-ExtraBold' } as const;
+export const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 export const BRAND = '#103D30';
 // Banner artwork lives in assets/images (file name as saved in the project).
 const BANNER = require('../../../assets/images/herolatestnew.png');
@@ -228,7 +227,7 @@ const s = StyleSheet.create({
   trackFill: { height: 2, backgroundColor: BRAND },
   summary: { ...Ui.card, marginHorizontal: 10, marginBottom: 12, padding: 14, borderRadius: 22 },
   summaryTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  summaryName: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark },
-  summaryMeta: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.textLight, marginTop: 2 },
+  summaryName: { fontFamily: INTER.extrabold, fontSize: TextSize.bodyLarge, color: Colors.textDark },
+  summaryMeta: { fontFamily: INTER.regular, fontSize: TextSize.caption, color: Colors.textLight, marginTop: 2 },
   times: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 16 },
 });

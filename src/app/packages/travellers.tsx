@@ -1,5 +1,4 @@
 import { useAppLanguage } from '@/utils/intl';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
 import { Text, TextInput } from '@/components/ui/Text';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -202,25 +201,25 @@ const s = StyleSheet.create({
   card: { ...Ui.card, marginHorizontal: 10, marginBottom: 12, padding: 14, borderRadius: 22 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cardBody: { marginTop: 12 },
-  cardEyebrow: { fontFamily: 'Inter-ExtraBold', fontSize: 11, letterSpacing: 1.2, color: GREEN },
-  cardName: { fontFamily: 'Inter-Regular', fontSize: 12, color: Colors.textLight, marginTop: 2 },
-  cardTitle: { fontFamily: 'Inter-ExtraBold', fontSize: 16, color: Colors.textDark, marginTop: 2 },
+  cardEyebrow: { fontFamily: 'Lato-Black', fontSize: 11, letterSpacing: 1.2, color: GREEN },
+  cardName: { fontFamily: 'Lato-Regular', fontSize: 12, color: Colors.textLight, marginTop: 2 },
+  cardTitle: { fontFamily: 'Lato-Black', fontSize: 16, color: Colors.textDark, marginTop: 2 },
   /* inputs */
   field: { marginBottom: 12 },
-  label: { fontFamily: 'Inter-SemiBold', fontSize: 12, color: Colors.textDark, marginBottom: 6 },
+  label: { fontFamily: 'Lato-Bold', fontSize: 12, color: Colors.textDark, marginBottom: 6 },
   inputWrap: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
   inputError: { borderColor: Colors.error },
-  input: { flex: 1, minWidth: 0, minHeight: 44, fontFamily: 'Inter-Regular', fontSize: 13, color: Colors.textDark },
+  input: { flex: 1, minWidth: 0, minHeight: 44, fontFamily: 'Lato-Regular', fontSize: 13, color: Colors.textDark },
   pair: { flexDirection: 'row', gap: 10 },
   vDivider: { width: 1, backgroundColor: Colors.border, marginBottom: 12 },
   genders: { flexDirection: 'row', gap: 6 },
   gender: { flex: 1, minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 23, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.surface },
   genderOn: { backgroundColor: GREEN, borderColor: GREEN },
-  genderText: { fontFamily: 'Inter-SemiBold', fontSize: 12, color: Colors.textDark },
+  genderText: { fontFamily: 'Lato-Bold', fontSize: 12, color: Colors.textDark },
   genderTextOn: { color: Colors.white },
   scrollChips: { flexDirection: 'row', gap: 8 },
   addBtn: { marginHorizontal: 10, marginBottom: 12, minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 25, borderWidth: 1.5, borderColor: GREEN, backgroundColor: Colors.surface },
-  addText: { fontFamily: 'Inter-ExtraBold', fontSize: 14, color: GREEN },
-  error: { fontFamily: 'Inter-Regular', fontSize: 11, color: Colors.error, marginTop: 4 },
-  hint: { fontFamily: 'Inter-Regular', fontSize: 11, color: Colors.textLight, lineHeight: 16, marginTop: 2 },
+  addText: { fontFamily: 'Lato-Black', fontSize: 14, color: GREEN },
+  error: { fontFamily: 'Lato-Regular', fontSize: 11, color: Colors.error, marginTop: 4 },
+  hint: { fontFamily: 'Lato-Regular', fontSize: 11, color: Colors.textLight, lineHeight: 16, marginTop: 2 },
 });

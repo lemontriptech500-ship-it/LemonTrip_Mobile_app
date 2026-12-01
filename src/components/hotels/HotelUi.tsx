@@ -30,6 +30,7 @@ export const HOTEL_ROUTES = {
 
 const GREEN = '#103D30';
 const STEPS = ['Room', 'Guests', 'Review', 'Payment', 'Done'];
+const LATO = { regular: 'Lato-Regular', bold: 'Lato-Bold', black: 'Lato-Black' } as const;
 const HOTEL_BANNER: ImageSourcePropType = require('../../../assets/images/Modern Plaza with Mosque and Pavilion.png');
 
 /** Top bar (back + title) followed by the photo hero. Drop-in replacement for ScreenHeader. */
@@ -94,12 +95,12 @@ export function Notice({ tone, ...rest }: ComponentProps<typeof BaseNotice>) { r
 const s = StyleSheet.create({
   topBar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
   backBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  topTitle: { flex: 1, fontFamily: 'Inter-Bold', fontSize: 18, color: GREEN },
+  topTitle: { flex: 1, fontFamily: LATO.bold, fontSize: 18, color: GREEN },
   hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
   heroCopy: { width: '78%', paddingTop: 30 },
-  heroEyebrow: { fontFamily: 'Inter-SemiBold', fontSize: 11, letterSpacing: 1.2, color: Colors.white },
-  heroTitle: { fontFamily: 'Inter-ExtraBold', fontSize: 24, lineHeight: 28, color: Colors.white, marginTop: 6 },
-  heroSub: { fontFamily: 'Inter-Regular', fontSize: 11, lineHeight: 16, color: Colors.white, marginTop: 10 },
+  heroEyebrow: { fontFamily: LATO.bold, fontSize: 11, letterSpacing: 1.2, color: Colors.white },
+  heroTitle: { fontFamily: LATO.black, fontSize: 24, lineHeight: 28, color: Colors.white, marginTop: 6 },
+  heroSub: { fontFamily: LATO.regular, fontSize: 11, lineHeight: 16, color: Colors.white, marginTop: 10 },
   pgCard: { ...Ui.card, marginHorizontal: 10, marginBottom: 12, paddingVertical: 12, paddingHorizontal: 4, borderRadius: 22 },
   pgOverlap: { marginTop: -34 },
   pgRow: { flexDirection: 'row' },
@@ -108,11 +109,11 @@ const s = StyleSheet.create({
   pgItem: { flex: 1, minWidth: 0, alignItems: 'center' },
   pgDot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: Colors.borderStrong },
   pgDotOn: { backgroundColor: GREEN, borderColor: GREEN },
-  pgDotText: { fontFamily: 'Inter-SemiBold', fontSize: 12, color: Colors.textLight },
-  pgLabel: { marginTop: 5, maxWidth: '100%', fontFamily: 'Inter-Regular', fontSize: 11, color: Colors.textLight },
-  pgLabelOn: { fontFamily: 'Inter-SemiBold', color: GREEN },
+  pgDotText: { fontFamily: LATO.bold, fontSize: 12, color: Colors.textLight },
+  pgLabel: { marginTop: 5, maxWidth: '100%', fontFamily: LATO.regular, fontSize: 11, color: Colors.textLight },
+  pgLabelOn: { fontFamily: LATO.bold, color: GREEN },
   card: { ...Ui.card, marginHorizontal: 10, marginBottom: 12, padding: 14, borderRadius: 22 },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  headEyebrow: { fontFamily: 'Inter-ExtraBold', fontSize: 11, letterSpacing: 1.2, color: GREEN },
-  headTitle: { fontFamily: 'Inter-ExtraBold', fontSize: 16, color: Colors.textDark, marginTop: 2 },
+  headEyebrow: { fontFamily: LATO.black, fontSize: 11, letterSpacing: 1.2, color: GREEN },
+  headTitle: { fontFamily: LATO.black, fontSize: 16, color: Colors.textDark, marginTop: 2 },
 });

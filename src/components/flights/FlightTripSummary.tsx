@@ -1,12 +1,15 @@
 import { useAppLanguage } from '@/utils/intl';
 import { getAppLocale } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { Ui } from '@/constants/theme';
 import { Colors } from '@/constants/colors';
+
 import { StyleSheet, View } from 'react-native';
 import type { FlightFareOption } from './types';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 type FlightTripSummaryProps = {
   fareOption: FlightFareOption | null;
@@ -58,8 +61,8 @@ const styles = StyleSheet.create({
   totalRow: { minHeight: 48, marginTop: 5, borderTopWidth: 1, borderTopColor: Colors.border },
   label: { color: Colors.textLight, fontFamily: FontFamily.sans, fontSize: TextSize.micro },
   amount: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.title, fontWeight: FontWeight.bold },
-  totalLabel: { color: Colors.textDark, fontSize: TextSize.caption, fontWeight: FontWeight.extraBold },
-  totalAmount: { color: Colors.primaryDark, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold },
+  totalLabel: { color: Colors.textDark, fontFamily: 'Lato-Black', fontSize: TextSize.caption },
+  totalAmount: { color: Colors.primaryDark, fontFamily: 'Lato-Black', fontSize: TextSize.bodyLarge },
   disclaimer: { color: Colors.textLight, fontFamily: FontFamily.sans, fontSize: TextSize.body, lineHeight: 19, marginTop: 1 },
   continueButton: { minHeight: Ui.button.minHeight, alignItems: 'center', justifyContent: 'center', marginTop: 14, borderRadius: Ui.radius.button, backgroundColor: '#103D30' },
   continueDisabled: { opacity: 0.5 },

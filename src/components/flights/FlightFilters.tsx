@@ -104,8 +104,8 @@ const s = StyleSheet.create({
   chips: { gap: 8, alignItems: 'center', paddingRight: 8 },
   pill: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
   pillOn: { backgroundColor: GREEN, borderColor: GREEN },
-  pillText: { fontFamily: 'Inter-Medium', fontSize: TextSize.body, color: Colors.textDark },
+  pillText: { fontFamily: 'Lato-Regular', fontSize: TextSize.body, color: Colors.textDark },
   pillTextOn: { color: Colors.white },
-  clear: { fontFamily: 'Inter-Bold', fontSize: TextSize.body, color: Colors.error, paddingVertical: 6, alignSelf: 'flex-start' },
+  clear: { fontFamily: 'Lato-Bold', fontSize: TextSize.body, color: Colors.error, paddingVertical: 6, alignSelf: 'flex-start' },
   moreCard: { marginHorizontal: 0, marginTop: 12, paddingBottom: 6 },
 });

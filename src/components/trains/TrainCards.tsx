@@ -1,12 +1,15 @@
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { Colors } from '@/constants/colors';
+
 import { Ui } from '@/constants/theme';
 import { formatDuration, formatShortDate, getClassOptions, getStation, inr, lowestFare, type FareBreakdown, type Quota, type TrainResult } from '@/data/trains';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { BRAND, INTER, Pill, TrainRow, TrainTag } from './TrainFlowUi';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 const TYPE_TONE = { Rajdhani: 'brand', Shatabdi: 'brand', Superfast: 'neutral', Express: 'neutral' } as const;
 

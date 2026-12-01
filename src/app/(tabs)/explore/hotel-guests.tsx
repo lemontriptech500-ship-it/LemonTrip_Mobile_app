@@ -1,5 +1,5 @@
 import { useAppLanguage } from '@/utils/intl';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { HotelFareSummary, StaySummary } from '@/components/hotels/HotelBookingCards';
 import { HotelHeader, Card, Chip, EmptyState, Field, FlowScreen, FooterBar, HOTEL_ROUTES, HotelProgress, Notice, PrimaryButton, SectionTitle, goBackOr, goTo, replaceTo } from '@/components/hotels/HotelUi';
@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 type Errors = { lead?: string; others: Record<number, string>; email?: string; phone?: string };
+const LATO = { regular: 'Lato-Regular', black: 'Lato-Black' } as const;
 const NAME_RE = /^[A-Za-z][A-Za-z .'-]{1,}$/;
 
 export default function HotelGuestsScreen() {
@@ -131,10 +132,10 @@ const s = StyleSheet.create({
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   scrollChips: { flexDirection: 'row', gap: 8 },
-  label: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.extraBold, letterSpacing: 0.9, color: Colors.textLight, marginBottom: 6 },
-  hint: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.textLight, lineHeight: 18 },
+  label: { fontFamily: LATO.black, fontSize: TextSize.micro, letterSpacing: 0.9, color: Colors.textLight, marginBottom: 6 },
+  hint: { fontFamily: LATO.regular, fontSize: TextSize.caption, color: Colors.textLight, lineHeight: 18 },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  toggleTitle: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, color: Colors.textDark },
-  toggleText: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, lineHeight: 18, color: Colors.textLight, marginTop: 2 },
+  toggleTitle: { fontFamily: LATO.black, fontSize: TextSize.body, color: Colors.textDark },
+  toggleText: { fontFamily: LATO.regular, fontSize: TextSize.caption, lineHeight: 18, color: Colors.textLight, marginTop: 2 },
   sep: { height: 1, backgroundColor: Colors.border, marginTop: 12 },
 });

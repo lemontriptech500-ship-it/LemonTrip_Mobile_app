@@ -3,7 +3,7 @@ import { RazorpayPaymentDetails } from '@/components/RazorpayPaymentDetails';
 import { RazorpayCheckoutHost } from '@/components/RazorpayCheckoutHost';
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { HotelFareSummary } from '@/components/hotels/HotelBookingCards';
 import { HotelHeader, Card, EmptyState, Field, FlowScreen, FooterBar, HOTEL_ROUTES, HotelProgress, Notice, PrimaryButton, SectionTitle, goBackOr, replaceTo } from '@/components/hotels/HotelUi';
@@ -12,6 +12,8 @@ import { HOTEL_COUPONS, inr, validateHotelCoupon } from '@/data/hotelBooking';
 import { confirmHotelBooking, currentFare, setCoupon, useHotelBooking } from '@/utils/hotelBookingStore';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+
+const LATO = { regular: 'Lato-Regular', bold: 'Lato-Bold', black: 'Lato-Black' } as const;
 
 export default function HotelPaymentScreen() {
   useAppLanguage();
@@ -88,9 +90,9 @@ const s = StyleSheet.create({
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   couponRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   applyWrap: { width: 104, marginBottom: 12 },
-  couponMsg: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, fontWeight: FontWeight.bold, marginBottom: 8 },
+  couponMsg: { fontFamily: LATO.bold, fontSize: TextSize.caption, marginBottom: 8 },
   suggest: { gap: 8, marginTop: 4 },
   suggestChip: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: Colors.borderStrong },
-  suggestCode: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, fontWeight: FontWeight.extraBold, color: Colors.primary, backgroundColor: '#E3F0EA', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  suggestLabel: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.textDark },
+  suggestCode: { fontFamily: LATO.black, fontSize: TextSize.caption, color: Colors.primary, backgroundColor: '#E3F0EA', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  suggestLabel: { fontFamily: LATO.regular, fontSize: TextSize.caption, color: Colors.textDark },
 });

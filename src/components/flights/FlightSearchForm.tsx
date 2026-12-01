@@ -1,14 +1,17 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Ui } from '@/constants/theme';
 import { Colors } from '@/constants/colors';
+
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import type { FlightSearchRequest, SpecialFare, TripType } from './types';
 import { DateField, todayISO } from '@/components/DatePickerField';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 const tripTypes: { id: TripType; label: string }[] = [
   { id: 'oneWay', label: 'One Way' },

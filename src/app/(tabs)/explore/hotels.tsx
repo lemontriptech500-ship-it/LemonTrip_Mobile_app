@@ -3,7 +3,7 @@ import { useAppLanguage } from '@/utils/intl';
 import { Alert } from '@/components/ui/Alert';
 import { DateField } from '@/components/DatePickerField';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text, TextInput } from '@/components/ui/Text';
 import { AppScreen as SafeAreaView } from '@/components/AppScreen';
 import HotelCard from '@/components/hotels/HotelCard';
@@ -19,6 +19,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 const filterOptions = [
   { id: 'rating-5-star', label: '5 Star', matches: (hotel: Hotel) => hotel.rating === '5 Star' },
