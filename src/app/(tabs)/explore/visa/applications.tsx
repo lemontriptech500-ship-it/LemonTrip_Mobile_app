@@ -91,7 +91,7 @@ export default function VisaApplicationsScreen() {
           {!loading && !error ? items.map((item) => {
             const open = expanded === item.id;
             return (
-              <View key={item.id} style={styles.card}>
+              <TouchableOpacity key={item.id} accessibilityRole="button" accessibilityLabel={"Application details " + item.country} activeOpacity={0.9} style={styles.card} onPress={() => router.push({ pathname: '/visa-application/[id]', params: { id: item.id, view: 'details' } })}>
                 <View style={styles.row}>
                   <View style={styles.tag}><Text style={styles.tagText}>{item.status}</Text></View>
                   <Text style={styles.date}>{new Date(item.createdAt).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })}</Text>
@@ -112,7 +112,7 @@ export default function VisaApplicationsScreen() {
                   <Text style={styles.trackText}>Track Status</Text>
                   <Ionicons name="chevron-forward" size={22} color="#1E8E3E" />
                 </TouchableOpacity>
-              </View>
+              </TouchableOpacity>
             );
           }) : null}
 
