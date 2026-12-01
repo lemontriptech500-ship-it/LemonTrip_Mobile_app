@@ -56,12 +56,6 @@ const TOP_EXPERIENCES = [
 ];
 const popularSearches = ['Dubai', 'Maldives', 'Bali', 'Kashmir', 'Weekend getaways'];
 const POPULAR_CHIPS = ['Dubai', 'Maldives', 'Bali', 'Singapore', 'Thailand'];
-const EXPLORE_TABS = [
-  { title: 'Explore', route: '/(tabs)/explore', active: true },
-  { title: 'Packages', route: '/(tabs)/explore/packages', active: false },
-  { title: 'Offers', route: '/(tabs)/explore/offers', active: false },
-  { title: 'Visa Services', route: '/(tabs)/explore/visa', active: false },
-];
 const filterOptions = {
   duration: ['Any', '1-5 nights', '6+ nights'],
   budget: ['Any', 'Under ₹30k', '₹30k+'],
@@ -148,21 +142,9 @@ export default function ExploreScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.pageContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.pageWidth}>
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ backgroundColor: Colors.surface, flexGrow: 0 }} contentContainerStyle={styles.tabsRow}>
-            {EXPLORE_TABS.map((tab) => (
-              <TouchableOpacity key={tab.title} accessibilityRole="button" accessibilityState={{ selected: tab.active }} onPress={() => { if (!tab.active) router.navigate(tab.route as never); }} style={[styles.tabItem, tab.active && styles.tabItemActive]}>
-                <Text style={[styles.tabText, tab.active && styles.tabTextActive]}>{tab.title}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
           <View style={styles.heroWrap}>
           <View style={styles.hero}>
             <Image source={require('../../../../assets/images/explore-hero.webp')} resizeMode="cover" style={styles.heroImg} />
-          <View pointerEvents="none" style={styles.heroShade} />
-            <View style={styles.heroCopy}>
-              <Text style={styles.heroScript}>Explore</Text>
-              <Text style={styles.heroTagline}>the world your way</Text>
-            </View>
           </View>
           </View>
 
@@ -196,8 +178,27 @@ export default function ExploreScreen() {
               </TouchableOpacity>
             </View>
 
+            <ScrollView horizontal style={styles.travelStyleScroller} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.travelStyleScroll}>
+              {experienceTypes.map((experience) => {
+                const selected = selectedExperience === experience.filter;
+                return (
+                  <TouchableOpacity key={experience.name} accessibilityRole="button" accessibilityState={{ selected }} style={styles.travelStyleItem} activeOpacity={0.85} onPress={() => setSelectedExperience((current) => current === experience.filter ? null : experience.filter)}>
+                    <View style={[styles.travelStyleIcon, selected && styles.travelStyleIconSelected]}>
+                      <Ionicons name={experience.icon} size={19} color="#000000" />
+                    </View>
+                    <Text style={[styles.travelStyleText, selected && styles.travelStyleTextSelected]} numberOfLines={1}>{experience.name}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+              <TouchableOpacity accessibilityRole="button" style={styles.travelStyleItem} activeOpacity={0.85} onPress={() => router.navigate('/(tabs)/explore/packages')}>
+                <View style={styles.travelStyleIcon}>
+                  <Ionicons name="grid-outline" size={19} color="#000000" />
+                </View>
+                <Text style={styles.travelStyleText} numberOfLines={1}>All journeys</Text>
+              </TouchableOpacity>
+            </ScrollView>
+
             <View style={styles.popInCard}>
-              <Text style={styles.popInLabel}>Popular</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.popRow}>
                 {POPULAR_CHIPS.map((place) => {
                   const on = query.trim() ? query.trim().toLowerCase() === place.toLowerCase() : place === 'Dubai';
@@ -248,37 +249,56 @@ export default function ExploreScreen() {
             ) : null}
           </View>
 
-          {/* Explore-specific filters */}
-          <View style={styles.gridCard}>
-            <View style={styles.gridHeader}>
-              <Text style={styles.gridTitle}>Travel style</Text>
-              <View style={styles.gridHeadRight}>
-                {selectedExperience ? <TouchableOpacity accessibilityRole="button" onPress={() => setSelectedExperience(null)}><Text style={styles.linkText}>Clear</Text></TouchableOpacity> : null}
-                <TouchableOpacity accessibilityRole="button" onPress={() => router.navigate('/(tabs)/explore/packages')} style={styles.popularViewAll}>
-                  <Text style={styles.linkText}>See all</Text>
-                  <Ionicons name="chevron-forward" size={16} color="#103D30" />
-                </TouchableOpacity>
-              </View>
+          {/* Handpicked journeys */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeading}>
+              <Text style={styles.sectionTitle}>Handpicked journeys</Text>
+              <TouchableOpacity onPress={() => router.navigate('/(tabs)/explore/packages')}><Text style={styles.linkText}>All journeys</Text></TouchableOpacity>
             </View>
-            <View style={styles.tileGrid}>
-              {experienceTypes.map((experience) => {
-                const selected = selectedExperience === experience.filter;
-                return (
-                  <TouchableOpacity key={experience.name} accessibilityRole="button" accessibilityState={{ selected }} style={styles.tileItem} activeOpacity={0.85} onPress={() => setSelectedExperience((current) => current === experience.filter ? null : experience.filter)}>
-                    <View style={[styles.tileBox, selected && styles.tileBoxOn]}>
-                      <Ionicons name={experience.icon} size={22} color="#000000" />
-                    </View>
-                    <Text style={[styles.tileLabel, selected && styles.tileLabelOn]} numberOfLines={1}>{experience.name}</Text>
+
+            {activeFilterCount > 0 ? (
+              <View style={styles.activeFilters}>
+                {selectedExperience ? (
+                  <TouchableOpacity style={styles.activeFilter} onPress={() => setSelectedExperience(null)}>
+                    <Text style={styles.activeFilterText}>{selectedExperience}</Text>
+                    <Ionicons name="close" size={14} color={Colors.primary} />
                   </TouchableOpacity>
-                );
-              })}
-              <TouchableOpacity accessibilityRole="button" style={styles.tileItem} activeOpacity={0.85} onPress={() => router.navigate('/(tabs)/explore/packages')}>
-                <View style={styles.tileBox}>
-                  <Ionicons name="grid-outline" size={22} color="#000000" />
-                </View>
-                <Text style={styles.tileLabel} numberOfLines={1}>All journeys</Text>
-              </TouchableOpacity>
-            </View>
+                ) : null}
+                {activeFilterEntries.map((name) => (
+                  <TouchableOpacity key={name} style={styles.activeFilter} onPress={() => setFilters((current) => ({ ...current, [name]: 'Any' }))}>
+                    <Text style={styles.activeFilterText}>{filters[name]}</Text>
+                    <Ionicons name="close" size={14} color={Colors.primary} />
+                  </TouchableOpacity>
+                ))}
+                <TouchableOpacity onPress={clearAll} style={styles.clearAll}><Text style={styles.linkText}>Clear all</Text></TouchableOpacity>
+              </View>
+            ) : null}
+
+            {filteredPackages.length ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.packageRow}>
+                {filteredPackages.map((item) => (
+                  <TouchableOpacity key={item.id} style={styles.packageCard} activeOpacity={0.9} onPress={() => router.push(`/packages/${item.id}`)}>
+                    <ImageBackground source={{ uri: getPackageGallery(item.id, item.title, item.destination, item.image, item.gallery)[0] }} style={styles.packageImage} imageStyle={styles.packageImageStyle}>
+                      {item.badge ? <Text style={styles.packageBadge}>{item.badge}</Text> : <View />}
+                      {item.rating ? <View style={styles.packageRating}><Ionicons name="star" size={13} color={Colors.accent} /><Text style={styles.packageRatingText}>{item.rating.replace(/[^0-9.]/g, '')}</Text></View> : null}
+                    </ImageBackground>
+                    <View style={styles.packageBody}>
+                      <Text style={styles.packageTitle} numberOfLines={2}>{item.title}</Text>
+                      <View style={styles.packageMeta}><Ionicons name="time-outline" size={15} color={Colors.textLight} /><Text style={styles.packageDuration}>{item.duration}</Text></View>
+                      <View style={styles.packageBottom}>
+                        <View><Text style={styles.priceLabel}>Starting from</Text><Text style={styles.packagePrice}>{item.price}</Text></View>
+                        <View style={styles.packageArrow}><Ionicons name="arrow-forward" size={16} color={Colors.white} /></View>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            ) : (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyStateText}>No journeys match those filters. Try a broader search.</Text>
+                <TouchableOpacity onPress={clearAll} style={styles.emptyButton}><Text style={styles.applyText}>Clear filters</Text></TouchableOpacity>
+              </View>
+            )}
           </View>
 
           {/* Trending destinations */}
@@ -339,66 +359,12 @@ export default function ExploreScreen() {
               ))}
             </ScrollView>
           </View>
-          {/* Handpicked journeys */}
-          <View style={styles.section}>
-            <View style={styles.sectionHeading}>
-              <Text style={styles.sectionTitle}>Handpicked journeys</Text>
-              <TouchableOpacity onPress={() => router.navigate('/(tabs)/explore/packages')}><Text style={styles.linkText}>All journeys</Text></TouchableOpacity>
-            </View>
-
-            {activeFilterCount > 0 ? (
-              <View style={styles.activeFilters}>
-                {selectedExperience ? (
-                  <TouchableOpacity style={styles.activeFilter} onPress={() => setSelectedExperience(null)}>
-                    <Text style={styles.activeFilterText}>{selectedExperience}</Text>
-                    <Ionicons name="close" size={14} color={Colors.primary} />
-                  </TouchableOpacity>
-                ) : null}
-                {activeFilterEntries.map((name) => (
-                  <TouchableOpacity key={name} style={styles.activeFilter} onPress={() => setFilters((current) => ({ ...current, [name]: 'Any' }))}>
-                    <Text style={styles.activeFilterText}>{filters[name]}</Text>
-                    <Ionicons name="close" size={14} color={Colors.primary} />
-                  </TouchableOpacity>
-                ))}
-                <TouchableOpacity onPress={clearAll} style={styles.clearAll}><Text style={styles.linkText}>Clear all</Text></TouchableOpacity>
-              </View>
-            ) : null}
-
-            {filteredPackages.length ? (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.packageRow}>
-                {filteredPackages.map((item) => (
-                  <TouchableOpacity key={item.id} style={styles.packageCard} activeOpacity={0.9} onPress={() => router.push(`/packages/${item.id}`)}>
-                    <ImageBackground source={{ uri: getPackageGallery(item.id, item.title, item.destination, item.image, item.gallery)[0] }} style={styles.packageImage} imageStyle={styles.packageImageStyle}>
-                      {item.badge ? <Text style={styles.packageBadge}>{item.badge}</Text> : <View />}
-                      {item.rating ? <View style={styles.packageRating}><Ionicons name="star" size={13} color={Colors.accent} /><Text style={styles.packageRatingText}>{item.rating.replace(/[^0-9.]/g, '')}</Text></View> : null}
-                    </ImageBackground>
-                    <View style={styles.packageBody}>
-                      <Text style={styles.packageTitle} numberOfLines={2}>{item.title}</Text>
-                      <View style={styles.packageMeta}><Ionicons name="time-outline" size={15} color={Colors.textLight} /><Text style={styles.packageDuration}>{item.duration}</Text></View>
-                      <View style={styles.packageBottom}>
-                        <View><Text style={styles.priceLabel}>Starting from</Text><Text style={styles.packagePrice}>{item.price}</Text></View>
-                        <View style={styles.packageArrow}><Ionicons name="arrow-forward" size={16} color={Colors.white} /></View>
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            ) : (
-              <View style={styles.emptyState}>
-                <Text style={styles.emptyStateText}>No journeys match those filters. Try a broader search.</Text>
-                <TouchableOpacity onPress={clearAll} style={styles.emptyButton}><Text style={styles.applyText}>Clear filters</Text></TouchableOpacity>
-              </View>
-            )}
-          </View>
-
           {/* Personalised panel */}
           <View style={styles.personalPanel}>
-            
-            <Image source={require('../../../../assets/images/App Logo.png')} style={styles.personalLogo} resizeMode="contain" />
             <View style={styles.personalCopy}>
               <Text style={styles.personalTitle}>{user ? 'Trips picked for you' : 'Not sure where to go?'}</Text>
               <Text style={styles.personalSubtitle}>{user ? `Welcome back, ${user.name.split(' ')[0]}. Your next story is waiting.` : 'Choose a travel mood and we\u2019ll help you find a place to start.'}</Text>
-              <View style={styles.preferenceRow}>
+              <View style={[styles.preferenceRow, user && styles.preferenceRowSingleLine]}>
                 {(user ? ['Surprise me', 'Save a place'] : ['Relax', 'Explore', 'Reconnect']).map((preference, index) => {
                   const dark = index === 0 || tripPreference === preference;
                   return (
@@ -450,14 +416,10 @@ const styles = StyleSheet.create({
   pageContent: { paddingBottom: 28 },
   pageWidth: { width: '100%', maxWidth: 1380, alignSelf: 'center' },
 
-  // Hero: rounded photo card, script title top-left, search card overlapping the bottom edge
+  // Hero: rounded photo card with the search card overlapping its bottom edge
   heroWrap: { paddingHorizontal: 10, paddingTop: 10 },
-  hero: { width: '100%', aspectRatio: 1.7, borderRadius: 24, overflow: 'hidden', backgroundColor: '#103D30', justifyContent: 'flex-start', paddingTop: 44 },
+  hero: { width: '100%', aspectRatio: 1.7, borderRadius: 24, overflow: 'hidden', backgroundColor: Colors.border },
   heroImg: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
-  heroShade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.10)' },
-  heroCopy: { paddingLeft: 18 },
-  heroScript: { fontFamily: 'Italianno', fontSize: 58, lineHeight: 60, color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } },
-  heroTagline: { fontFamily: LATO.bold, fontSize: 16, lineHeight: 20, color: '#FFFFFF', marginLeft: 38, marginTop: -6, textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
 
   // Search
   popularHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Ui.space.page, marginTop: 18, marginBottom: 10 },
@@ -468,11 +430,6 @@ const styles = StyleSheet.create({
   popChipOn: { backgroundColor: '#103D30', borderColor: '#103D30' },
   popChipText: { fontFamily: LATO.regular, fontSize: TextSize.caption, color: Colors.textDark },
   popChipTextOn: { color: Colors.white },
-  tabsRow: { gap: 24, paddingHorizontal: 16, marginTop: 0, backgroundColor: Colors.surface },
-  tabItem: { minHeight: 40, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  tabItemActive: { borderBottomColor: Colors.accent },
-  tabText: { fontFamily: LATO.regular, fontSize: TextSize.body, color: Colors.textDark },
-  tabTextActive: { fontFamily: LATO.bold, color: '#103D30' },
   searchStrip: { ...Ui.card, marginHorizontal: 10, marginTop: -98, padding: 10, borderRadius: 18, zIndex: 5, ...SHADOW },
   searchPill: { minHeight: 46, paddingLeft: 14, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 23, backgroundColor: '#F7F9F7', borderWidth: 1, borderColor: Colors.border },
   searchText: { flex: 1, minWidth: 0, color: Colors.textDark, fontFamily: LATO.regular, fontSize: TextSize.body, paddingVertical: 8 },
@@ -499,40 +456,21 @@ const styles = StyleSheet.create({
   applyButton: { minHeight: 44,  paddingHorizontal: 18, paddingVertical: 11, borderRadius: Ui.radius.control, backgroundColor: Colors.primary },
   applyText: { color: Colors.white, fontFamily: LATO.black, fontSize: TextSize.body },
 
-  // Travel style grid card
-  gridCard: { ...Ui.card, marginTop: 12, marginHorizontal: 10, paddingTop: 12, paddingBottom: 8, paddingHorizontal: 6, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, ...SHADOW },
-  popInCard: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
-  popInLabel: { fontFamily: LATO.bold, fontSize: TextSize.caption, color: Colors.textDark },
+  // Travel styles sit inside the search card and scroll on a single row.
+  travelStyleScroller: { marginTop: 10 },
+  travelStyleScroll: { gap: 10, alignItems: 'center', paddingRight: 4 },
+  travelStyleItem: { width: 58, alignItems: 'center', gap: 3 },
+  travelStyleIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.borderStrong },
+  travelStyleIconSelected: { backgroundColor: Colors.accentSoft, borderColor: Colors.accent },
+  travelStyleText: { color: Colors.textDark, fontFamily: LATO.regular, fontSize: TextSize.micro, textAlign: 'center' },
+  travelStyleTextSelected: { fontFamily: LATO.bold },
+  popInCard: { marginTop: 10 },
   popRow: { gap: 8, alignItems: 'center', paddingRight: 8 },
   expRow: { gap: 8, paddingHorizontal: 10 },
-  expCard: { width: 120, height: 100, borderRadius: 14, overflow: 'hidden', backgroundColor: Colors.surfaceMuted },
+  expCard: { width: 132, height: 138, borderRadius: 14, overflow: 'hidden', backgroundColor: Colors.surfaceMuted },
   expImg: { flex: 1, justifyContent: 'flex-end', padding: 6 },
   expPill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 11, backgroundColor: Colors.white },
   expName: { fontFamily: LATO.bold, fontSize: 11, color: Colors.textDark },
-  tileGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 2, rowGap: 6 },
-  tileItem: { width: '25%', alignItems: 'center', gap: 4, paddingHorizontal: 4 },
-  tileBox: { width: '100%', height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
-  tileBoxOn: { borderColor: Colors.accent },
-  tileLabel: { fontFamily: LATO.regular, fontSize: 10, color: Colors.textDark, textAlign: 'center' },
-  tileLabelOn: { fontFamily: LATO.bold, color: '#103D30' },
-  gridHeadRight: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  styleRow: { gap: 14, paddingHorizontal: 10, paddingBottom: 8 },
-  styleItem: { width: 68, alignItems: 'center', gap: 6 },
-  styleCircle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
-  styleCircleWarm: { backgroundColor: Colors.accentSoft },
-  styleCircleMint: { backgroundColor: Colors.successSoft },
-  styleCircleOn: { borderColor: Colors.accent },
-  styleLabel: { fontFamily: LATO.regular, fontSize: TextSize.micro, color: Colors.textDark, textAlign: 'center' },
-  styleLabelOn: { fontFamily: LATO.bold, color: '#103D30' },
-  gridHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, marginBottom: 8 },
-  gridTitle: { color: '#000000', fontFamily: LATO.black, fontSize: TextSize.bodyLarge },
-  gridRow: { flexDirection: 'row', flexWrap: 'wrap' },
-  gridItem: { width: '25%', minHeight: 66, alignItems: 'center', justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 2, position: 'relative' },
-  gridLabel: { minHeight: 22, marginTop: 5, textAlign: 'center', color: Colors.textLight, fontFamily: LATO.bold, fontSize: TextSize.micro, lineHeight: 12 },
-  gridLabelSelected: { color: Colors.primaryDark, fontFamily: LATO.black },
-  experienceIndicator: { position: 'absolute', bottom: 0, width: 24, height: 3, borderRadius: 2 },
-  experienceIndicatorSelected: { backgroundColor: Colors.accent },
-
   // Sections
   section: { paddingTop: 16 },
   sectionHeading: { paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
@@ -578,13 +516,13 @@ const styles = StyleSheet.create({
   emptyButton: { minHeight: 44,  paddingHorizontal: 16, paddingVertical: 10, borderRadius: Ui.radius.control, backgroundColor: Colors.primary },
 
   // Personal panel
-  personalPanel: { marginTop: 24, marginHorizontal: Ui.space.page, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center', borderRadius: 22, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
+  personalPanel: { marginTop: 24, marginHorizontal: Ui.space.page, padding: 16, borderRadius: 22, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   personalBg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  personalLogo: { width: 48, height: 48, borderRadius: 12 },
-  personalCopy: { flex: 1, minWidth: 0, paddingRight: 70 },
+  personalCopy: { minWidth: 0 },
   personalTitle: { color: Colors.primaryDark, fontFamily: LATO.bold, fontSize: 15, lineHeight: 19 },
   personalSubtitle: { color: Colors.primaryDark, fontFamily: LATO.regular, fontSize: 11, lineHeight: 15, marginTop: 2 },
   preferenceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 },
+  preferenceRowSingleLine: { flexWrap: 'nowrap' },
   preferenceChip: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: Colors.white },
   trustIcon: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   trustDivider: { width: 1, alignSelf: 'stretch', backgroundColor: Colors.border },

@@ -17,12 +17,6 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-const TABS = [
-  { title: 'Explore', route: '/(tabs)/explore', active: false },
-  { title: 'Packages', route: '/(tabs)/explore/packages', active: false },
-  { title: 'Offers', route: '/(tabs)/explore/offers', active: true },
-  { title: 'Visa Services', route: '/(tabs)/explore/visa', active: false },
-];
 const LATO = { regular: 'Lato-Regular', bold: 'Lato-Bold', black: 'Lato-Black' } as const;
 
 const categories = ['Flights', 'Hotels', 'Buses', 'Packages', 'Visa'] as const;
@@ -178,13 +172,6 @@ export default function OffersScreen() {
 
           {/* ================= HERO / TITLE ================= */}
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScroll} contentContainerStyle={styles.tabsRow}>
-            {TABS.map((tab) => (
-              <TouchableOpacity key={tab.title} accessibilityRole="button" accessibilityState={{ selected: tab.active }} onPress={() => { if (!tab.active) router.navigate(tab.route as never); }} style={[styles.tab, tab.active && styles.tabOn]}>
-                <Text style={[styles.tabText, tab.active && styles.tabTextOn]}>{tab.title}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
           <View style={styles.heroWrap}>
           <View style={styles.hero}>
             <Image source={require('../../../assets/images/Coastal Getaway Travel Sale.png')} resizeMode="cover" style={styles.heroImg} />
@@ -589,12 +576,6 @@ const styles = StyleSheet.create({
   pageContainer: { width: '100%', maxWidth: 1380, alignSelf: 'center' },
   sourceNotice: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginHorizontal: 20, marginTop: 18, padding: 13, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   sourceNoticeText: { flex: 1, color: Colors.textLight, fontFamily: LATO.regular, fontSize: TextSize.caption, lineHeight: 18 },
-  tabsScroll: { backgroundColor: Colors.surface, flexGrow: 0 },
-  tabsRow: { gap: 24, paddingHorizontal: 16 },
-  tab: { minHeight: 40, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  tabOn: { borderBottomColor: Colors.accent },
-  tabText: { fontFamily: LATO.regular, fontSize: 13, color: Colors.textDark },
-  tabTextOn: { fontFamily: LATO.bold, color: '#103D30' },
   heroWrap: { paddingHorizontal: 10, paddingTop: 10 },
   hero: { width: '100%', aspectRatio: 1.7, borderRadius: 24, overflow: 'hidden', backgroundColor: '#103D30', justifyContent: 'flex-start', paddingTop: 69 },
   heroImg: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
