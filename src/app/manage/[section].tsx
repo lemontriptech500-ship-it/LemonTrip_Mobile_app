@@ -127,7 +127,7 @@ export default function ManageScreen() {
         ))}
       </>
     ) : (
-      <EmptyCard icon="search-outline" title={section === 'recent-searches' ? 'Start with a new journey' : 'Your favourite searches belong here'} copy="Recent searches can be saved and repeated from this device." action="Search travel services" onPress={() => goTo('/manage/search')} />
+      <EmptyCard icon="search-outline" title={section === 'recent-searches' ? 'No recent searches yet' : 'No saved searches yet'} copy="Your recent searches can be saved and repeated from this device." action="Search travel services" onPress={() => goTo('/manage/search')} />
     );
   } else if (section === 'search') {
     content = (
@@ -316,7 +316,7 @@ function InfoRow({ icon, label, value, last = false }: { icon: IconName; label: 
 const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   gap: { height: 12 },
-  body: { fontFamily: 'Manrope', fontSize: 13, lineHeight: 20, color: Colors.textLight },
+  body: { fontFamily: 'Lato-Regular', fontSize: 13, lineHeight: 20, color: Colors.textLight },
   center: { textAlign: 'center' },
   buttonRow: { flexDirection: 'row', gap: 10, marginTop: 10 },
   iconButton: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.errorSoft },
@@ -324,16 +324,16 @@ const s = StyleSheet.create({
   infoDivider: { borderBottomWidth: 1, borderBottomColor: Colors.border },
   infoIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.accentSoft },
   infoLabel: { ...Ui.eyebrow, color: Colors.textLight, marginBottom: 2 },
-  infoValue: { fontFamily: 'Manrope', fontSize: 15, fontWeight: '800', color: Colors.textDark },
+  infoValue: { fontFamily: 'Lato-Black', fontSize: 15, color: Colors.textDark },
   empty: { alignItems: 'center', paddingVertical: 24 },
   emptyIcon: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#103D30', marginBottom: 12 },
-  emptyTitle: { fontFamily: 'Manrope', fontSize: 18, fontWeight: '800', color: Colors.textDark, marginBottom: 6, textAlign: 'center' },
+  emptyTitle: { fontFamily: 'Lato-Black', fontSize: 18, color: Colors.textDark, marginBottom: 6, textAlign: 'center' },
   emptyAction: { alignSelf: 'stretch', marginTop: 16 },
   hero: { overflow: 'hidden', alignItems: 'center', marginHorizontal: Ui.space.page, marginBottom: 12, paddingVertical: 16, paddingHorizontal: 18, borderRadius: Ui.radius.card, backgroundColor: Colors.successSoft },
   heroIcon: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface },
   heroBg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  heroTitle: { fontFamily: 'Inter-Bold', fontSize: 18, color: Colors.primaryDark, marginTop: 10, textAlign: 'center' },
-  heroText: { fontFamily: 'Inter-Regular', fontSize: 14, lineHeight: 20, color: Colors.textDark, marginTop: 6, textAlign: 'center' },
+  heroTitle: { fontFamily: 'Lato-Bold', fontSize: 18, color: Colors.primaryDark, marginTop: 10, textAlign: 'center' },
+  heroText: { fontFamily: 'Lato-Regular', fontSize: 14, lineHeight: 20, color: Colors.textDark, marginTop: 6, textAlign: 'center' },
 });
 
 export function generateStaticParams() { return Object.keys(titles).map((section) => ({ section })); }
