@@ -66,7 +66,7 @@ export default function PackagesListScreen() {
             <View style={s.chips}>
               {FEELINGS.map((c) => (
                 <TouchableOpacity key={c} accessibilityRole="button" accessibilityState={{ selected: category === c }} onPress={() => setCategory((cur) => (cur === c ? null : c))} style={[s.chip, category === c && s.chipOn]}>
-                  <Ionicons name={FEELING_ICONS[c] ?? 'earth-outline'} size={15} color={category === c ? Colors.white : GREEN} /><Text style={[s.chipText, category === c && s.chipTextOn]}>{c}</Text>
+                  <Ionicons name={FEELING_ICONS[c] ?? 'earth-outline'} size={15} color={category === c ? Colors.white : '#000000'} /><Text style={[s.chipText, category === c && s.chipTextOn]}>{c}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -109,7 +109,7 @@ function PackageCard({ item }: { item: TravelPackage }) {
       <TouchableOpacity accessibilityRole="button" activeOpacity={0.92} onPress={open}>
         <ImageBackground source={{ uri: cover }} style={s.photo}>
           <View style={s.photoTop}>
-            <View style={s.pill}><Ionicons name="location" size={15} color={GREEN} /><Text style={s.pillText} numberOfLines={1}>{item.title}</Text></View>
+            <View style={s.pill}><Ionicons name="location" size={15} color="#000000" /><Text style={s.pillText} numberOfLines={1}>{item.title}</Text></View>
             <View style={s.heartSpace} />
           </View>
         </ImageBackground>
@@ -118,7 +118,7 @@ function PackageCard({ item }: { item: TravelPackage }) {
             <Text style={s.cardTitle} numberOfLines={1}>{item.title}</Text>
             <View style={s.metaRow}><Ionicons name="time-outline" size={15} color={Colors.textLight} /><Text style={s.meta}>{item.duration}</Text></View>
             <View style={s.tags}>
-              {item.highlights.slice(0, 2).map((h) => <View key={h} style={s.tag}><Ionicons name={tagIcon(h)} size={14} color={GREEN} /><Text style={s.tagText} numberOfLines={1}>{h}</Text></View>)}
+              {item.highlights.slice(0, 2).map((h) => <View key={h} style={s.tag}><Ionicons name={tagIcon(h)} size={14} color="#000000" /><Text style={s.tagText} numberOfLines={1}>{h}</Text></View>)}
               {extra > 0 ? <View style={s.tag}><Text style={s.tagText}>{`+${extra}`}</Text></View> : null}
             </View>
           </View>
@@ -139,7 +139,7 @@ function PackageCard({ item }: { item: TravelPackage }) {
   );
 }
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.background },
+  safe: { flex: 1, backgroundColor: '#FFFFFF' },
   page: { paddingBottom: 34 },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   pad: { paddingHorizontal: 10, marginTop: 18 },
@@ -168,7 +168,7 @@ const s = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   count: { fontFamily: 'Lato-Regular', fontSize: 13, color: Colors.textLight },
   grid: { gap: 14, paddingHorizontal: 10, marginTop: 12 },
-  card: { ...Ui.card, overflow: 'hidden', borderRadius: 26, backgroundColor: Colors.surface, shadowOpacity: 0.08, shadowRadius: 18, elevation: 3 },
+  card: { ...Ui.card, overflow: 'hidden', borderRadius: 26, backgroundColor: '#FFFFFF', borderColor: Colors.borderStrong, shadowOpacity: 0.035, shadowRadius: 12, elevation: 1 },
   photo: { height: 140, padding: 12 },
   photoTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   pill: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.95)' },
@@ -182,15 +182,15 @@ const s = StyleSheet.create({
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   meta: { fontFamily: 'Lato-Regular', fontSize: 13, color: Colors.textLight },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  tag: { maxWidth: 120, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 16, backgroundColor: Colors.successSoft },
+  tag: { maxWidth: 120, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
   tagText: { fontFamily: 'Lato-Regular', fontSize: 11, color: Colors.textDark, flexShrink: 1 },
   bodyLeft: { flex: 1, minWidth: 0 },
   priceBox: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, borderLeftWidth: 1, borderLeftColor: Colors.border },
   priceLabel: { fontFamily: 'Lato-Bold', fontSize: 8, letterSpacing: 0.4, color: Colors.textLight },
   price: { fontFamily: 'Lato-Black', fontSize: 15, color: Colors.textDark, marginTop: 3 },
   perPerson: { fontFamily: 'Lato-Regular', fontSize: 11, color: Colors.textLight, marginTop: 1 },
-  empty: { minHeight: 140, alignItems: 'center', justifyContent: 'center', marginHorizontal: 10, marginTop: 12, padding: 20, borderRadius: 16, backgroundColor: Colors.surface },
+  empty: { minHeight: 140, alignItems: 'center', justifyContent: 'center', marginHorizontal: 10, marginTop: 12, padding: 20, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   emptyTitle: { fontFamily: 'Lato-Bold', fontSize: 14, color: Colors.textDark, textAlign: 'center' },
-  clear: { minHeight: 40, marginTop: 10, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 20, backgroundColor: Colors.accent },
-  clearText: { fontFamily: 'Lato-Bold', fontSize: 13, color: GREEN },
+  clear: { minHeight: 40, marginTop: 10, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 20, backgroundColor: GREEN },
+  clearText: { fontFamily: 'Lato-Bold', fontSize: 13, color: Colors.white },
 });

@@ -266,7 +266,7 @@ export default function ExploreScreen() {
                 return (
                   <TouchableOpacity key={experience.name} accessibilityRole="button" accessibilityState={{ selected }} style={styles.tileItem} activeOpacity={0.85} onPress={() => setSelectedExperience((current) => current === experience.filter ? null : experience.filter)}>
                     <View style={[styles.tileBox, selected && styles.tileBoxOn]}>
-                      <Ionicons name={experience.icon} size={22} color="#103D30" />
+                      <Ionicons name={experience.icon} size={22} color="#000000" />
                     </View>
                     <Text style={[styles.tileLabel, selected && styles.tileLabelOn]} numberOfLines={1}>{experience.name}</Text>
                   </TouchableOpacity>
@@ -274,7 +274,7 @@ export default function ExploreScreen() {
               })}
               <TouchableOpacity accessibilityRole="button" style={styles.tileItem} activeOpacity={0.85} onPress={() => router.navigate('/(tabs)/explore/packages')}>
                 <View style={styles.tileBox}>
-                  <Ionicons name="grid-outline" size={22} color="#103D30" />
+                  <Ionicons name="grid-outline" size={22} color="#000000" />
                 </View>
                 <Text style={styles.tileLabel} numberOfLines={1}>All journeys</Text>
               </TouchableOpacity>
@@ -425,11 +425,11 @@ export default function ExploreScreen() {
 
           {/* Trust strip */}
           <View style={styles.trustStrip}>
-            <View style={styles.trustItem}><View style={styles.trustIcon}><Ionicons name="shield-checkmark" size={20} color={Colors.primary} /></View><View style={styles.trustCopy}><Text style={styles.trustTitle} numberOfLines={2}>Secure bookings</Text><Text style={styles.trustSubtitle} numberOfLines={2}>Your trip, our priority</Text></View></View>
+            <View style={styles.trustItem}><View style={styles.trustIcon}><Ionicons name="shield-checkmark" size={20} color="#000000" /></View><View style={styles.trustCopy}><Text style={styles.trustTitle} numberOfLines={2}>Secure bookings</Text><Text style={styles.trustSubtitle} numberOfLines={2}>Your trip, our priority</Text></View></View>
             <View style={styles.trustDivider} />
-            <View style={styles.trustItem}><View style={styles.trustIcon}><Ionicons name="pricetag-outline" size={20} color={Colors.primary} /></View><View style={styles.trustCopy}><Text style={styles.trustTitle} numberOfLines={2}>Transparent pricing</Text><Text style={styles.trustSubtitle} numberOfLines={2}>No hidden charges</Text></View></View>
+            <View style={styles.trustItem}><View style={styles.trustIcon}><Ionicons name="pricetag-outline" size={20} color="#000000" /></View><View style={styles.trustCopy}><Text style={styles.trustTitle} numberOfLines={2}>Transparent pricing</Text><Text style={styles.trustSubtitle} numberOfLines={2}>No hidden charges</Text></View></View>
             <View style={styles.trustDivider} />
-            <View style={styles.trustItem}><View style={styles.trustIcon}><Ionicons name="headset-outline" size={20} color={Colors.primary} /></View><View style={styles.trustCopy}><Text style={styles.trustTitle} numberOfLines={2}>Travel support</Text><Text style={styles.trustSubtitle} numberOfLines={2}>We’re here, 24/7</Text></View></View>
+            <View style={styles.trustItem}><View style={styles.trustIcon}><Ionicons name="headset-outline" size={20} color="#000000" /></View><View style={styles.trustCopy}><Text style={styles.trustTitle} numberOfLines={2}>Travel support</Text><Text style={styles.trustSubtitle} numberOfLines={2}>We’re here, 24/7</Text></View></View>
           </View>
         </View>
       </ScrollView>
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   quickSearchLabel: { color: Colors.onDarkMuted, fontFamily: LATO.black, fontSize: TextSize.micro, letterSpacing: 1 },
   quickSearchChip: { minHeight: 30, justifyContent: 'center', paddingHorizontal: 11, borderRadius: 16, backgroundColor: Colors.onDarkSurface, borderWidth: 1, borderColor: Colors.onDarkBorder },
   quickSearchText: { color: Colors.white, fontFamily: LATO.bold, fontSize: TextSize.micro },
-  safeArea: { flex: 1, backgroundColor: Colors.background },
+  safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
   container: { flex: 1 },
   pageContent: { paddingBottom: 28 },
   pageWidth: { width: '100%', maxWidth: 1380, alignSelf: 'center' },
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
   applyText: { color: Colors.white, fontFamily: LATO.black, fontSize: TextSize.body },
 
   // Travel style grid card
-  gridCard: { ...Ui.card, marginTop: 12, marginHorizontal: 10, paddingTop: 12, paddingBottom: 8, paddingHorizontal: 6, borderRadius: 18, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, ...SHADOW },
+  gridCard: { ...Ui.card, marginTop: 12, marginHorizontal: 10, paddingTop: 12, paddingBottom: 8, paddingHorizontal: 6, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, ...SHADOW },
   popInCard: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
   popInLabel: { fontFamily: LATO.bold, fontSize: TextSize.caption, color: Colors.textDark },
   popRow: { gap: 8, alignItems: 'center', paddingRight: 8 },
@@ -511,7 +511,7 @@ const styles = StyleSheet.create({
   expName: { fontFamily: LATO.bold, fontSize: 11, color: Colors.textDark },
   tileGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 2, rowGap: 6 },
   tileItem: { width: '25%', alignItems: 'center', gap: 4, paddingHorizontal: 4 },
-  tileBox: { width: '100%', height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.successSoft, borderWidth: 2, borderColor: 'transparent' },
+  tileBox: { width: '100%', height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   tileBoxOn: { borderColor: Colors.accent },
   tileLabel: { fontFamily: LATO.regular, fontSize: 10, color: Colors.textDark, textAlign: 'center' },
   tileLabelOn: { fontFamily: LATO.bold, color: '#103D30' },
@@ -525,7 +525,7 @@ const styles = StyleSheet.create({
   styleLabel: { fontFamily: LATO.regular, fontSize: TextSize.micro, color: Colors.textDark, textAlign: 'center' },
   styleLabelOn: { fontFamily: LATO.bold, color: '#103D30' },
   gridHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, marginBottom: 8 },
-  gridTitle: { color: Colors.primaryDark, fontFamily: LATO.black, fontSize: TextSize.bodyLarge },
+  gridTitle: { color: '#000000', fontFamily: LATO.black, fontSize: TextSize.bodyLarge },
   gridRow: { flexDirection: 'row', flexWrap: 'wrap' },
   gridItem: { width: '25%', minHeight: 66, alignItems: 'center', justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 2, position: 'relative' },
   gridLabel: { minHeight: 22, marginTop: 5, textAlign: 'center', color: Colors.textLight, fontFamily: LATO.bold, fontSize: TextSize.micro, lineHeight: 12 },
@@ -536,8 +536,8 @@ const styles = StyleSheet.create({
   // Sections
   section: { paddingTop: 16 },
   sectionHeading: { paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  sectionTitle: { color: Colors.primaryDark, fontFamily: LATO.black, fontSize: TextSize.title },
-  linkText: { color: Colors.primary, fontFamily: LATO.black, fontSize: TextSize.body },
+  sectionTitle: { color: '#000000', fontFamily: LATO.black, fontSize: TextSize.title },
+  linkText: { color: '#1E8E3E', fontFamily: LATO.black, fontSize: TextSize.body },
 
   // Destinations
   destinationRow: { paddingHorizontal: 10, gap: 8 },
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
 
   // Packages
   packageRow: { paddingHorizontal: 10, gap: 12 },
-  packageCard: { ...Ui.card, width: 264, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, borderRadius: Ui.radius.card, overflow: 'hidden', ...SHADOW },
+  packageCard: { ...Ui.card, width: 264, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, borderRadius: Ui.radius.card, overflow: 'hidden', ...SHADOW },
   packageImage: { height: 130, justifyContent: 'space-between', flexDirection: 'row', alignItems: 'flex-start', padding: 10 },
   packageImageStyle: { borderTopLeftRadius: 19, borderTopRightRadius: 19 },
   packageBadge: { overflow: 'hidden', color: Colors.primaryDark, backgroundColor: Colors.accent, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 9, fontFamily: LATO.black, fontSize: TextSize.micro },
@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
   emptyButton: { minHeight: 44,  paddingHorizontal: 16, paddingVertical: 10, borderRadius: Ui.radius.control, backgroundColor: Colors.primary },
 
   // Personal panel
-  personalPanel: { marginTop: 24, marginHorizontal: Ui.space.page, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center', borderRadius: 22, overflow: 'hidden', backgroundColor: '#DCEFE5' },
+  personalPanel: { marginTop: 24, marginHorizontal: Ui.space.page, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center', borderRadius: 22, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   personalBg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   personalLogo: { width: 48, height: 48, borderRadius: 12 },
   personalCopy: { flex: 1, minWidth: 0, paddingRight: 70 },
@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
   personalSubtitle: { color: Colors.primaryDark, fontFamily: LATO.regular, fontSize: 11, lineHeight: 15, marginTop: 2 },
   preferenceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 },
   preferenceChip: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: Colors.white },
-  trustIcon: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.successSoft },
+  trustIcon: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   trustDivider: { width: 1, alignSelf: 'stretch', backgroundColor: Colors.border },
   preferenceChipActive: { backgroundColor: '#103D30' },
   preferenceText: { color: Colors.primaryDark, fontFamily: LATO.bold, fontSize: 12 },
@@ -595,7 +595,7 @@ const styles = StyleSheet.create({
   signInText: { color: Colors.primary, fontFamily: LATO.black, fontSize: TextSize.body },
 
   // Trust strip
-  trustStrip: { marginTop: 12, marginHorizontal: Ui.space.page, paddingVertical: 12, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.surface, borderRadius: 18 },
+  trustStrip: { marginTop: 12, marginHorizontal: Ui.space.page, paddingVertical: 12, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: Colors.borderStrong },
   trustItem: { flex: 1, minWidth: 0, flexDirection: 'column', alignItems: 'center', gap: 4 },
   trustCopy: { alignSelf: 'stretch', minWidth: 0, alignItems: 'center' },
   trustTitle: { color: Colors.primaryDark, fontFamily: LATO.bold, fontSize: 11, textAlign: 'center', lineHeight: 15 },

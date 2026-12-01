@@ -126,8 +126,8 @@ export default function HotelsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <SafeAreaView headerTone="light" style={styles.safeArea} edges={['top']} lato>
+      <ScrollView style={{ flex: 1, backgroundColor: Colors.white }} showsVerticalScrollIndicator={false} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <View style={styles.content}>
           <HotelHeader title="Find your stay" subtitle="Distinctive stays, chosen for your journey." eyebrow="LEMONTRIP / HOTELS" onBack={handleBack} />
 

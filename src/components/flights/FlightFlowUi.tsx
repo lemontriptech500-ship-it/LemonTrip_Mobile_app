@@ -44,17 +44,17 @@ export function FlightShell({ children, footer, onBack, title = 'Flights' }: { c
   // Inside the tab navigator the tab bar already covers the bottom system inset.
   const insideTabs = (useSegments() as string[]).includes('(tabs)');
   return (
-    <AppScreen edges={['top']} headerTone="light">
+    <AppScreen edges={['top']} headerTone="light" lato>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack} style={s.backButton} activeOpacity={0.8}>
-          <Ionicons name="arrow-back" size={22} color={BRAND} />
+          <Ionicons name="arrow-back" size={22} color="#000000" />
         </TouchableOpacity>
         <Text accessibilityRole="header" style={s.headerTitle}>{title}</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as Href)} style={s.gearButton} activeOpacity={0.8}>
-          <Ionicons name="settings-outline" size={20} color={BRAND} />
+          <Ionicons name="settings-outline" size={20} color="#000000" />
         </TouchableOpacity>
       </View>
-      <View style={s.flex}>{children}</View>
+      <View style={[s.flex, s.flexLight]}>{children}</View>
       {footer ? <View style={[s.footerWrap, { paddingBottom: insideTabs ? 0 : Math.max(insets.bottom, 12) }]}>{footer}</View> : null}
     </AppScreen>
   );
@@ -197,8 +197,8 @@ const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   header: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  headerTitle: { fontFamily: INTER.bold, flex: 1, color: BRAND, fontSize: TextSize.title },
-  gearButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: Colors.successSoft },
+  headerTitle: { fontFamily: INTER.bold, flex: 1, color: '#000000', fontSize: TextSize.title },
+  gearButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
   hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
   heroCopy: { width: '78%', paddingTop: 30 },
   pgCard: { marginBottom: 12, paddingVertical: 12, paddingHorizontal: 4 },
@@ -207,6 +207,7 @@ const s = StyleSheet.create({
   bannerTitle: { fontFamily: INTER.extrabold, color: Colors.white, fontSize: 24, lineHeight: 28, marginTop: 6 },
   bannerText: { color: Colors.white, fontFamily: INTER.regular, fontSize: 11, lineHeight: 16, marginTop: 10 },
   card: { ...Ui.card, marginHorizontal: 10, marginBottom: 12, padding: 14, borderRadius: 22, backgroundColor: Colors.surface },
+  flexLight: { backgroundColor: Colors.white },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 },
   eyebrow: { fontFamily: INTER.extrabold, color: BRAND, fontSize: 11, letterSpacing: 1.2 },
   headingText: { fontFamily: INTER.extrabold, color: Colors.textDark, fontSize: 16, marginTop: 2 },

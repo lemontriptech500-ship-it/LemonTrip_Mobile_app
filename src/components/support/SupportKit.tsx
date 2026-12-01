@@ -21,26 +21,28 @@ const TextSize = { micro: 10, caption: 11, body: 13, bodyLarge: 14, title: 16, h
 export const goBackOr = (fallback: string) => (router.canGoBack() ? router.back() : router.replace(fallback as Href));
 
 /** Page shell for help-style screens: brand header, scrollable body, optional sticky footer. */
-export function SupportPage({ title, subtitle, eyebrow = 'LEMONTRIP / SUPPORT', onBack, footer, scrollRef, onContentSizeChange, hero, promo, children }: { promo?: { title: string; text: string }; hero?: { image: ImageSourcePropType; topTitle?: string; onSettings?: () => void }; title: string; subtitle?: string; eyebrow?: string; onBack?: () => void; footer?: ReactNode; scrollRef?: Ref<ScrollView>; onContentSizeChange?: (width: number, height: number) => void; children: ReactNode }) {
+export function SupportPage({ title, subtitle, eyebrow = 'LEMONTRIP / SUPPORT', onBack, footer, scrollRef, onContentSizeChange, hero, promo, accountStyle, children }: { promo?: { title: string; text: string }; hero?: { image: ImageSourcePropType; topTitle?: string; onSettings?: () => void }; title: string; subtitle?: string; eyebrow?: string; onBack?: () => void; footer?: ReactNode; scrollRef?: Ref<ScrollView>; onContentSizeChange?: (width: number, height: number) => void; accountStyle?: boolean; children: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const back = onBack ?? (() => goBackOr('/settings'));
   return (
-    <AppScreen headerTone={hero ? 'light' : 'brand'}>
-      {hero ? (
+    <AppScreen headerTone={hero || accountStyle ? 'light' : 'brand'} lato={accountStyle}>
+      <View style={[s.root, accountStyle && s.rootAccount]}>
+      {hero || accountStyle ? (
         <View style={s.topBar}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack ?? (() => goBackOr('/settings'))} style={s.topBtn}>
-            <Ionicons name="arrow-back" size={22} color={Colors.textDark} />
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={back} style={s.topBtn}>
+            <Ionicons name="arrow-back" size={22} color={accountStyle ? '#000000' : Colors.textDark} />
           </TouchableOpacity>
-          <Text style={s.topTitle}>{hero.topTitle ?? title}</Text>
-          {hero.onSettings ? (
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={hero.onSettings} style={[s.topBtn, s.topBtnTint]}>
-              <Ionicons name="settings-outline" size={20} color={Colors.primary} />
+          <Text style={[s.topTitle, accountStyle && s.accountTopTitle]}>{hero?.topTitle ?? title}</Text>
+          {hero?.onSettings ? (
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={hero.onSettings} style={[s.topBtn, !accountStyle && s.topBtnTint]}>
+              <Ionicons name="settings-outline" size={20} color={accountStyle ? '#000000' : Colors.primary} />
             </TouchableOpacity>
           ) : <View style={s.topBtn} />}
         </View>
       ) : null}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={[s.flex, accountStyle && s.rootAccount]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView ref={scrollRef} onContentSizeChange={onContentSizeChange} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>
-          {promo ? <InfoBanner title={promo.title} text={promo.text} /> : hero ? (
+          {promo ? accountStyle ? <InfoBanner neutral lato title={promo.title} text={promo.text} /> : <InfoBanner title={promo.title} text={promo.text} /> : hero ? (
             <View style={s.heroWrap}>
               <View style={s.hero}>
                 <Image source={hero.image} resizeMode="cover" style={s.heroImg} />
@@ -51,13 +53,14 @@ export function SupportPage({ title, subtitle, eyebrow = 'LEMONTRIP / SUPPORT', 
                 </View>
               </View>
             </View>
-          ) : (
+          ) : accountStyle ? null : (
             <ScreenHeader title={title} subtitle={subtitle} eyebrow={eyebrow} onBack={onBack ?? (() => goBackOr('/settings'))} />
           )}
           {children}
         </ScrollView>
         {footer ? <View style={s.footer}><View style={[s.footerInner, { paddingBottom: Math.max(insets.bottom, 12) + 4 }]}>{footer}</View></View> : null}
       </KeyboardAvoidingView>
+      </View>
     </AppScreen>
   );
 }
@@ -66,12 +69,12 @@ export function SupportCard({ children, style }: { children: ReactNode; style?: 
   return <View style={[s.card, style]}>{children}</View>;
 }
 
-export function SupportHeading({ eyebrow, title, right }: { eyebrow?: string; title: string; right?: ReactNode }) {
+export function SupportHeading({ eyebrow, title, right, lato }: { eyebrow?: string; title: string; right?: ReactNode; lato?: boolean }) {
   return (
     <View style={s.heading}>
       <View style={{ flex: 1, minWidth: 0 }}>
-        {eyebrow ? <Text style={s.eyebrow}>{eyebrow}</Text> : null}
-        <Text style={s.headingText}>{title}</Text>
+        {eyebrow ? <Text style={[s.eyebrow, lato && s.latoBlack]}>{eyebrow}</Text> : null}
+        <Text style={[s.headingText, lato && s.latoBlack]}>{title}</Text>
       </View>
       {right}
     </View>
@@ -79,15 +82,15 @@ export function SupportHeading({ eyebrow, title, right }: { eyebrow?: string; ti
 }
 
 /** Icon tile + title + optional detail + chevron. Put several inside a SupportCard with `last` on the final one. */
-export function SupportItem({ icon, title, detail, onPress, last = false, trailing, tone }: { tone?: 'mint'; icon: IconName; title: string; detail?: string; onPress: () => void; last?: boolean; trailing?: ReactNode }) {
+export function SupportItem({ icon, title, detail, onPress, last = false, trailing, tone }: { tone?: 'mint' | 'plain'; icon: IconName; title: string; detail?: string; onPress: () => void; last?: boolean; trailing?: ReactNode }) {
   return (
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={title} onPress={onPress} activeOpacity={0.7} style={[s.item, !last && s.itemDivider]}>
-      <View style={[s.itemIcon, tone === 'mint' && s.itemIconMint]}><Ionicons name={icon} size={19} color={Colors.primary} /></View>
+      <View style={[s.itemIcon, tone === 'mint' && s.itemIconMint, tone === 'plain' && s.itemIconPlain]}><Ionicons name={icon} size={19} color={tone === 'plain' ? '#000000' : Colors.primary} /></View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={s.itemTitle}>{title}</Text>
-        {detail ? <Text style={s.itemDetail} numberOfLines={2}>{detail}</Text> : null}
+        <Text style={[s.itemTitle, tone === 'plain' && s.latoBold]}>{title}</Text>
+          {detail ? <Text style={[s.itemDetail, tone === 'plain' && s.latoRegular]} numberOfLines={2}>{detail}</Text> : null}
       </View>
-      {trailing ?? <Ionicons name="chevron-forward" size={16} color={Colors.textLight} />}
+      {trailing ?? <Ionicons name="chevron-forward" size={16} color={tone === 'plain' ? '#1E8E3E' : Colors.textLight} />}
     </TouchableOpacity>
   );
 }
@@ -120,23 +123,23 @@ export function SupportChip({ label, selected, onPress, icon, disabled }: { labe
   );
 }
 
-export function SupportButton({ label, onPress, icon, loading, disabled, variant = 'accent' }: { label: string; onPress: () => void; icon?: IconName; loading?: boolean; disabled?: boolean; variant?: 'accent' | 'outline' | 'soft' | 'dark' }) {
+export function SupportButton({ label, onPress, icon, loading, disabled, variant = 'accent', lato }: { label: string; onPress: () => void; icon?: IconName; loading?: boolean; disabled?: boolean; variant?: 'accent' | 'outline' | 'soft' | 'dark'; lato?: boolean }) {
   const off = !!loading || !!disabled;
   const bg = variant === 'dark' ? '#103D30' : variant === 'accent' ? Colors.accent : variant === 'soft' ? Colors.surfaceMuted : Colors.surface;
   return (
     <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: off, busy: !!loading }} disabled={off} onPress={onPress} activeOpacity={0.85} style={[s.button, { backgroundColor: bg }, variant === 'outline' && s.buttonOutline, off && { opacity: 0.55 }]}>
-      {loading ? <ActivityIndicator color={Colors.primaryDark} /> : <><Text style={[s.buttonText, variant === 'dark' && s.buttonTextDark]}>{label}</Text>{icon ? <Ionicons name={icon} size={18} color={variant === 'dark' ? Colors.white : Colors.primaryDark} /> : null}</>}
+      {loading ? <ActivityIndicator color={Colors.primaryDark} /> : <><Text style={[s.buttonText, variant === 'dark' && s.buttonTextDark, lato && s.latoBlack]}>{label}</Text>{icon ? <Ionicons name={icon} size={18} color={variant === 'dark' ? Colors.white : Colors.primaryDark} /> : null}</>}
     </TouchableOpacity>
   );
 }
 
-export function SupportNotice({ children, tone = 'info', icon }: { children: ReactNode; tone?: 'info' | 'error' | 'good'; icon?: IconName }) {
+export function SupportNotice({ children, tone = 'info', icon, neutral }: { children: ReactNode; tone?: 'info' | 'error' | 'good'; icon?: IconName; neutral?: boolean }) {
   const bg = tone === 'error' ? Colors.errorSoft : tone === 'good' ? Colors.successSoft : Colors.surfaceMuted;
   const fg = tone === 'error' ? Colors.error : tone === 'good' ? Colors.success : Colors.primary;
   return (
-    <View accessibilityRole={tone === 'error' ? 'alert' : undefined} style={[s.notice, { backgroundColor: bg }]}>
-      <Ionicons name={icon ?? (tone === 'error' ? 'alert-circle' : tone === 'good' ? 'checkmark-circle' : 'information-circle-outline')} size={18} color={fg} style={{ marginTop: 1 }} />
-      <Text style={[s.noticeText, tone === 'error' && { color: Colors.error }]}>{children}</Text>
+    <View accessibilityRole={tone === 'error' ? 'alert' : undefined} style={[s.notice, { backgroundColor: bg }, neutral && s.noticeNeutral]}>
+      <Ionicons name={icon ?? (tone === 'error' ? 'alert-circle' : tone === 'good' ? 'checkmark-circle' : 'information-circle-outline')} size={18} color={neutral ? '#000000' : fg} style={{ marginTop: 1 }} />
+      <Text style={[s.noticeText, neutral && s.latoRegular, tone === 'error' && { color: Colors.error }]}>{children}</Text>
     </View>
   );
 }
@@ -144,6 +147,9 @@ export function SupportNotice({ children, tone = 'info', icon }: { children: Rea
 export const kit = { margin: Ui.space.page };
 
 const s = StyleSheet.create({
+  root: { flex: 1 },
+  rootAccount: { backgroundColor: '#FFFFFF' },
+  flex: { flex: 1 },
   heroWrap: { paddingHorizontal: Ui.space.page, marginTop: 14, marginBottom: 16 },
   hero: { width: '100%', aspectRatio: 2170 / 725, borderRadius: 22, overflow: 'hidden', justifyContent: 'center', backgroundColor: '#103D30' },
   heroCopy: { width: '62%', paddingLeft: 18 },
@@ -152,6 +158,10 @@ const s = StyleSheet.create({
   topBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   topBtnTint: { backgroundColor: Colors.successSoft },
   topTitle: { flex: 1, fontFamily: 'Inter-Bold', fontSize: TextSize.title, color: '#103D30' },
+  accountTopTitle: { fontFamily: 'Lato-Bold', color: '#000000' },
+  latoRegular: { fontFamily: 'Lato-Regular' },
+  latoBold: { fontFamily: 'Lato-Bold' },
+  latoBlack: { fontFamily: 'Lato-Black' },
   heroEyebrow: { fontFamily: 'Inter-ExtraBold', fontSize: TextSize.micro, letterSpacing: 1.2, color: Colors.accent, marginBottom: 4 },
   heroTitle: { fontFamily: 'Inter-ExtraBold', fontSize: TextSize.displaySmall, color: '#FFFFFF' },
   heroSub: { fontFamily: 'Inter-Regular', fontSize: TextSize.body, lineHeight: 18, color: Colors.onDarkMuted, marginTop: 4 },
@@ -163,6 +173,7 @@ const s = StyleSheet.create({
   item: { minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
   itemDivider: { borderBottomWidth: 1, borderBottomColor: Colors.border },
   itemIconMint: { backgroundColor: Colors.successSoft, borderRadius: 20 },
+  itemIconPlain: { backgroundColor: 'transparent' },
   itemIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.accentSoft },
   itemTitle: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark },
   itemDetail: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, lineHeight: 17, color: Colors.textLight, marginTop: 2 },
@@ -184,6 +195,7 @@ const s = StyleSheet.create({
   buttonOutline: { borderWidth: 1, borderColor: Colors.borderStrong },
   buttonText: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, color: Colors.primaryDark },
   notice: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, marginHorizontal: Ui.space.page, marginBottom: 14 },
+  noticeNeutral: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   noticeText: { flex: 1, fontFamily: FontFamily.sans, fontSize: TextSize.body, lineHeight: 19, color: Colors.textDark },
   footer: { backgroundColor: Colors.surface, borderTopWidth: 1, borderTopColor: Colors.border },
   footerInner: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: Ui.space.page, paddingVertical: 12 },

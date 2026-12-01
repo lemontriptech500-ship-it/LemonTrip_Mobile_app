@@ -217,7 +217,7 @@ function WalletShell({ title, children }: { title: string; children: React.React
   const insets = useSafeAreaInsets();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/wallet' as never));
   return (
-    <AppScreen headerTone="light" edges={['top']}>
+    <AppScreen headerTone="light" edges={['top']} lato>
       <View style={wl.page}>
         <View pointerEvents="none" style={[wl.artWrap, { bottom: Math.max(insets.bottom, 48) }]}><Image source={WALLET_ART} resizeMode="cover" style={wl.art} /></View>
         <View style={wl.topBar}>

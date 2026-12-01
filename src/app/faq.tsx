@@ -19,6 +19,7 @@ const answers: { title: string; detail: string; icon: IconName; answer: string }
   { title: 'Tour & Activity Details', detail: 'Day tours, activities and experiences', icon: 'briefcase-outline', answer: 'Review the itinerary, inclusions, dates, and provider terms on the package or activity page before booking. Contact support for arrangements that are not listed.' },
   { title: 'Travel Documents', detail: 'Visas, IDs and required documents', icon: 'document-text-outline', answer: 'Open My Trips and select your booking for its available travel documents. Visa application documents are available in Visa Services → My visa applications. Document requirements vary by destination and traveller.' },
 ];
+const ACCOUNT_CARD_STYLE = { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong };
 
 export default function FaqScreen() {
   const language = useAppLanguage();
@@ -39,9 +40,10 @@ export default function FaqScreen() {
       promo={{ title: 'Frequently asked questions', text: 'Answers to the questions we hear most.' }} eyebrow="LEMONTRIP / SUPPORT"
       onBack={back}
       hero={{ image: require('../../assets/images/Green Travel Help Banner.png'), topTitle: 'FAQ', onSettings: () => goTo('/settings') }}
-      footer={<SupportButton variant="dark" label="Contact support" icon="mail-open-outline" onPress={() => goTo('/contact')} />}>
-      <SupportCard>
-        <SupportHeading eyebrow="FIND AN ANSWER" title="Search help topics" />
+      accountStyle
+      footer={<SupportButton variant="dark" label="Contact support" icon="mail-open-outline" onPress={() => goTo('/contact')} lato />}>
+      <SupportCard style={ACCOUNT_CARD_STYLE}>
+        <SupportHeading eyebrow="FIND AN ANSWER" title="Search help topics" lato />
         <SupportField
           label="Search"
           leftIcon="search-outline"
@@ -54,8 +56,8 @@ export default function FaqScreen() {
         />
       </SupportCard>
 
-      <SupportCard>
-        <SupportHeading eyebrow="FREQUENTLY ASKED" title="Common questions" />
+      <SupportCard style={ACCOUNT_CARD_STYLE}>
+        <SupportHeading eyebrow="FREQUENTLY ASKED" title="Common questions" lato />
         {visible.map((item, index) => {
           const expanded = open === item.title;
           const last = index === visible.length - 1;
@@ -68,11 +70,11 @@ export default function FaqScreen() {
                 activeOpacity={0.8}
                 style={s.row}
                 onPress={() => setOpen(expanded ? '' : item.title)}>
-                <View style={[s.icon, expanded && s.iconActive]}>
-                  <Ionicons name={item.icon} size={19} color={expanded ? Colors.white : Colors.primary} />
+                <View style={s.icon}>
+                  <Ionicons name={item.icon} size={19} color="#000000" />
                 </View>
                 <View style={s.flex}><Text style={s.title}>{item.title}</Text><Text style={s.detail}>{item.detail}</Text></View>
-                <Ionicons name={expanded ? 'chevron-down' : 'chevron-forward'} size={16} color={Colors.textLight} />
+                <Ionicons name={expanded ? 'chevron-down' : 'chevron-forward'} size={16} color="#1E8E3E" />
               </TouchableOpacity>
               {expanded ? <Text style={s.answer}>{item.answer}</Text> : null}
             </View>
@@ -92,8 +94,7 @@ const s = StyleSheet.create({
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   flex: { flex: 1, minWidth: 0 },
   detail: { fontFamily: 'Inter-Regular', fontSize: 12, color: Colors.textLight, marginTop: 2 },
-  icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.successSoft },
-  iconActive: { backgroundColor: Colors.primary },
+  icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   title: { fontFamily: 'Inter-Bold', fontSize: 14, color: Colors.textDark },
   answer: { fontFamily: 'Inter-Regular', fontSize: 13, lineHeight: 20, color: Colors.textLight, paddingLeft: 50, paddingBottom: 14, paddingRight: 4 },
 });

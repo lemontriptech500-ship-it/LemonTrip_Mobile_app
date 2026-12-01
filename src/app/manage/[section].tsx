@@ -18,13 +18,14 @@ import { usePreferences } from '@/utils/preferencesStore';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { Image, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type Note = { text: string; tone: 'good' | 'error' } | null;
 
 const promos: Record<string, { title: string; text: string }> = { travellers: { title: 'Travelling with someone?', text: 'Save traveller details once and book faster.' }, about: { title: 'About LemonTrip', text: 'Travel smarter. Travel better.' }, 'saved-searches': { title: 'Pick up where you left off', text: 'Your saved searches are always one tap away.' }, default: { title: 'Made for the way you travel', text: 'Manage your LemonTrip account in one place.' } };
 const titles: Record<string, string> = { travellers: 'Saved travellers', 'saved-searches': 'Saved searches', 'recent-searches': 'Recent searches', notifications: 'Notifications', 'notification-settings': 'Notification settings', security: 'Security', language: 'Language', currency: 'Currency', 'edit-profile': 'Edit profile', 'personal-information': 'Personal information', about: 'About LemonTrip', search: 'Find your next journey', 'account-setup': 'Complete your profile', 'reset-password': 'Reset password', 'otp-verification': 'Verify your phone' };
+const ACCOUNT_CARD_STYLE = { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong };
 
 const updateLabels = {
   bookings: { title: 'Booking updates', detail: 'Changes to your trips', icon: 'calendar-outline' },
@@ -190,23 +191,23 @@ export default function ManageScreen() {
   } else if (section === 'language' || section === 'currency') {
     content = (
       <>
-        <SupportCard>
-          <SupportHeading eyebrow="PERSONALISE" title={section === 'language' ? 'Display language' : 'Preferred currency'} />
+        <SupportCard style={ACCOUNT_CARD_STYLE}>
+          <SupportHeading eyebrow="PERSONALISE" title={section === 'language' ? 'Display language' : 'Preferred currency'} lato />
           {optionList.map((option, index) => {
             const selected = option === selectedOption;
             return (
-              <SupportItem tone="mint"
+              <SupportItem tone="plain"
                 key={option}
                 icon={section === 'language' ? 'language-outline' : 'cash-outline'}
                 title={option}
                 last={index === optionList.length - 1}
                 onPress={() => void preferences.update(section === 'language' ? { language: option } : { currency: option })}
-                trailing={<Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={selected ? Colors.secondary : Colors.borderStrong} />}
+                trailing={<Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={selected ? '#1E8E3E' : Colors.borderStrong} />}
               />
             );
           })}
         </SupportCard>
-        <SupportNotice icon="information-circle-outline">{section === 'language' ? 'Choose the language for app menus, forms and messages.' : 'Converted amounts use Frankfurter daily reference rates and are estimates only. The provider currency remains the amount used for checkout.'}</SupportNotice>
+        <SupportNotice icon="information-circle-outline" neutral>{section === 'language' ? 'Choose the language for app menus, forms and messages.' : 'Converted amounts use Frankfurter daily reference rates and are estimates only. The provider currency remains the amount used for checkout.'}</SupportNotice>
       </>
     );
   } else if (section === 'edit-profile' || section === 'account-setup') {
@@ -244,30 +245,29 @@ export default function ManageScreen() {
   } else if (section === 'security' || section === 'reset-password' || section === 'otp-verification') {
     content = (
       <>
-        <SupportCard>
-          <SupportHeading eyebrow="PROTECT" title="Keep your account close" />
-          <SupportItem tone="mint" icon="phone-portrait-outline" title="Phone verification / OTP sign-in" detail="Sign in with a one-time SMS code" onPress={() => router.push({ pathname: '/login', params: { mode: 'phone' } })} />
-          <SupportItem tone="mint" icon="key-outline" title="Password recovery" detail="Help accessing your account" onPress={() => goTo('/forgot-password')} />
-          <SupportItem tone="mint" icon="shield-checkmark-outline" title="Privacy policy" onPress={() => goTo('/privacy')} last />
+        <SupportCard style={ACCOUNT_CARD_STYLE}>
+          <SupportHeading eyebrow="PROTECT" title="Keep your account close" lato />
+          <SupportItem tone="plain" icon="phone-portrait-outline" title="Phone verification / OTP sign-in" detail="Sign in with a one-time SMS code" onPress={() => router.push({ pathname: '/login', params: { mode: 'phone' } })} />
+          <SupportItem tone="plain" icon="key-outline" title="Password recovery" detail="Help accessing your account" onPress={() => goTo('/forgot-password')} />
+          <SupportItem tone="plain" icon="shield-checkmark-outline" title="Privacy policy" onPress={() => goTo('/privacy')} last />
         </SupportCard>
-        <SupportNotice icon="shield-checkmark-outline">Your authentication and verification use the existing LemonTrip account service. Never share an OTP.</SupportNotice>
+        <SupportNotice icon="shield-checkmark-outline" neutral>Your authentication and verification use the existing LemonTrip account service. Never share an OTP.</SupportNotice>
       </>
     );
   } else if (section === 'about') {
     content = (
       <>
-        <View style={s.hero}>
-          <Image source={require('../../../assets/images/Minimal Mint Leaf Arcs.png')} resizeMode="cover" style={s.heroBg} />
-          <View style={s.heroIcon}><Ionicons name="compass-outline" size={30} color={Colors.primaryDark} /></View>
-          <Text style={s.heroTitle} numberOfLines={1} adjustsFontSizeToFit>Travel smarter. Travel better.</Text>
-          <Text style={s.heroText}>LemonTrip brings flights, hotels, buses, trains, holiday packages, and visa assistance together in one clear travel experience.</Text>
-          <Text style={[s.heroText, { marginTop: 8 }]}>Thoughtful escapes, transparent information, and support before and during your journey.</Text>
+        <View style={[s.hero, { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong }]}>
+          <View style={[s.heroIcon, { backgroundColor: 'transparent', borderWidth: 1, borderColor: Colors.borderStrong }]}><Ionicons name="compass-outline" size={30} color="#000000" /></View>
+          <Text style={[s.heroTitle, { color: '#000000' }]} numberOfLines={1} adjustsFontSizeToFit>Travel smarter. Travel better.</Text>
+          <Text style={[s.heroText, { color: Colors.textDark }]}>LemonTrip brings flights, hotels, buses, trains, holiday packages, and visa assistance together in one clear travel experience.</Text>
+          <Text style={[s.heroText, { color: Colors.textDark, marginTop: 8 }]}>Thoughtful escapes, transparent information, and support before and during your journey.</Text>
         </View>
-        <SupportCard>
-          <SupportHeading eyebrow="GOOD TO KNOW" title="More about LemonTrip" />
-          <SupportItem tone="mint" icon="compass-outline" title="Explore travel services" detail="Flights, hotels, buses, trains and more" onPress={() => goTo('/services')} />
-          <SupportItem tone="mint" icon="headset-outline" title="Contact LemonTrip" detail="Get in touch with our team" onPress={() => goTo('/contact')} />
-          <SupportItem tone="mint" icon="document-text-outline" title="Terms & conditions" detail="Read our terms, policies and guidelines" onPress={() => goTo('/terms')} last />
+        <SupportCard style={ACCOUNT_CARD_STYLE}>
+          <SupportHeading eyebrow="GOOD TO KNOW" title="More about LemonTrip" lato />
+          <SupportItem tone="plain" icon="compass-outline" title="Explore travel services" detail="Flights, hotels, buses, trains and more" onPress={() => goTo('/services')} />
+          <SupportItem tone="plain" icon="headset-outline" title="Contact LemonTrip" detail="Get in touch with our team" onPress={() => goTo('/contact')} />
+          <SupportItem tone="plain" icon="document-text-outline" title="Terms & conditions" detail="Read our terms, policies and guidelines" onPress={() => goTo('/terms')} last />
         </SupportCard>
       </>
     );
@@ -312,7 +312,7 @@ export default function ManageScreen() {
   }
 
   return (
-    <SupportPage promo={promos[section] ?? promos.default} title={titles[section] ?? 'Your account'} subtitle="Made for the way you travel." eyebrow={section === 'about' ? 'LEMONTRIP / ABOUT' : 'LEMONTRIP / ACCOUNT'} hero={{ image: require('../../../assets/images/Tropical Travel Essentials in Green.png'), topTitle: titles[section] ?? 'Your account', onSettings: () => goTo('/settings') }}>
+    <SupportPage promo={promos[section] ?? promos.default} title={titles[section] ?? 'Your account'} subtitle="Made for the way you travel." eyebrow={section === 'about' ? 'LEMONTRIP / ABOUT' : 'LEMONTRIP / ACCOUNT'} accountStyle={section === 'security' || section === 'language' || section === 'currency' || section === 'about'} hero={{ image: require('../../../assets/images/Tropical Travel Essentials in Green.png'), topTitle: titles[section] ?? 'Your account', onSettings: () => goTo('/settings') }}>
       {content}
       {note ? <SupportNotice tone={note.tone}>{note.text}</SupportNotice> : null}
       {preferences.error ? <SupportNotice tone="error">{preferences.error}</SupportNotice> : null}
@@ -361,7 +361,6 @@ const s = StyleSheet.create({
   emptyAction: { alignSelf: 'stretch', marginTop: 16 },
   hero: { overflow: 'hidden', alignItems: 'center', marginHorizontal: Ui.space.page, marginBottom: 12, paddingVertical: 16, paddingHorizontal: 18, borderRadius: Ui.radius.card, backgroundColor: Colors.successSoft },
   heroIcon: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface },
-  heroBg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   heroTitle: { fontFamily: 'Lato-Bold', fontSize: 18, color: Colors.primaryDark, marginTop: 10, textAlign: 'center' },
   heroText: { fontFamily: 'Lato-Regular', fontSize: 14, lineHeight: 20, color: Colors.textDark, marginTop: 6, textAlign: 'center' },
 });

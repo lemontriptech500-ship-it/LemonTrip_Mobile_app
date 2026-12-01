@@ -29,5 +29,5 @@ export default function PrivacyScreen() {
       "For privacy questions, contact lemontripindia@gmail.com."
     ]
   }
-]} />;
+]} accountStyle />;
 }

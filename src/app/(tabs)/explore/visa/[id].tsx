@@ -1,6 +1,6 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { FontWeight, FontFamily } from '@/constants/typography';
+import { FontWeight, LatoFontFamily as FontFamily } from '@/constants/typography';
 // Same slightly smaller type scale as Explore.
 const TextSize = { micro: 10, caption: 11, body: 13, bodyLarge: 14, title: 16, heading: 18, displaySmall: 20, hero: 32, display: 24 } as const;
 import { Text, TextInput } from '@/components/ui/Text';
@@ -158,9 +158,9 @@ export default function VisaApplicationScreen() {
   const back = () => { if (saving) return; if (!reference && step !== 'service') { changeStep(step === 'documents' ? 'application' : 'service'); return; } blurWebNavigationFocus(); if (router.canGoBack()) router.back(); else router.replace('/(tabs)/explore/visa'); };
   const nextStep = () => { if (step === 'service') changeStep('application'); else if (step === 'application') { const next = validateDetails(); setErrors(next); if (!Object.keys(next).length) changeStep('documents'); } else void submit(); };
   const openRecord = (view: 'tracking' | 'details') => router.replace({ pathname: '/visa-application/[id]', params: { id: reference, view } });
-  return <SafeAreaView headerTone="light" style={styles.safe} edges={['top']}>
+  return <SafeAreaView headerTone="light" style={styles.safe} edges={['top']} lato>
     <VisaHeader contact title={reference ? 'Application Details' : step === 'service' ? 'Service Details' : step === 'application' ? 'Application' : 'Document Upload'} onBack={back} />
-    <ScrollView ref={scroll} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <View style={styles.content}>
         {loading ? <ActivityIndicator accessibilityLabel="Loading service" color={Colors.secondary} /> : loadError ? <View style={styles.card}><Text style={styles.error}>{loadError}</Text><TouchableOpacity accessibilityRole="button" style={styles.button} onPress={() => { setLoading(true); setLoadError(''); setLoadAttempt(value => value + 1); }}><Text style={styles.buttonText}>Try again</Text></TouchableOpacity></View> : destination ? reference ? <View style={styles.card}>
           <Ionicons name="checkmark-circle" size={36} color={Colors.secondary} /><Text style={styles.title}>Application submitted</Text><Text style={styles.copy}>Your documents and application have been received.</Text><Text selectable style={styles.reference}>{reference}</Text>
@@ -169,9 +169,9 @@ export default function VisaApplicationScreen() {
           {step === 'service' ? <View style={styles.card}>
             <View style={styles.serviceHeading}><Text style={styles.flag}>{visaCountryFlag(destination.name)}</Text><View style={styles.grow}><Text style={styles.title}>{destination.visaType}</Text><Text style={styles.copy}>{destination.name}</Text></View></View>
             <Text style={styles.copy}>Review the requirements for your destination before completing your application.</Text>
-            <View style={styles.featureIcons}><Ionicons name="time-outline" size={20} color={Colors.secondary} /><Text style={styles.copy}>{destination.processing ?? 'Processing time not listed'}</Text></View>
+            <View style={styles.featureIcons}><Ionicons name="time-outline" size={20} color="#000000" /><Text style={styles.copy}>{destination.processing ?? 'Processing time not listed'}</Text></View>
             <Text style={styles.label}>Features & requirements</Text>
-            {destination.documents.length ? destination.documents.map(doc => <View key={doc} style={styles.requirement}><Ionicons name="checkmark" size={16} color={Colors.secondary} /><Text style={[styles.copy, styles.grow]}>{doc}</Text></View>) : <Text style={styles.copy}>Contact an advisor for document requirements.</Text>}
+            {destination.documents.length ? destination.documents.map(doc => <View key={doc} style={styles.requirement}><Ionicons name="checkmark" size={16} color="#000000" /><Text style={[styles.copy, styles.grow]}>{doc}</Text></View>) : <Text style={styles.copy}>Contact an advisor for document requirements.</Text>}
             <View style={styles.priceRow}><Text style={styles.copy}>Service fee</Text><Text style={styles.price}>{destination.fee ?? 'Not listed'}</Text></View>
           </View> : step === 'application' ? <View style={styles.card}>
             <Field label="Full name" value={fullName} onChangeText={editField('fullName', setFullName)} error={errors.fullName} autoComplete="name" />
@@ -183,7 +183,7 @@ export default function VisaApplicationScreen() {
           </View> : <>
             {(['applicantPhoto', 'passportFront', 'passportBack'] as UploadKey[]).map(key => <View key={key}>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Upload ${uploadSpecs[key].title}`} disabled={saving} style={styles.upload} onPress={() => void pick(key)}>
-                <View style={styles.uploadIcon}><Ionicons name={files[key] ? 'checkmark-circle' : key === 'applicantPhoto' ? 'person-outline' : 'document-text-outline'} size={23} color={Colors.secondary} /></View>
+                <View style={styles.uploadIcon}><Ionicons name={files[key] ? 'checkmark-circle' : key === 'applicantPhoto' ? 'person-outline' : 'document-text-outline'} size={23} color="#000000" /></View>
                 <View style={styles.grow}><Text style={styles.uploadTitle}>{key === 'applicantPhoto' ? 'Upload passport photo' : key === 'passportFront' ? 'Upload passport front' : 'Upload passport back'}</Text><Text numberOfLines={1} style={styles.copy}>{files[key]?.name ?? (key === 'applicantPhoto' ? 'JPG / PNG · up to 2 MB' : 'PDF / JPG / PNG · up to 5 MB')}</Text></View><Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
               </TouchableOpacity>
               {files[key] ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Remove ${uploadSpecs[key].title}`} disabled={saving} style={styles.remove} onPress={() => setFiles(current => ({ ...current, [key]: undefined }))}><Text style={styles.linkText}>Remove file</Text></TouchableOpacity> : null}
@@ -205,19 +205,19 @@ function Field(props: { label: string; value: string; onChangeText: (value: stri
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1 }, page: { paddingBottom: 24 }, content: { width: '100%', maxWidth: 640, alignSelf: 'center', padding: 16, gap: 12 },
+  safe: { flex: 1, backgroundColor: Colors.white }, scroll: { flex: 1, backgroundColor: Colors.white }, page: { paddingBottom: 24 }, content: { width: '100%', maxWidth: 640, alignSelf: 'center', padding: 16, gap: 12 },
   card: { padding: 16, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, gap: 10 },
   serviceHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 }, flag: { fontSize: TextSize.hero }, grow: { flex: 1, minWidth: 0 },
   title: { color: Colors.textDark, fontFamily: FontFamily.sans, fontWeight: FontWeight.extraBold, fontSize: TextSize.title }, copy: { color: Colors.textLight, fontFamily: FontFamily.sans, fontSize: TextSize.caption, lineHeight: 18 },
   featureIcons: { flexDirection: 'row', alignItems: 'center', gap: 8 }, requirement: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   label: { color: Colors.textDark, fontFamily: FontFamily.sans, fontWeight: FontWeight.bold, fontSize: TextSize.caption, marginBottom: 6 },
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 14, marginTop: 10, gap: 12, borderTopWidth: 1, borderTopColor: Colors.border }, price: { color: '#103D30', fontFamily: FontFamily.sans, fontSize: TextSize.title, fontWeight: FontWeight.extraBold, flexShrink: 1 },
-  field: { marginBottom: 4 }, input: { minHeight: 52, borderWidth: 1, borderColor: Colors.border, borderRadius: 16, paddingHorizontal: 10, color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.body, backgroundColor: Colors.background },
-  visaOption: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderWidth: 1, borderColor: Colors.border, borderRadius: 14 },
+  field: { marginBottom: 4 }, input: { minHeight: 52, borderWidth: 1, borderColor: Colors.borderStrong, borderRadius: 16, paddingHorizontal: 10, color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.body, backgroundColor: Colors.white },
+  visaOption: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderWidth: 1, borderColor: Colors.borderStrong, borderRadius: 14, backgroundColor: Colors.white },
   upload: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
-  uploadIcon: { width: 40, height: 44, borderRadius: 12, backgroundColor: Colors.surfaceMuted, justifyContent: 'center', alignItems: 'center' }, uploadTitle: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold },
+  uploadIcon: { width: 40, height: 44, borderRadius: 12, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white, justifyContent: 'center', alignItems: 'center' }, uploadTitle: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold },
   remove: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-end', paddingHorizontal: 8 },
   footer: { padding: 16, backgroundColor: Colors.surface, borderTopWidth: 1, borderTopColor: Colors.border },
   button: { width: '100%', maxWidth: 608, alignSelf: 'center', minHeight: 52, flexDirection: 'row', gap: 10, justifyContent: 'center', alignItems: 'center', borderRadius: 999, backgroundColor: '#103D30' }, buttonText: { color: Colors.white, fontFamily: FontFamily.sans, fontWeight: FontWeight.extraBold, fontSize: TextSize.body }, disabled: { opacity: 0.5 },
-  secondaryButton: { minHeight: 44, justifyContent: 'center', alignItems: 'center' }, linkText: { color: Colors.secondary, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold }, auth: { padding: 12, backgroundColor: Colors.surfaceMuted, borderRadius: 16 }, error: { color: Colors.error, fontFamily: FontFamily.sans, fontSize: TextSize.caption, lineHeight: 18, marginTop: 6 }, reference: { color: Colors.secondary, fontFamily: FontFamily.sans, fontWeight: FontWeight.extraBold, fontSize: TextSize.body },
+  secondaryButton: { minHeight: 44, justifyContent: 'center', alignItems: 'center' }, linkText: { color: Colors.secondary, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold }, auth: { padding: 12, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white, borderRadius: 16 }, error: { color: Colors.error, fontFamily: FontFamily.sans, fontSize: TextSize.caption, lineHeight: 18, marginTop: 6 }, reference: { color: Colors.secondary, fontFamily: FontFamily.sans, fontWeight: FontWeight.extraBold, fontSize: TextSize.body },
 });

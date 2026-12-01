@@ -26,20 +26,10 @@ type ServiceItem = {
   icon: IconName;
   route: Parameters<typeof router.push>[0];
 };
-type QuickAction = { label: string; icon: IconName; route: Parameters<typeof router.push>[0]; tint: string; color: string };
+type QuickAction = { label: string; icon: IconName; route: Parameters<typeof router.push>[0] };
 
 // Copy "Lone Hiker Overlooking a Mountain Lake" from assets/images to this file name.
 const HERO_IMAGE = require('../../../assets/images/Hiker Overlooking Alpine Lake Valley.png');
-// Background photo for the AI Trip Planner banner (panoramic, hiker on the right).
-const AI_IMAGE = require('../../../assets/images/Hiker Overlooking Alpine Lake Valley.png');
-// Background for the AI Trip Planner card (light mint leaf arcs). Change the extension if your file differs.
-const AI_CARD_BG = require('../../../assets/images/Minimal Mint Leaf Arcs.png');
-
-
-// const AI_ASSET = Image.resolveAssetSource(AI_IMAGE);
-// const AI_ASPECT = AI_ASSET?.width && AI_ASSET?.height ? AI_ASSET.width / AI_ASSET.height : 3;
-
-
 const AI_CARD_HEIGHT = 128;
 // How much to dim the hero photo: 0 = original, 0.3 = noticeably darker.
 const HERO_DIM = 0.3;
@@ -70,9 +60,6 @@ function getImageSize(source: any): { width?: number; height?: number } {
   return {};
 }
 
-const AI_ASSET = getImageSize(AI_IMAGE);
-const AI_ASPECT = AI_ASSET.width && AI_ASSET.height ? AI_ASSET.width / AI_ASSET.height : 3;
-
 const HERO_ASSET = getImageSize(HERO_IMAGE);
 const HERO_ASPECT = HERO_ASSET.width && HERO_ASSET.height ? HERO_ASSET.width / HERO_ASSET.height : 16 / 9;
 
@@ -87,11 +74,11 @@ const services: ServiceItem[] = [
   { label: 'Visa', icon: 'id-card-outline', route: '/(tabs)/explore/visa' },
 ];
 const quickActions: QuickAction[] = [
-  { label: 'Offers', icon: 'pricetag', route: '/offers', tint: '#DCF2E6', color: '#0F5A3C' },
-  { label: 'Saved Places', icon: 'heart', route: '/(tabs)/wishlist', tint: '#FCE4EC', color: '#E91E63' },
-  { label: 'Travel Stories', icon: 'document-text-outline', route: '/blog', tint: '#E3EEFC', color: '#2F6FD6' },
-  { label: 'Trip Cart', icon: 'cart-outline', route: '/cart', tint: '#FDEBDD', color: '#E07B1F' },
-  { label: 'Help', icon: 'headset', route: '/help', tint: '#ECE4FA', color: '#6B3FD1' },
+  { label: 'Offers', icon: 'pricetag', route: '/offers' },
+  { label: 'Saved Places', icon: 'heart', route: '/(tabs)/wishlist' },
+  { label: 'Travel Stories', icon: 'document-text-outline', route: '/blog' },
+  { label: 'Trip Cart', icon: 'cart-outline', route: '/cart' },
+  { label: 'Help', icon: 'headset', route: '/help' },
 ];
 const packageInclusions: { label: string; icon: IconName }[] = [
   { label: 'Flights', icon: 'airplane-outline' },
@@ -153,7 +140,7 @@ function SectionHeader({ title, subtitle, action, onPress }: { title: string; su
       </View>
       <TouchableOpacity accessibilityRole="button" onPress={onPress} style={styles.linkRow} hitSlop={8}>
         <Text style={styles.linkText}>{action}</Text>
-        <Ionicons name="chevron-forward" size={14} color={Colors.primaryDark} />
+        <Ionicons name="chevron-forward" size={14} color="#1E8E3E" />
       </TouchableOpacity>
     </View>
   );
@@ -262,15 +249,15 @@ export default function HomeScreen() {
             activeOpacity={0.8}
             onPress={() => setMoreOpen((open) => !open)}
             style={styles.expander}>
-            <Ionicons name={moreOpen ? 'chevron-up' : 'chevron-down'} size={20} color={Colors.primaryDark} />
+            <Ionicons name={moreOpen ? 'chevron-up' : 'chevron-down'} size={20} color="#000000" />
           </TouchableOpacity>
 
           {moreOpen ? (
             <View style={styles.quickGrid}>
               {quickActions.map((item) => (
                 <TouchableOpacity key={item.label} accessibilityRole="button" accessibilityLabel={item.label} style={styles.quickItem} activeOpacity={0.8} onPress={() => router.push(item.route)}>
-                  <View style={[styles.quickIcon, { backgroundColor: item.tint }]}>
-                    <Ionicons name={item.icon} size={24} color={item.color} />
+                  <View style={styles.quickIcon}>
+                    <Ionicons name={item.icon} size={24} color="#000000" />
                   </View>
                   <Text numberOfLines={2} style={styles.quickLabel}>{item.label}</Text>
                 </TouchableOpacity>
@@ -317,7 +304,7 @@ export default function HomeScreen() {
                 <ImageBackground source={{ uri: e.image }} style={styles.expImg}>
                   <View style={styles.expPill}>
                     <Text style={styles.expLabel}>{e.name}</Text>
-                    <Ionicons name="arrow-forward-circle-outline" size={20} color="#103D30" />
+                    <Ionicons name="arrow-forward-circle-outline" size={20} color="#000000" />
                   </View>
                 </ImageBackground>
               </TouchableOpacity>
@@ -331,6 +318,7 @@ export default function HomeScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hRow}>
             {visiblePackages.map((travelPackage) => {
               const { days, nights } = parseDuration(travelPackage.duration);
+              const price = travelPackage.price.replace(/\s*\/\s*person/i, '');
               return (
                 <TouchableOpacity key={travelPackage.id} style={styles.pkgCard} onPress={() => router.push(`/packages/${travelPackage.id}`)} activeOpacity={0.92}>
                   <View>
@@ -353,7 +341,7 @@ export default function HomeScreen() {
                       ))}
                     </View>
                     <View style={styles.pkgPriceRow}>
-                      <Text style={styles.pkgFrom}>From <Text style={styles.pkgPrice}>{travelPackage.price}</Text> / person</Text>
+                      <Text style={styles.pkgFrom}>From <Text style={styles.pkgPrice}>{price}</Text> / person</Text>
                       <View style={styles.pkgArrow}><Ionicons name="arrow-forward" size={16} color="#FFFFFF" /></View>
                     </View>
                   </View>
@@ -378,7 +366,7 @@ export default function HomeScreen() {
           <View style={styles.promiseGrid}>
             {promises.map((item) => (
               <View key={item.label} style={[styles.promiseTile, { width: promiseTileWidth }]}>
-                <View style={styles.promiseIcon}><Ionicons name={item.icon} size={22} color={Colors.primary} /></View>
+                <View style={styles.promiseIcon}><Ionicons name={item.icon} size={22} color="#000000" /></View>
                 <Text style={styles.promiseTileLabel} numberOfLines={2}>{item.label}</Text>
               </View>
             ))}
@@ -407,12 +395,11 @@ export default function HomeScreen() {
         {/* AI Trip Planner */}
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="AI Trip Planner. Start planning" activeOpacity={0.92} style={styles.aiShadow} onPress={() => router.push('/ai-planner' as never)}>
           <View style={styles.aiCard}>
-            <Image source={AI_CARD_BG} style={styles.aiBg} resizeMode="cover" />
             <View style={styles.aiContent}>
               <View style={styles.aiHeader}>
-                <View style={styles.aiIcon}><Ionicons name="compass-outline" size={19} color="#103D30" /></View>
+                <View style={styles.aiIcon}><Ionicons name="compass-outline" size={19} color="#000000" /></View>
                 <Text style={styles.aiEyebrow} numberOfLines={1}>AI Trip Planner</Text>
-                <View style={styles.aiBadge}><Ionicons name="sparkles" size={10} color="#103D30" /><Text style={styles.aiBadgeText}>AI Powered</Text></View>
+                <View style={styles.aiBadge}><Ionicons name="sparkles" size={10} color="#000000" /><Text style={styles.aiBadgeText}>AI Powered</Text></View>
               </View>
               <Text style={styles.aiTitle}>Plan personalized trips in seconds.</Text>
               <Text style={styles.aiSub} numberOfLines={2}>Get AI-powered itineraries, budget suggestions and more.</Text>
@@ -550,7 +537,7 @@ function FlightPanel() {
       <View style={styles.row}>
         <View style={styles.flex}><TileInput icon="location" label="From" value={origin} onChangeText={setOrigin} placeholder="City / airport" /></View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Swap origin and destination" onPress={swap} style={styles.swapButton}>
-          <Ionicons name="swap-horizontal" size={20} color={Colors.primary} />
+          <Ionicons name="swap-horizontal" size={20} color="#000000" />
         </TouchableOpacity>
         <View style={styles.flex}><TileInput icon="location-outline" label="To" value={destination} onChangeText={setDestination} placeholder="Where to?" /></View>
       </View>
@@ -637,7 +624,7 @@ const cardShadow = {
 } as const;
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: Colors.background },
+  scroll: { flex: 1, backgroundColor: '#FFFFFF' },
   page: { paddingBottom: 30, maxWidth: 784, width: '100%', alignSelf: 'center' },
   flex: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -663,9 +650,9 @@ const styles = StyleSheet.create({
   dotActive: { width: 32, backgroundColor: '#FFFFFF' },
 
   // Search card
-  searchCard: { zIndex: 2, marginHorizontal: 12, marginTop: -HERO_OVERLAP, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 12, borderRadius: 26, backgroundColor: Colors.surface, ...cardShadow, shadowOpacity: 0.14 },
+  searchCard: { zIndex: 2, marginHorizontal: 12, marginTop: -HERO_OVERLAP, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 12, borderRadius: 26, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, ...cardShadow, shadowOpacity: 0.04, elevation: 1 },
   serviceTabs: { flexDirection: 'row', justifyContent: 'space-between', gap: 2 },
-  serviceTab: { flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 14, paddingHorizontal: 2 },
+  serviceTab: { flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 14, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: '#FFFFFF', paddingHorizontal: 2 },
   serviceTabSelected: { backgroundColor: Colors.primary },
   serviceTabLabel: { color: Colors.textDark, fontFamily: INTER.semibold, fontSize: TextSize.micro },
   serviceTabLabelSelected: { color: '#FFFFFF', fontFamily: INTER.bold },
@@ -676,8 +663,8 @@ const styles = StyleSheet.create({
   tripTabText: { color: Colors.textLight, fontFamily: INTER.medium, fontSize: TextSize.body },
   tripTabTextSelected: { color: Colors.primary, fontFamily: INTER.bold },
   panelDescription: { color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.body, lineHeight: 19 },
-  panelHighlight: { alignSelf: 'flex-start', overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14, backgroundColor: Colors.surfaceMuted, color: Colors.primary, fontFamily: INTER.bold, fontSize: TextSize.caption },
-  tile: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  panelHighlight: { alignSelf: 'flex-start', overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: '#FFFFFF', color: '#000000', fontFamily: INTER.bold, fontSize: TextSize.caption },
+  tile: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: '#FFFFFF' },
   // Narrower Travellers tile (no icon). Lower flex = shorter tile; the date tiles take the freed width.
   travellerTile: { flex: 0.36, minWidth: 0, paddingHorizontal: 8, gap: 5 },
   dateCol: { flex: 0.4, minWidth: 0 },
@@ -685,7 +672,7 @@ const styles = StyleSheet.create({
   tileLabel: { color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.micro },
   tileValue: { color: Colors.textDark, fontFamily: INTER.bold, fontSize: TextSize.caption, marginTop: 1 },
   tileInput: { padding: 0, margin: 0, minHeight: 18, color: Colors.textDark, fontFamily: INTER.bold, fontSize: TextSize.body },
-  swapButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 19, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  swapButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 19, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: '#FFFFFF' },
   errorText: { color: Colors.error, fontFamily: INTER.regular, fontSize: TextSize.caption },
   searchButton: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2, paddingLeft: 18, paddingRight: 8, borderRadius: 27, backgroundColor: Colors.primary },
   searchButtonText: { flex: 1, textAlign: 'center', color: '#FFFFFF', fontFamily: INTER.extrabold, fontSize: TextSize.bodyLarge },
@@ -693,7 +680,7 @@ const styles = StyleSheet.create({
 
   // Travellers modal
   modalOverlay: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(12,48,38,0.5)' },
-  modalCard: { padding: 18, borderRadius: 22, backgroundColor: Colors.surface, gap: 14 },
+  modalCard: { padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, gap: 14 },
   modalTitle: { color: Colors.primaryDark, fontFamily: INTER.extrabold, fontSize: TextSize.title },
   counterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   counterLabel: { color: Colors.textDark, fontFamily: INTER.bold, fontSize: TextSize.bodyLarge },
@@ -706,12 +693,12 @@ const styles = StyleSheet.create({
   modalDone: { minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 23, backgroundColor: Colors.primary },
   modalDoneText: { color: '#FFFFFF', fontFamily: INTER.extrabold, fontSize: TextSize.body },
 
-  expander: { alignSelf: 'center', width: 44, height: 28, marginTop: 6, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: Colors.surfaceMuted },
+  expander: { alignSelf: 'center', width: 44, height: 28, marginTop: 6, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
 
   // Quick actions
   quickGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: 10, marginTop: 6, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 18 },
   quickItem: { width: '20%', alignItems: 'center', gap: 6 },
-  quickIcon: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: 28 },
+  quickIcon: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: 28, backgroundColor: Colors.surfaceMuted, borderWidth: 1, borderColor: Colors.borderStrong },
   quickLabel: { color: Colors.textDark, fontFamily: INTER.medium, fontSize: TextSize.micro, textAlign: 'center' },
 
   // Sections
@@ -720,9 +707,9 @@ const styles = StyleSheet.create({
   sectionHeaderCopy: { flex: 1, minWidth: 0 },
   sectionSubtitle: { marginTop: 2, color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption },
   sectionEyebrow: { color: Colors.secondary, fontFamily: INTER.extrabold, fontSize: TextSize.micro, lineHeight: 13, letterSpacing: 1.05, textTransform: 'uppercase' },
-  sectionTitle: { color: Colors.primaryDark, fontFamily: INTER.extrabold, fontSize: TextSize.heading, lineHeight: 25, marginTop: 1 },
+  sectionTitle: { color: '#000000', fontFamily: INTER.extrabold, fontSize: TextSize.heading, lineHeight: 25, marginTop: 1 },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingTop: 4 },
-  linkText: { color: Colors.primaryDark, fontFamily: INTER.semibold, fontSize: TextSize.body },
+  linkText: { color: '#1E8E3E', fontFamily: INTER.semibold, fontSize: TextSize.body },
   hRow: { paddingHorizontal: 16, paddingBottom: 8, gap: 10 },
   categoryRow: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
   categoryChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
@@ -745,19 +732,19 @@ const styles = StyleSheet.create({
   destImage: { flex: 1, justifyContent: 'space-between', padding: 8 },
   destImageStyle: { borderRadius: 14 },
   destShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(12,48,38,0.22)' },
-  saveButton: { alignSelf: 'flex-end', width: 26, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  saveButton: { position: 'absolute', top: 8, right: 8, zIndex: 1, width: 26, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   destCountry: { color: '#FFFFFF', fontFamily: INTER.semibold, fontSize: 10 },
   destName: { color: '#FFFFFF', fontFamily: INTER.extrabold, fontSize: 16 },
   destSub: { color: '#FFFFFF', fontFamily: INTER.semibold, fontSize: 10, lineHeight: 13, marginTop: 1 },
 
   // Top experiences (same as Explore)
-  expCard: { width: 120, height: 100, borderRadius: 14, overflow: 'hidden', backgroundColor: Colors.surfaceMuted },
+  expCard: { width: 132, height: 138, borderRadius: 14, overflow: 'hidden', backgroundColor: Colors.surfaceMuted },
   expImg: { flex: 1, justifyContent: 'flex-end', padding: 6 },
   expPill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 11, backgroundColor: '#FFFFFF' },
   expLabel: { fontFamily: INTER.semibold, fontSize: 11, color: Colors.textDark },
 
   // Packages
-  pkgCard: { width: 204, overflow: 'hidden', backgroundColor: Colors.surface, borderRadius: 18, ...cardShadow },
+  pkgCard: { width: 204, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, borderRadius: 18, ...cardShadow, shadowOpacity: 0.035, elevation: 1 },
   pkgImage: { width: '100%', height: 104, backgroundColor: Colors.surfaceMuted },
   pkgBadgePill: { position: 'absolute', top: 8, left: 8, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 12 },
   pkgBadgeText: { color: '#FFFFFF', fontFamily: INTER.bold, fontSize: TextSize.micro },
@@ -776,12 +763,12 @@ const styles = StyleSheet.create({
 
   // Promises
   promiseGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 },
-  promiseTile: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 16, backgroundColor: Colors.surface, ...cardShadow },
-  promiseIcon: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: '#DDF1E2' },
+  promiseTile: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, ...cardShadow, shadowOpacity: 0.035, elevation: 1 },
+  promiseIcon: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: 'transparent' },
   promiseTileLabel: { flex: 1, color: Colors.textDark, fontFamily: INTER.medium, fontSize: 12, lineHeight: 16 },
 
   // Stories
-  storyCard: { width: 292, height: 112, flexDirection: 'row', backgroundColor: Colors.surface, borderRadius: 14, overflow: 'hidden', ...cardShadow },
+  storyCard: { width: 292, height: 112, flexDirection: 'row', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, borderRadius: 14, overflow: 'hidden', ...cardShadow, shadowOpacity: 0.035, elevation: 1 },
   storyImage: { width: 98, alignSelf: 'stretch', backgroundColor: Colors.surfaceMuted },
   storyBody: { flex: 1, minWidth: 0, padding: 10, justifyContent: 'center' },
   storyCategory: { color: Colors.textLight, fontFamily: INTER.bold, fontSize: 9.5, letterSpacing: 0.6, textTransform: 'uppercase' },
@@ -790,16 +777,14 @@ const styles = StyleSheet.create({
 
   // AI planner
   aiShadow: { marginHorizontal: 16, marginTop: 24, borderRadius: 18, ...cardShadow, shadowOpacity: 0.14 },
-  // Background image fills the whole card; the card's overflow + borderRadius round its corners.
-  aiBg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  aiCard: { overflow: 'hidden', height: AI_CARD_HEIGHT, justifyContent: 'center', borderRadius: 18, backgroundColor: '#DCEFE5' },
+  aiCard: { overflow: 'hidden', height: AI_CARD_HEIGHT, justifyContent: 'center', borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   aiContent: { padding: 12, maxWidth: '68%' },
   aiHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  aiIcon: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: '#FFFFFF' },
-  aiEyebrow: { flexShrink: 1, color: '#0F2A24', fontFamily: INTER.extrabold, fontSize: TextSize.caption },
-  aiBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 3, paddingHorizontal: 7, borderRadius: 9, backgroundColor: '#DCEFE5' },
-  aiBadgeText: { color: '#103D30', fontFamily: INTER.bold, fontSize: 9 },
-  aiTitle: { marginTop: 7, color: Colors.primaryDark, fontFamily: INTER.extrabold, fontSize: 15, lineHeight: 19 },
+  aiIcon: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
+  aiEyebrow: { flexShrink: 1, color: '#000000', fontFamily: INTER.extrabold, fontSize: TextSize.caption },
+  aiBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 3, paddingHorizontal: 7, borderRadius: 9, backgroundColor: Colors.surfaceMuted },
+  aiBadgeText: { color: '#000000', fontFamily: INTER.bold, fontSize: 9 },
+  aiTitle: { marginTop: 7, color: '#000000', fontFamily: INTER.extrabold, fontSize: 15, lineHeight: 19 },
   aiSub: { marginTop: 3, color: '#2F403A', fontFamily: INTER.regular, fontSize: 10.5, lineHeight: 14 },
   aiGo: { position: 'absolute', right: 12, top: 12, width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 19, backgroundColor: Colors.primaryDark, borderWidth: 1, borderColor: 'rgba(255,255,255,0.6)' },
 });

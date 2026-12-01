@@ -16,27 +16,28 @@ export const BRAND = '#103D30';
 // Banner artwork lives in assets/images (file name as saved in the project).
 const BANNER = require('../../../assets/images/Tropical Travel Essentials in Green.png');
 
-type Props = { banner?: ImageSourcePropType; title: string; subtitle: string; eyebrow: string; onBack?: () => void; footer?: ReactNode; hideBanner?: boolean; white?: boolean; promo?: { title: string; text: string }; children: ReactNode };
+type Props = { banner?: ImageSourcePropType; title: string; subtitle: string; eyebrow: string; onBack?: () => void; footer?: ReactNode; hideBanner?: boolean; white?: boolean; accountStyle?: boolean; promo?: { title: string; text: string }; children: ReactNode };
 
 /** Light header (back, title, settings) + green banner + scrolling body + optional sticky footer. */
-export function BrandedPage({ banner, title, subtitle, eyebrow, onBack, footer, hideBanner, white, promo, children }: Props) {
+export function BrandedPage({ banner, title, subtitle, eyebrow, onBack, footer, hideBanner, white, accountStyle, promo, children }: Props) {
   const insets = useSafeAreaInsets();
   const goBack = onBack ?? (() => { if (router.canGoBack()) router.back(); else router.replace('/(tabs)/profile' as Href); });
+  const iconColor = accountStyle ? '#000000' : BRAND;
   return (
-    <AppScreen edges={['top']} headerTone="light">
+    <AppScreen edges={['top']} headerTone="light" lato={accountStyle}>
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={s.backButton} activeOpacity={0.8}>
-          <Ionicons name="arrow-back" size={22} color={BRAND} />
+          <Ionicons name="arrow-back" size={22} color={iconColor} />
         </TouchableOpacity>
-        <Text accessibilityRole="header" style={s.headerTitle}>{title}</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as Href)} style={s.gearButton} activeOpacity={0.8}>
-          <Ionicons name="settings-outline" size={20} color={BRAND} />
+        <Text accessibilityRole="header" style={[s.headerTitle, accountStyle && s.accountTitle]}>{title}</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as Href)} style={[s.gearButton, accountStyle && s.accountGearButton]} activeOpacity={0.8}>
+          <Ionicons name="settings-outline" size={20} color={iconColor} />
         </TouchableOpacity>
       </View>
-      <KeyboardAvoidingView style={[s.flex, white && { backgroundColor: Colors.surface }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={[s.flex, (white || accountStyle) && { backgroundColor: Colors.surface }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 28 }}>
           <View style={s.content}>
-            {promo ? <InfoBanner title={promo.title} text={promo.text} /> : null}
+            {promo ? accountStyle ? <InfoBanner neutral lato title={promo.title} text={promo.text} /> : <InfoBanner title={promo.title} text={promo.text} /> : null}
             {!hideBanner && !promo ? (
             <View style={s.bannerWrap}>
               <ImageBackground source={banner ?? BANNER} style={s.banner} imageStyle={s.bannerImage} resizeMode="cover">
@@ -64,6 +65,8 @@ const s = StyleSheet.create({
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
   headerTitle: { fontFamily: INTER.bold, flex: 1, color: BRAND, fontSize: TextSize.title },
   gearButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: Colors.surfaceMuted },
+  accountTitle: { fontFamily: 'Lato-Bold', color: '#000000' },
+  accountGearButton: { backgroundColor: 'transparent' },
   bannerWrap: { paddingHorizontal: 16, marginTop: 14, marginBottom: 16 },
   banner: { width: '100%', aspectRatio: 2.3, borderRadius: 22, overflow: 'hidden', justifyContent: 'center', backgroundColor: BRAND },
   bannerImage: { borderRadius: 22 },

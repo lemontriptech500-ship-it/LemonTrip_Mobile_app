@@ -103,7 +103,7 @@ export default function TransactionsScreen() {
   const visible = transactions.filter((t) => filter === 'all' || t.kind === filter);
 
   return (
-    <AppScreen edges={['top']} headerTone="light">
+    <AppScreen edges={['top']} headerTone="light" lato>
       <View style={styles.topBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={styles.topBtn}>
           <Ionicons name="arrow-back" size={22} color={Colors.textDark} />

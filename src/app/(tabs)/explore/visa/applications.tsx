@@ -9,9 +9,8 @@ import { getAccessToken, useAuth } from '@/utils/authStore';
 import { getVisaApplications, openVisaApplicationDocument, type VisaApplication } from '@/utils/visaService';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { AppScreen as SafeAreaView } from '@/components/AppScreen';
 
 const INTER = { regular: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
@@ -20,7 +19,6 @@ const documentLabels = { passportFront: 'Passport Front', passportBack: 'Passpor
 
 export default function VisaApplicationsScreen() {
   useAppLanguage();
-  const insets = useSafeAreaInsets();
   const user = useAuth();
   const [items, setItems] = useState<VisaApplication[]>([]);
   const [loading, setLoading] = useState(true);
@@ -60,18 +58,17 @@ export default function VisaApplicationsScreen() {
   };
 
   return (
-    <SafeAreaView headerTone="light" style={styles.safe} edges={['top']}>
-      <View pointerEvents="none" style={[styles.art, { bottom: Math.max(insets.bottom, 48) + 56 }]}><Image source={require('../../../../../assets/images/Green Wallet and Travel Finance Icons.png')} resizeMode="contain" style={styles.artImg} /></View>
+    <SafeAreaView headerTone="light" style={styles.safe} edges={['top']} lato>
       <View style={styles.topBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/explore/visa'))} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color={GREEN} />
+          <Ionicons name="arrow-back" size={24} color="#000000" />
         </TouchableOpacity>
         <Text style={styles.topTitle}>Visa Applications</Text>
         <View style={styles.backBtn} />
       </View>
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
         <View style={styles.content}>
-          <InfoBanner flush white title="Your visa applications" text="View your requests, documents and latest updates." />
+          <InfoBanner flush white lato title="Your visa applications" text="View your requests, documents and latest updates." />
           {/* Banner hidden (commented, not deleted)
           <View style={styles.banner}>
             <Image source={require('../../../../../assets/images/Visa Travel Documents in Green Landscape.png')} resizeMode="cover" style={styles.bannerImg} />
@@ -102,7 +99,7 @@ export default function VisaApplicationsScreen() {
                 <View style={styles.docRow}>
                   {(Object.keys(documentLabels) as (keyof typeof documentLabels)[]).map((key, i) => (
                     <TouchableOpacity key={key} accessibilityRole="button" accessibilityLabel={`Open ${documentLabels[key]}`} disabled={!item.documents[key] || Boolean(opening)} style={[styles.docItem, i > 0 && styles.docSep]} onPress={() => void openDocument(item, key)}>
-                      {opening === `${item.id}:${key}` ? <ActivityIndicator size="small" color={GREEN} /> : <Ionicons name="document-text-outline" size={22} color="#1E8E3E" />}
+                      {opening === `${item.id}:${key}` ? <ActivityIndicator size="small" color={GREEN} /> : <Ionicons name="document-text-outline" size={22} color="#000000" />}
                       <Text style={styles.docText}>{documentLabels[key]}</Text>
                       <Ionicons name="chevron-forward" size={18} color="#1E8E3E" />
                     </TouchableOpacity>
@@ -128,7 +125,7 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFFFFF' },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   topTitle: { flex: 1, textAlign: 'center', fontFamily: INTER.bold, fontSize: TextSize.title, color: '#000000' },
-  gear: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.successSoft },
+  gear: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.borderStrong },
   page: { paddingBottom: 32 },
   content: { width: '100%', maxWidth: 820, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 12 },
   banner: { width: '100%', aspectRatio: 2.993, borderRadius: 22, overflow: 'hidden', justifyContent: 'center', backgroundColor: GREEN },
@@ -140,7 +137,7 @@ const styles = StyleSheet.create({
   loader: { marginTop: 48 },
   card: { marginTop: 14, padding: 16, borderRadius: 22, borderWidth: 1, borderColor: Colors.border, backgroundColor: '#FFFFFF' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  tag: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: Colors.successSoft },
+  tag: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   tagText: { fontFamily: INTER.semibold, fontSize: TextSize.caption, color: GREEN, textTransform: 'capitalize' },
   date: { fontFamily: INTER.regular, fontSize: TextSize.caption, color: Colors.textLight },
   country: { fontFamily: INTER.bold, fontSize: 16, color: GREEN, marginTop: 10 },
@@ -157,12 +154,10 @@ const styles = StyleSheet.create({
   docText: { flex: 1, fontFamily: INTER.regular, fontSize: 11, color: '#000000' },
   trackRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginTop: 6 },
   trackText: { fontFamily: INTER.bold, fontSize: TextSize.bodyLarge, color: '#000000' },
-  art: { position: 'absolute', left: 0, right: 0, width: '100%', aspectRatio: 3.2 },
-  artImg: { width: '100%', height: '100%' },
-  document: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderRadius: 14, backgroundColor: Colors.surfaceMuted, borderWidth: 1, borderColor: Colors.border },
-  docIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.successSoft },
+  document: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderRadius: 14, backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.borderStrong },
+  docIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.borderStrong },
   documentText: { flex: 1, fontFamily: INTER.regular, fontSize: TextSize.body, color: Colors.textDark },
   empty: { alignItems: 'center', marginTop: 24, padding: 24, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
-  emptyTitle: { fontFamily: INTER.bold, fontSize: TextSize.title, color: GREEN, marginTop: 10 },
+  emptyTitle: { fontFamily: INTER.bold, fontSize: TextSize.title, color: Colors.textDark, marginTop: 10 },
   copy: { fontFamily: INTER.regular, fontSize: TextSize.body, lineHeight: 19, color: Colors.textLight, marginTop: 5, textAlign: 'center' },
 });

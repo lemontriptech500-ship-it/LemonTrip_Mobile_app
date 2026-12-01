@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ACCOUNT_CARD_STYLE = { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong };
 
 export default function AccountRecoveryScreen() {
   useAppLanguage();
@@ -43,7 +44,7 @@ export default function AccountRecoveryScreen() {
       title="Let's get you back in."
       subtitle="Reset your LemonTrip password by email."
       eyebrow="ACCOUNT RECOVERY"
-      onBack={() => router.replace('/login')} promo={{ title: 'Forgot your password?', text: 'Enter the email on your account and we will send you a reset link.' }} hero={{ image: require('../../assets/images/Green Travel Help Banner.png'), topTitle: 'Forgot password' }}
+      onBack={() => router.replace('/login')} accountStyle promo={{ title: 'Forgot your password?', text: 'Enter the email on your account and we will send you a reset link.' }} hero={{ image: require('../../assets/images/Green Travel Help Banner.png'), topTitle: 'Forgot password' }}
     >
       {/* Hero hidden (commented, not deleted)
       <View style={s.hero}>
@@ -55,10 +56,11 @@ export default function AccountRecoveryScreen() {
       </View>
       */}
 
-      <SupportCard>
-        <SupportHeading eyebrow="RESET BY EMAIL" title="Your account email" />
+      <SupportCard style={ACCOUNT_CARD_STYLE}>
+        <SupportHeading eyebrow="RESET BY EMAIL" title="Your account email" lato />
         <Field
           label="Email"
+          accountStyle
           value={email}
           onChangeText={(value) => {
             setEmail(value);
@@ -72,7 +74,7 @@ export default function AccountRecoveryScreen() {
           icon="mail-outline"
           error={error}
         />
-        <SupportButton variant="dark" label={sent ? 'Send again' : 'Send reset link'} onPress={() => void submit()} loading={loading} />
+        <SupportButton variant="dark" label={sent ? 'Send again' : 'Send reset link'} onPress={() => void submit()} loading={loading} lato />
       </SupportCard>
 
       {sent ? (
@@ -81,25 +83,25 @@ export default function AccountRecoveryScreen() {
         </Notice>
       ) : null}
 
-      <SupportCard>
-        <SupportHeading eyebrow="OTHER OPTIONS" title="Need another way in?" />
-        <SupportItem tone="mint"
+      <SupportCard style={ACCOUNT_CARD_STYLE}>
+        <SupportHeading eyebrow="OTHER OPTIONS" title="Need another way in?" lato />
+        <SupportItem tone="plain"
           icon="key-outline"
           title="I already have a reset code"
           detail="Paste the code from your email"
           onPress={() => router.push('/reset-password' as Href)}
         />
-        <SupportItem tone="mint"
+        <SupportItem tone="plain"
           icon="phone-portrait-outline"
           title="Sign in with phone OTP"
           detail="Use your verified phone number"
           onPress={() => router.replace({ pathname: '/login', params: { mode: 'phone' } } as Href)}
         />
-        <SupportItem tone="mint" icon="headset-outline" title="Get account support" onPress={() => goTo('/contact')} />
-        <SupportItem tone="mint" icon="log-in-outline" title="Back to log in" onPress={() => router.replace('/login')} last />
+        <SupportItem tone="plain" icon="headset-outline" title="Get account support" onPress={() => goTo('/contact')} />
+        <SupportItem tone="plain" icon="log-in-outline" title="Back to log in" onPress={() => router.replace('/login')} last />
       </SupportCard>
 
-      <SupportNotice icon="shield-checkmark-outline">
+      <SupportNotice icon="shield-checkmark-outline" neutral>
         LemonTrip will never ask for your password or one-time code by phone, chat or email.
       </SupportNotice>
     </SupportPage>

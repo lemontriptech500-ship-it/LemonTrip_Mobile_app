@@ -1,4 +1,4 @@
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight, LatoFontFamily as FontFamily } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { BrandMotif } from '@/components/BrandMotif';
 import { Colors } from '@/constants/colors';

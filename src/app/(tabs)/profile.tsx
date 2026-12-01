@@ -14,6 +14,7 @@ import { AppScreen as SafeAreaView } from '@/components/AppScreen';
 // Inter (static weights, loaded in app/_layout.tsx).
 const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 const BRAND = '#103D30';
+const GRAY = '#6B7280';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type Item = { title: string; detail?: string; icon: IconName; route: string };
@@ -89,17 +90,18 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.header}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={styles.backButton} activeOpacity={0.8}>
-          <Ionicons name="arrow-back" size={22} color={BRAND} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Profile</Text>
-        <View style={styles.backButton} />
-      </View>
+    <SafeAreaView style={styles.safeArea} edges={['top']} headerTone="light">
+      <View style={styles.root}>
+        <View style={styles.header}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={styles.backButton} activeOpacity={0.8}>
+            <Ionicons name="arrow-back" size={22} color={BRAND} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>My Profile</Text>
+          <View style={styles.backButton} />
+        </View>
 
-      <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
-        <View style={styles.content}>
+        <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
+          <View style={styles.content}>
 
           {user ? (
             <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/manage/personal-information' as never)} style={styles.userCard} activeOpacity={0.85}>
@@ -148,14 +150,16 @@ export default function ProfileScreen() {
           ) : null}
 
           <Text style={styles.footer}>LemonTrip. Made for the way you travel.</Text>
-        </View>
-      </ScrollView>
+          </View>
+        </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
+  root: { flex: 1, backgroundColor: '#FFFFFF' },
   page: { paddingBottom: 32 },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 10 },
 
@@ -163,11 +167,11 @@ const styles = StyleSheet.create({
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
   headerTitle: { flex: 1, textAlign: 'center', color: '#000000', fontFamily: INTER.bold, fontSize: TextSize.heading },
 
-  userCard: { ...Ui.card, marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 22 },
+  userCard: { ...Ui.card, marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   avatarWrap: { width: 60, height: 60 },
-  avatar: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center', borderRadius: 30, backgroundColor: BRAND },
+  avatar: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center', borderRadius: 30, backgroundColor: GRAY },
   avatarText: { color: Colors.white, fontFamily: INTER.extrabold, fontSize: TextSize.displaySmall },
-  cameraBadge: { position: 'absolute', right: -3, bottom: -3, width: 24, height: 24, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: BRAND, borderWidth: 2, borderColor: Colors.surface },
+  cameraBadge: { position: 'absolute', right: -3, bottom: -3, width: 24, height: 24, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: GRAY, borderWidth: 2, borderColor: Colors.white },
   userCopy: { flex: 1, minWidth: 0 },
   userName: { color: '#000000', fontFamily: INTER.extrabold, fontSize: 14 },
   userEmail: { color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption, marginTop: 2 },
@@ -185,7 +189,7 @@ const styles = StyleSheet.create({
   exploreArrow: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 15, backgroundColor: Colors.white },
 
   section: { marginTop: 20 },
-  plan: { ...Ui.card, marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 18 },
+  plan: { ...Ui.card, marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   planIcon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: '#E8F5EC' },
   planSep: { width: 1, alignSelf: 'stretch', backgroundColor: '#E1E6E3' },
   planTitle: { color: '#000000', fontFamily: INTER.bold, fontSize: 14 },
@@ -193,7 +197,7 @@ const styles = StyleSheet.create({
   planBtn: { width: 92, flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 10, borderWidth: 1.5, borderColor: '#1E8E3E' },
   planBtnText: { flex: 1, color: '#1E8E3E', fontFamily: INTER.bold, fontSize: 11 },
   sectionTitle: { color: '#000000', fontFamily: INTER.extrabold, fontSize: TextSize.title, marginBottom: 10, marginHorizontal: 4 },
-  card: { ...Ui.card, overflow: 'hidden', paddingHorizontal: 12, borderRadius: 22 },
+  card: { ...Ui.card, overflow: 'hidden', paddingHorizontal: 12, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   rowDivider: { borderBottomWidth: 1, borderBottomColor: '#EDF1EF' },
   rowIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },

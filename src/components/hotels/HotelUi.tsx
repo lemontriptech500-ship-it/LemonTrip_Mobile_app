@@ -7,7 +7,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
 import { HeroBox } from '@/components/packages/PackageUi';
-import { Notice as BaseNotice, Pill as BasePill, PrimaryButton as BasePrimaryButton } from '@/components/trains/TrainUi';
+import { FlowScreen as BaseFlowScreen, Notice as BaseNotice, Pill as BasePill, PrimaryButton as BasePrimaryButton } from '@/components/trains/TrainUi';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -15,7 +15,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { StyleSheet, View, type ImageSourcePropType } from 'react-native';
 
 export {
-  Chip, EmptyState, Field, FlowScreen, FooterBar, Row,
+  Chip, EmptyState, Field, FooterBar, Row,
   goBackOr, goTo, replaceTo,
 } from '@/components/trains/TrainUi';
 
@@ -28,6 +28,10 @@ export const HOTEL_ROUTES = {
   confirmation: '/(tabs)/explore/hotel-confirmation',
 } as const;
 
+export function FlowScreen(props: ComponentProps<typeof BaseFlowScreen>) {
+  return <BaseFlowScreen {...props} headerTone="light" />;
+}
+
 const GREEN = '#103D30';
 const STEPS = ['Room', 'Guests', 'Review', 'Payment', 'Done'];
 const LATO = { regular: 'Lato-Regular', bold: 'Lato-Bold', black: 'Lato-Black' } as const;
@@ -38,9 +42,9 @@ export function HotelHeader({ title, subtitle, onBack, eyebrow = 'LEMONTRIP / HO
   return (
     <View>
       <View style={s.topBar}>
-        {onBack ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack} style={s.backBtn}><Ionicons name="arrow-back" size={22} color={GREEN} /></TouchableOpacity> : <View style={s.backBtn} />}
+        {onBack ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack} style={s.backBtn}><Ionicons name="arrow-back" size={22} color="#000000" /></TouchableOpacity> : <View style={s.backBtn} />}
         <Text accessibilityRole="header" style={s.topTitle}>Hotels</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as never)} style={[s.backBtn, { backgroundColor: Colors.successSoft }]}><Ionicons name="settings-outline" size={20} color={GREEN} /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as never)} style={s.backBtn}><Ionicons name="settings-outline" size={20} color="#000000" /></TouchableOpacity>
       </View>
       <HeroBox image={HOTEL_BANNER} style={s.hero}>
         <LinearGradient pointerEvents="none" colors={['rgba(8,34,52,0.78)', 'rgba(8,34,52,0.45)', 'rgba(8,34,52,0.05)']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0.4 }} end={{ x: 1, y: 0.6 }} style={StyleSheet.absoluteFill} />
@@ -95,7 +99,7 @@ export function Notice({ tone, ...rest }: ComponentProps<typeof BaseNotice>) { r
 const s = StyleSheet.create({
   topBar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
   backBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  topTitle: { flex: 1, fontFamily: LATO.bold, fontSize: 18, color: GREEN },
+  topTitle: { flex: 1, fontFamily: LATO.bold, fontSize: 18, color: '#000000' },
   hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
   heroCopy: { width: '78%', paddingTop: 30 },
   heroEyebrow: { fontFamily: LATO.bold, fontSize: 11, letterSpacing: 1.2, color: Colors.white },

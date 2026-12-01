@@ -21,7 +21,6 @@ import { Image, Linking, ScrollView, Share, StyleSheet, View } from 'react-nativ
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const GREEN = '#103D30';
-const RED = '#E5322D';
 const TOP_EXPERIENCES = 4;
 
 export default function PackageDetailScreen() {
@@ -37,7 +36,7 @@ export default function PackageDetailScreen() {
   const topBar = (
     <View style={s.topBar}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={back} style={s.backBtn}>
-        <Ionicons name="arrow-back" size={22} color={GREEN} />
+        <Ionicons name="arrow-back" size={22} color="#000000" />
       </TouchableOpacity>
       <Text accessibilityRole="header" style={s.topTitle}>Packages</Text>
     </View>
@@ -55,7 +54,7 @@ export default function PackageDetailScreen() {
 
   if (!pkg) {
     return (
-      <FlowScreen>
+      <FlowScreen headerTone="light">
         {topBar}
         <ScrollView>
           <EmptyState icon="umbrella-outline" title="Package not found" text="This journey is no longer available." action={<PrimaryButton variant="dark" label="Browse packages" onPress={() => replaceTo(PACKAGE_ROUTES.list)} />} />
@@ -88,7 +87,7 @@ export default function PackageDetailScreen() {
   ].filter((group) => group.values?.length);
 
   return (
-    <FlowScreen footer={
+    <FlowScreen headerTone="light" footer={
       <View style={s.footer}>
         <View style={s.footerPrice}>
           <Text style={s.footerCaption}>From · per person</Text>
@@ -108,7 +107,7 @@ export default function PackageDetailScreen() {
                 <Ionicons name={saved ? 'heart' : 'heart-outline'} size={18} color={saved ? '#D92D20' : GREEN} />
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share package" onPress={share} style={s.roundBtn}>
-                <Ionicons name="share-social-outline" size={18} color={GREEN} />
+                <Ionicons name="share-social-outline" size={18} color="#000000" />
               </TouchableOpacity>
             </View>
             <View style={s.heroCopy}>
@@ -130,11 +129,11 @@ export default function PackageDetailScreen() {
 
           {/* ---------- at a glance ---------- */}
           <View style={s.card}>
-            <CardHead title="At a glance" subtitle="Key details for your trip" right={<View style={s.locPill}><Ionicons name="location" size={12} color={GREEN} /><Text style={s.locPillText} numberOfLines={1}>{place}</Text></View>} />
+            <CardHead title="At a glance" subtitle="Key details for your trip" right={<View style={s.locPill}><Ionicons name="location" size={12} color="#000000" /><Text style={s.locPillText} numberOfLines={1}>{place}</Text></View>} />
             <View style={s.glanceGrid}>
               {glance.map((item) => (
                 <View key={item.icon} style={s.glanceItem}>
-                  <View style={s.glanceIcon}><Ionicons name={item.icon} size={17} color={GREEN} /></View>
+                  <View style={s.glanceIcon}><Ionicons name={item.icon} size={17} color="#000000" /></View>
                   <View style={s.flex}>{item.lines.map((line) => <Text key={line} style={s.glanceText} numberOfLines={1}>{line}</Text>)}</View>
                 </View>
               ))}
@@ -195,7 +194,7 @@ export default function PackageDetailScreen() {
               <CardHead title="Stay, meals & transfers" subtitle="How your trip is arranged" />
               {stayGroups.map((group) => (
                 <View key={group.title} style={s.stayGroup}>
-                  <View style={s.stayHead}><Ionicons name={group.icon} size={15} color={GREEN} /><Text style={s.stayTitle}>{group.title}</Text></View>
+                  <View style={s.stayHead}><Ionicons name={group.icon} size={15} color="#000000" /><Text style={s.stayTitle}>{group.title}</Text></View>
                   {group.values!.map((value) => <Text key={value} style={s.stayText}>{value}</Text>)}
                 </View>
               ))}
@@ -203,19 +202,19 @@ export default function PackageDetailScreen() {
           ) : null}
 
           {/* ---------- includes / excludes / terms ---------- */}
-          <InfoCard title="Package includes" subtitle="What’s included in your trip" icon="checkmark" color={GREEN}>
-            {pkg.inclusions?.map((value) => <Bullet key={value} icon="checkmark-circle" color={GREEN} text={value} />)}
+          <InfoCard title="Package includes" subtitle="What’s included in your trip" icon="checkmark">
+            {pkg.inclusions?.map((value) => <Bullet key={value} icon="checkmark-circle" text={value} />)}
           </InfoCard>
-          <InfoCard title="Package excludes" subtitle="What’s not included" icon="close" color={RED}>
-            {pkg.exclusions?.map((value) => <Bullet key={value} icon="close-circle" color={RED} text={value} />)}
+          <InfoCard title="Package excludes" subtitle="What’s not included" icon="close">
+            {pkg.exclusions?.map((value) => <Bullet key={value} icon="close-circle" text={value} />)}
           </InfoCard>
-          <InfoCard title="Terms & cancellation" subtitle="Important information" icon="document-text" color={GREEN} dark>
+          <InfoCard title="Terms & cancellation" subtitle="Important information" icon="document-text">
             {pkg.terms ? <Text style={s.body}>{pkg.terms}</Text> : null}
             {pkg.cancellation ? <Text style={[s.body, pkg.terms ? s.bodyGap : null]}>{pkg.cancellation}</Text> : null}
           </InfoCard>
 
           <View style={s.notice}>
-            <Ionicons name="information-circle-outline" size={20} color={GREEN} />
+            <Ionicons name="information-circle-outline" size={20} color="#000000" />
             <Text style={s.noticeText}>Prices are per person on twin sharing. Choose your date, travellers and rooms next; availability is confirmed at booking.</Text>
           </View>
           <View style={s.enquireWrap}><PrimaryButton variant="soft" icon="mail-outline" label="Enquire about this package" onPress={() => void enquire()} /></View>
@@ -249,24 +248,24 @@ function LinkButton({ label, icon, onPress }: { label: string; icon: IconName; o
   );
 }
 
-function Bullet({ icon, color, text }: { icon: IconName; color: string; text: string }) {
+function Bullet({ icon, text }: { icon: IconName; text: string }) {
   return (
     <View style={s.bullet}>
-      <Ionicons name={icon} size={15} color={color} />
+      <Ionicons name={icon} size={15} color="#000000" />
       <Text style={s.bulletText}>{text}</Text>
     </View>
   );
 }
 
 /** Collapsible card with a large round icon, open by default. Hidden when it has nothing to show. */
-function InfoCard({ title, subtitle, icon, color, dark, children }: { title: string; subtitle: string; icon: IconName; color: string; dark?: boolean; children: ReactNode }) {
+function InfoCard({ title, subtitle, icon, children }: { title: string; subtitle: string; icon: IconName; children: ReactNode }) {
   const [open, setOpen] = useState(true);
   const items = Array.isArray(children) ? children.flat().filter(Boolean) : children;
   if (!items || (Array.isArray(items) && !items.length)) return null;
   return (
     <View style={s.card}>
       <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${open ? 'Collapse' : 'Expand'} ${title}`} onPress={() => setOpen((v) => !v)} style={s.infoHead}>
-        <View style={[s.infoIcon, { backgroundColor: dark ? '#0F2F2A' : color }]}><Ionicons name={icon} size={20} color={Colors.white} /></View>
+        <View style={s.infoIcon}><Ionicons name={icon} size={20} color="#000000" /></View>
         <View style={s.flex}>
           <Text style={s.cardTitle}>{title}</Text>
           <Text style={s.cardSub}>{subtitle}</Text>
@@ -285,7 +284,7 @@ const s = StyleSheet.create({
 
   topBar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  topTitle: { flex: 1, fontFamily: 'Lato-Bold', fontSize: 18, color: GREEN },
+  topTitle: { flex: 1, fontFamily: 'Lato-Bold', fontSize: 18, color: '#000000' },
 
   hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 250, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
   heroImg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' },
@@ -305,14 +304,14 @@ const s = StyleSheet.create({
   headBar: { width: 3, alignSelf: 'stretch', minHeight: 32, borderRadius: 2, backgroundColor: GREEN },
   cardTitle: { fontFamily: 'Lato-Black', fontSize: 17, color: Colors.textDark },
   cardSub: { fontFamily: 'Lato-Regular', fontSize: 12, color: Colors.textLight, marginTop: 1 },
-  locPill: { maxWidth: 130, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: Colors.successSoft },
+  locPill: { maxWidth: 130, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   locPillText: { fontFamily: 'Lato-Bold', fontSize: 11, color: Colors.textDark, flexShrink: 1 },
   link2: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   linkText: { fontFamily: 'Lato-Bold', fontSize: 12, color: GREEN },
 
   glanceGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, marginTop: 14 },
   glanceItem: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingRight: 8 },
-  glanceIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.successSoft },
+  glanceIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   glanceText: { fontFamily: 'Lato-Regular', fontSize: 12, lineHeight: 16, color: Colors.textDark },
 
   tiles: { gap: 10, paddingTop: 12 },
@@ -340,12 +339,12 @@ const s = StyleSheet.create({
   stayText: { fontFamily: 'Lato-Regular', fontSize: 12, lineHeight: 18, color: Colors.textDark, paddingLeft: 22 },
 
   infoHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  infoIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  infoIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   infoBody: { marginTop: 10, paddingLeft: 52 },
   bullet: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 3 },
   bulletText: { flex: 1, fontFamily: 'Lato-Regular', fontSize: 12, lineHeight: 17, color: Colors.textDark },
 
-  notice: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 10, marginBottom: 12, padding: 14, borderRadius: 18, backgroundColor: '#E3F0EA' },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 10, marginBottom: 12, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   noticeText: { flex: 1, fontFamily: 'Lato-Regular', fontSize: 11, lineHeight: 16, color: Colors.textDark },
   enquireWrap: { marginHorizontal: 10 },
 
