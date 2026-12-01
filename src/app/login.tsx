@@ -15,6 +15,7 @@ import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } f
 
 const GREEN = '#103D30';
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const COUNTRIES = [{ n: 'India', c: '+91', f: ['#FF9933', '#FFFFFF', '#138808'] }, { n: 'USA / Canada', c: '+1', f: ['#B22234', '#FFFFFF', '#3C3B6E'] }, { n: 'UK', c: '+44', f: ['#012169', '#FFFFFF', '#C8102E'] }, { n: 'UAE', c: '+971', f: ['#00732F', '#FFFFFF', '#FF0000'] }, { n: 'Singapore', c: '+65', f: ['#EF3340', '#FFFFFF', '#EF3340'] }, { n: 'Australia', c: '+61', f: ['#012169', '#FFFFFF', '#E4002B'] }];
 
 export default function LoginScreen() {
   useAppLanguage();
@@ -23,6 +24,8 @@ export default function LoginScreen() {
   const [mode, setMode] = useState<'email' | 'phone'>(initialMode === 'phone' ? 'phone' : 'email');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [cc, setCc] = useState('+91');
+  const [ccOpen, setCcOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [askPassword, setAskPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -37,7 +40,7 @@ export default function LoginScreen() {
 
   const verifying = mode === 'phone' && !!phoneOtp.challenge;
   const busy = loading || phoneOtp.busy || sendingVerification;
-  const ready = verifying ? phoneOtp.code.length >= 6 : mode === 'phone' ? phone.length >= 10 : askPassword ? password.length > 0 : email.trim().length > 0;
+  const ready = verifying ? phoneOtp.code.length >= 6 : mode === 'phone' ? phone.length >= (cc === '+91' ? 10 : 6) : askPassword ? password.length > 0 : email.trim().length > 0;
 
   const switchMode = (next: 'email' | 'phone') => {
     setMode(next); setFieldError(''); setNotice(null); setAskPassword(false); setNeedsVerification(false);
@@ -78,7 +81,7 @@ export default function LoginScreen() {
       }
       return;
     }
-    const number = normalizePhoneInput('+91' + phone);
+    const number = normalizePhoneInput(cc + phone);
     if (!number) { setFieldError('Enter a valid mobile number'); return; }
     setLoading(true);
     try {
@@ -132,21 +135,31 @@ export default function LoginScreen() {
                       <Text style={s.muted}>Auto fetching OTP sent via SMS</Text>
                       {phoneOtp.resendSeconds > 0 ? <Text style={s.timer}>{phoneOtp.resendSeconds}s</Text> : null}
                     </View>
-                    <TouchableOpacity accessibilityRole="button" disabled={phoneOtp.busy || phoneOtp.resendSeconds > 0} onPress={() => { const n = normalizePhoneInput('+91' + phone); if (n) void phoneOtp.sendCode(n); }}>
+                    <TouchableOpacity accessibilityRole="button" disabled={phoneOtp.busy || phoneOtp.resendSeconds > 0} onPress={() => { const n = normalizePhoneInput(cc + phone); if (n) void phoneOtp.sendCode(n); }}>
                       <Text style={[s.resend, (phoneOtp.busy || phoneOtp.resendSeconds > 0) && s.resendOff]}>Resend OTP</Text>
                     </TouchableOpacity>
                   </>
                 ) : (
                   <>
                     <View style={s.phoneWrap}>
-                      <View style={s.cc}>
-                        <View style={s.flag}><View style={{ flex: 1, backgroundColor: '#FF9933' }} /><View style={{ flex: 1, backgroundColor: '#FFFFFF' }} /><View style={{ flex: 1, backgroundColor: '#138808' }} /></View>
-                        <Text style={s.ccText}>+91</Text>
-                        <Ionicons name="chevron-down" size={16} color={Colors.textLight} />
-                      </View>
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Select country code" onPress={() => setCcOpen((o) => !o)} style={s.cc}>
+                        <View style={s.flag}>{(COUNTRIES.find((x) => x.c === cc)?.f ?? []).map((col, i) => <View key={i} style={{ flex: 1, backgroundColor: col }} />)}</View>
+                        <Text style={s.ccText}>{cc}</Text>
+                        <Ionicons name={ccOpen ? 'chevron-up' : 'chevron-down'} size={16} color={Colors.textLight} />
+                      </TouchableOpacity>
                       <View style={s.sep} />
-                      <TextInput accessibilityLabel="Mobile number" value={phone} onChangeText={(v) => { setPhone(v.replace(/\D/g, '').slice(0, 10)); setFieldError(''); }} placeholder="Enter Mobile Number" placeholderTextColor={Colors.textLight} keyboardType="phone-pad" maxLength={10} style={s.phoneInput} />
+                      <TextInput accessibilityLabel="Mobile number" value={phone} onChangeText={(v) => { setPhone(v.replace(/\D/g, '').slice(0, cc === '+91' ? 10 : 15)); setFieldError(''); }} placeholder="Enter Mobile Number" placeholderTextColor={Colors.textLight} keyboardType="phone-pad" maxLength={cc === '+91' ? 10 : 15} style={s.phoneInput} />
                     </View>
+                    {ccOpen ? (
+                      <View style={s.ccList}>
+                        {COUNTRIES.map((x) => (
+                          <TouchableOpacity key={x.n} accessibilityRole="button" onPress={() => { setCc(x.c); setCcOpen(false); setPhone((d) => d.slice(0, x.c === '+91' ? 10 : 15)); }} style={s.ccItem}>
+                            <Text style={s.ccItemText}>{x.n}</Text>
+                            <Text style={s.ccItemCode}>{x.c}</Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    ) : null}
                     {fieldError ? <Text accessibilityRole="alert" style={s.err}>{fieldError}</Text> : null}
                     {phoneOtp.error ? <AuthNotice tone="error">{phoneOtp.error}</AuthNotice> : null}
                     {phoneOtp.errorCode === 'PHONE_ACCOUNT_NOT_FOUND' ? <AuthLink onPress={openSignup}>Create an account</AuthLink> : null}
@@ -199,6 +212,10 @@ const s = StyleSheet.create({
   flag: { width: 28, height: 20, borderRadius: 2, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border },
   ccText: { fontFamily: 'Lato-Bold', fontSize: 14, color: Colors.textDark },
   sep: { width: 1, height: 26, backgroundColor: Colors.border },
+  ccList: { marginTop: -8, marginBottom: 14, borderWidth: 1, borderColor: '#E1E6E3', borderRadius: 12, backgroundColor: '#FFFFFF', overflow: 'hidden' },
+  ccItem: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F2F1' },
+  ccItemText: { fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark },
+  ccItemCode: { fontFamily: 'Lato-Bold', fontSize: 14, color: GREEN },
   phoneInput: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark },
   otpInput: { minHeight: 54, borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: Colors.surface, paddingHorizontal: 14, fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark, marginBottom: 14 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
