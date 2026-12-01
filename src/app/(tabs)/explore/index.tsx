@@ -325,7 +325,6 @@ export default function ExploreScreen() {
                         <View>
                           <Text style={styles.destinationCountry}>{destinationCountries[item.id] ?? 'Explore'}</Text>
                           <Text style={styles.destinationName}>{item.name}</Text>
-                          <Text style={styles.destinationPrice} numberOfLines={2}>{item.priceFrom}</Text>
                         </View>
                       </ImageBackground>
                     </TouchableOpacity>
@@ -350,9 +349,9 @@ export default function ExploreScreen() {
               {TOP_EXPERIENCES.map((e) => (
                 <TouchableOpacity key={e.name} accessibilityRole="button" activeOpacity={0.9} onPress={() => setSelectedExperience(e.filter)} style={styles.expCard}>
                   <ImageBackground source={{ uri: e.image }} style={styles.expImg}>
-                    <View style={styles.expPill}>
+                    <View style={styles.expOverlayRow}>
                       <Text style={styles.expName}>{e.name}</Text>
-                      <Ionicons name="arrow-forward-circle-outline" size={20} color="#103D30" />
+                      <View style={styles.expArrow}><Ionicons name="arrow-forward" size={14} color="#000000" /></View>
                     </View>
                   </ImageBackground>
                 </TouchableOpacity>
@@ -468,9 +467,10 @@ const styles = StyleSheet.create({
   popRow: { gap: 8, alignItems: 'center', paddingRight: 8 },
   expRow: { gap: 8, paddingHorizontal: 10 },
   expCard: { width: 132, height: 138, borderRadius: 14, overflow: 'hidden', backgroundColor: Colors.surfaceMuted },
-  expImg: { flex: 1, justifyContent: 'flex-end', padding: 6 },
-  expPill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 11, backgroundColor: Colors.white },
-  expName: { fontFamily: LATO.bold, fontSize: 11, color: Colors.textDark },
+  expImg: { flex: 1, justifyContent: 'flex-end', padding: 8 },
+  expOverlayRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  expName: { fontFamily: LATO.black, fontSize: 16, color: Colors.white, textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 5, textShadowOffset: { width: 0, height: 1 } },
+  expArrow: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center', borderRadius: 13, backgroundColor: Colors.white },
   // Sections
   section: { paddingTop: 16 },
   sectionHeading: { paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
@@ -486,7 +486,6 @@ const styles = StyleSheet.create({
   saveButton: { alignSelf: 'flex-end', width: 26, height: 26, borderRadius: 13, backgroundColor: Colors.white, alignItems: 'center', justifyContent: 'center' },
   destinationCountry: { color: Colors.white, fontFamily: LATO.bold, fontSize: 10 },
   destinationName: { color: Colors.white, fontFamily: LATO.black, fontSize: TextSize.title, marginTop: 0 },
-  destinationPrice: { color: Colors.white, fontFamily: LATO.bold, fontSize: 10, lineHeight: 13, marginTop: 1 },
 
   // Active filters
   activeFilters: { paddingHorizontal: 16, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 },

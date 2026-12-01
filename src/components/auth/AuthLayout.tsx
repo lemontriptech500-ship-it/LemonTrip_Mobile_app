@@ -51,7 +51,7 @@ export function AuthLayout({ title, subtitle, onBack, children }: AuthLayoutProp
   const verify = title === 'Verify your number';
 
   return (
-    <SafeAreaView style={styles.page} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.page} edges={['top', 'bottom']} lato>
       <KeyboardAvoidingView style={styles.keyboardAvoiding} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView style={styles.formScroll} contentContainerStyle={styles.scrollGrow} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never">
           <View style={styles.column}>
