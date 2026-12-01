@@ -24,5 +24,5 @@ export default function TermsScreen() {
       "For questions about these terms, contact lemontripindia@gmail.com."
     ]
   }
-]} />;
+]} accountStyle />;
 }

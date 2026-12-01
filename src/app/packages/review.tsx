@@ -25,7 +25,7 @@ export default function PackageReviewScreen() {
   const derived = currentPackageFare();
 
   if (!pkg || !derived || travellers.some((t) => !t.name.trim())) {
-    return <FlowScreen><ScrollView><ScreenHeader title="Review booking" eyebrow="LEMONTRIP / HOLIDAYS" onBack={() => goBackOr(PACKAGE_ROUTES.travellers)} /><EmptyState icon="document-text-outline" title="Nothing to review yet" text="Choose a package and add traveller details first." action={<PrimaryButton label="Browse packages" onPress={() => replaceTo(PACKAGE_ROUTES.list)} />} /></ScrollView></FlowScreen>;
+    return <FlowScreen headerTone="light"><ScrollView><ScreenHeader title="Review booking" eyebrow="LEMONTRIP / HOLIDAYS" onBack={() => goBackOr(PACKAGE_ROUTES.travellers)} /><EmptyState icon="document-text-outline" title="Nothing to review yet" text="Choose a package and add traveller details first." action={<PrimaryButton label="Browse packages" onPress={() => replaceTo(PACKAGE_ROUTES.list)} />} /></ScrollView></FlowScreen>;
   }
   const { fare, endDate, nights } = derived;
   const proceed = () => { if (!agreed) { setShowError(true); return; } goTo(PACKAGE_ROUTES.payment); };
@@ -39,7 +39,7 @@ export default function PackageReviewScreen() {
   const toTravellers = () => goTo(PACKAGE_ROUTES.travellers);
 
   return (
-    <FlowScreen footer={<FooterBar caption="Total payable" amount={inr(fare.total)} estimateAmount={fare.total} action={<PrimaryButton variant="dark" label="Proceed to payment" icon="lock-closed-outline" onPress={proceed} />} />}>
+    <FlowScreen headerTone="light" footer={<FooterBar caption="Total payable" amount={inr(fare.total)} estimateAmount={fare.total} action={<PrimaryButton variant="dark" label="Proceed to payment" icon="lock-closed-outline" onPress={proceed} />} />}>
       <PackageTopBar onBack={() => goBackOr(PACKAGE_ROUTES.travellers)} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
@@ -91,7 +91,7 @@ export default function PackageReviewScreen() {
 
           <View style={s.card}>
             <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: termsOpen }} onPress={() => setTermsOpen((v) => !v)} style={s.cardHead}>
-              <Ionicons name="shield-checkmark-outline" size={26} color={GREEN} />
+              <Ionicons name="shield-checkmark-outline" size={26} color="#000000" />
               <Text style={[s.cardTitle, s.flex]}>Cancellation & terms</Text>
               <Ionicons name={termsOpen ? 'chevron-up' : 'chevron-down'} size={20} color={GREEN} />
             </TouchableOpacity>
@@ -111,7 +111,7 @@ export default function PackageReviewScreen() {
 function Head({ icon, eyebrow, title, onEdit }: { icon: IconName; eyebrow: string; title: string; onEdit: () => void }) {
   return (
     <View style={s.cardHead}>
-      <Ionicons name={icon} size={26} color={GREEN} />
+      <Ionicons name={icon} size={26} color="#000000" />
       <View style={s.flex}><Text style={s.cardEyebrow}>{eyebrow}</Text><Text style={s.cardTitle}>{title}</Text></View>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Edit ${title}`} onPress={onEdit} style={s.editBtn}>
         <Ionicons name="create-outline" size={14} color={GREEN} /><Text style={s.edit}>Edit</Text>
@@ -132,7 +132,7 @@ const s = StyleSheet.create({
   body: { marginTop: 10 },
   cardEyebrow: { fontFamily: 'Lato-Black', fontSize: 11, letterSpacing: 1.2, color: GREEN },
   cardTitle: { fontFamily: 'Lato-Black', fontSize: 16, color: Colors.textDark, marginTop: 2 },
-  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: '#E3F0EA' },
+  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   edit: { fontFamily: 'Lato-Bold', fontSize: 11, color: GREEN },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 },
   lineLabel: { fontFamily: 'Lato-Regular', fontSize: 12, color: Colors.textLight, width: 76 },
@@ -140,8 +140,8 @@ const s = StyleSheet.create({
   paxBox: { borderWidth: 1, borderColor: Colors.border, borderRadius: 16, paddingHorizontal: 12 },
   pax: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   paxBorder: { borderTopWidth: 1, borderTopColor: Colors.border },
-  avatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: GREEN },
-  avatarText: { fontFamily: 'Lato-Black', fontSize: 14, color: Colors.white },
+  avatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.borderStrong },
+  avatarText: { fontFamily: 'Lato-Black', fontSize: 14, color: '#000000' },
   paxName: { fontFamily: 'Lato-Black', fontSize: 14, color: Colors.textDark },
   paxMeta: { fontFamily: 'Lato-Regular', fontSize: 12, color: Colors.textLight, marginTop: 2 },
   req: { alignItems: 'flex-start', gap: 6, marginTop: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: Colors.border },

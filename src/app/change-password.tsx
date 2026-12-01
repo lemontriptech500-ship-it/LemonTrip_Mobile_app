@@ -3,7 +3,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 // Same slightly smaller type scale as Explore.
 const TextSize = { micro: 10, caption: 11, body: 13, bodyLarge: 14, title: 16, heading: 18, displaySmall: 20, display: 24 } as const;
 import { Text, TextInput } from '@/components/ui/Text';
-import { BrandedPage, BRAND, INTER } from '@/components/account/BrandedPage';
+import { BrandedPage, BRAND } from '@/components/account/BrandedPage';
 import { Colors } from '@/constants/colors';
 import { useAuth } from '@/utils/authStore';
 import { changePassword } from '@/utils/featureApi';
@@ -13,13 +13,15 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 type Note = { text: string; tone: 'good' | 'error' } | null;
 
+const LATO = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
+
 function PasswordField({ label, placeholder, value, onChangeText }: { label: string; placeholder: string; value: string; onChangeText: (value: string) => void }) {
   const [visible, setVisible] = useState(false);
   return (
     <View style={s.field}>
       <Text style={s.fieldLabel}>{label.toUpperCase()}</Text>
       <View style={s.inputWrap}>
-        <Ionicons name="lock-closed-outline" size={20} color={Colors.textLight} />
+        <Ionicons name="lock-closed-outline" size={20} color="#000000" />
         <TextInput
           value={value}
           onChangeText={onChangeText}
@@ -32,7 +34,7 @@ function PasswordField({ label, placeholder, value, onChangeText }: { label: str
           style={s.input}
         />
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={visible ? 'Hide password' : 'Show password'} onPress={() => setVisible((v) => !v)} hitSlop={8}>
-          <Ionicons name={visible ? 'eye-outline' : 'eye-off-outline'} size={20} color={Colors.textLight} />
+          <Ionicons name={visible ? 'eye-outline' : 'eye-off-outline'} size={20} color="#000000" />
         </TouchableOpacity>
       </View>
     </View>
@@ -64,7 +66,7 @@ export default function ChangePasswordScreen() {
   const off = !user || busy || !next || !confirm;
 
   return (
-    <BrandedPage promo={{ title: 'Keep your account secure', text: 'Update your password to protect your trips.' }} title="Change password" subtitle="Keep your account secure." eyebrow="LEMONTRIP / ACCOUNT">
+    <BrandedPage accountStyle promo={{ title: 'Keep your account secure', text: 'Update your password to protect your trips.' }} title="Change password" subtitle="Keep your account secure." eyebrow="LEMONTRIP / ACCOUNT">
       <View style={s.card}>
         <Text style={s.cardEyebrow}>SECURITY</Text>
         <Text style={s.cardTitle}>Update your password</Text>
@@ -83,7 +85,7 @@ export default function ChangePasswordScreen() {
       </View>
 
       <View style={s.notice}>
-        <View style={s.noticeIcon}><Ionicons name="shield-checkmark-outline" size={22} color={BRAND} /></View>
+        <View style={s.noticeIcon}><Ionicons name="shield-checkmark-outline" size={22} color="#000000" /></View>
         <View style={s.flex}>
           <Text style={s.noticeTitle}>{!user ? 'Sign in to change your password.' : 'Keep your account safe'}</Text>
           {user ? <Text style={s.noticeBody}>If you signed up with Google or a phone code and have no password yet, leave the current password empty.</Text> : null}
@@ -95,21 +97,21 @@ export default function ChangePasswordScreen() {
 
 const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  card: { marginHorizontal: 16, marginBottom: 14, padding: 18, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
-  cardEyebrow: { fontFamily: INTER.extrabold, color: Colors.secondary, fontSize: TextSize.micro, letterSpacing: 1.2 },
-  cardTitle: { fontFamily: INTER.extrabold, color: BRAND, fontSize: TextSize.title, marginTop: 4, marginBottom: 12 },
+  card: { marginHorizontal: 16, marginBottom: 14, padding: 18, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.borderStrong },
+  cardEyebrow: { fontFamily: LATO.extrabold, color: Colors.secondary, fontSize: TextSize.micro, letterSpacing: 1.2 },
+  cardTitle: { fontFamily: LATO.extrabold, color: BRAND, fontSize: TextSize.title, marginTop: 4, marginBottom: 12 },
   field: { marginBottom: 12 },
-  fieldLabel: { fontFamily: INTER.semibold, color: Colors.textLight, fontSize: TextSize.micro, letterSpacing: 1, marginBottom: 6 },
-  inputWrap: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
-  input: { flex: 1, minWidth: 0, paddingVertical: 10, fontFamily: INTER.regular, fontSize: TextSize.body, color: Colors.textDark },
+  fieldLabel: { fontFamily: LATO.semibold, color: Colors.textLight, fontSize: TextSize.micro, letterSpacing: 1, marginBottom: 6 },
+  inputWrap: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: '#FFFFFF' },
+  input: { flex: 1, minWidth: 0, paddingVertical: 10, fontFamily: LATO.regular, fontSize: TextSize.body, color: Colors.textDark },
   note: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 14, marginBottom: 12 },
   noteGood: { backgroundColor: Colors.successSoft },
   noteError: { backgroundColor: Colors.errorSoft },
-  noteText: { flex: 1, fontFamily: INTER.medium, color: Colors.textDark, fontSize: TextSize.caption, lineHeight: 17 },
+  noteText: { flex: 1, fontFamily: LATO.medium, color: Colors.textDark, fontSize: TextSize.caption, lineHeight: 17 },
   button: { minHeight: 52, marginTop: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, backgroundColor: BRAND },
-  buttonText: { fontFamily: INTER.extrabold, color: Colors.white, fontSize: TextSize.body },
-  notice: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, padding: 14, borderRadius: 22, backgroundColor: Colors.surfaceMuted },
-  noticeIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: Colors.white },
-  noticeTitle: { fontFamily: INTER.bold, color: BRAND, fontSize: TextSize.body },
-  noticeBody: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 17, marginTop: 2 },
+  buttonText: { fontFamily: LATO.extrabold, color: Colors.white, fontSize: TextSize.body },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, padding: 14, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
+  noticeIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: 'transparent' },
+  noticeTitle: { fontFamily: LATO.bold, color: BRAND, fontSize: TextSize.body },
+  noticeBody: { fontFamily: LATO.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 17, marginTop: 2 },
 });

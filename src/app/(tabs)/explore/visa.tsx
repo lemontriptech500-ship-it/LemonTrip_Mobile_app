@@ -43,7 +43,7 @@ function VisaThumb({ country }: { country: VisaCountry }) {
   const sources = useMemo(() => [resolveImage(country.image), FALLBACK_PHOTOS[country.name] ?? ''].filter((url, index, all) => url && all.indexOf(url) === index), [country.image, country.name]);
   const [failed, setFailed] = useState(0);
   const uri = sources[failed];
-  if (!uri) return <View style={[s.thumb, s.thumbEmpty]}><Ionicons name="earth-outline" size={26} color={GREEN} /></View>;
+  if (!uri) return <View style={[s.thumb, s.thumbEmpty]}><Ionicons name="earth-outline" size={26} color="#000000" /></View>;
   return <Image source={{ uri }} resizeMode="cover" style={s.thumb} onError={() => setFailed(count => count + 1)} />;
 }
 const blurbFor = (country: VisaCountry) => BLURBS[country.name]
@@ -161,7 +161,7 @@ export default function VisaScreen() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.background },
+  safe: { flex: 1, backgroundColor: '#FFFFFF' },
   page: { paddingBottom: 16 },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   tabsScroll: { backgroundColor: Colors.surface, flexGrow: 0 },
@@ -187,14 +187,14 @@ const s = StyleSheet.create({
   // The search card (~64px tall) ends exactly at the bottom of the hero, so nothing
   // of the hero is left showing below it and the heading only needs a normal gap.
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, marginTop: 18 },
-  title: { fontFamily: 'Lato-Black', fontSize: 18, color: GREEN },
+  title: { fontFamily: 'Lato-Black', fontSize: 18, color: '#000000' },
   seeAll: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 4 },
   seeAllText: { fontFamily: 'Lato-Bold', fontSize: 13, color: GREEN },
   list: { gap: 10, paddingHorizontal: 10, marginTop: 10 },
   loader: { marginTop: 30 },
-  card: { minHeight: 88, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, paddingRight: 12, borderRadius: 16, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: Colors.surface, shadowColor: GREEN, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 10, elevation: 2 },
-  cardOn: { borderColor: GREEN, backgroundColor: '#F4FAF7' },
-  thumb: { width: 68, height: 68, borderRadius: 12, backgroundColor: '#E6EEEA' },
+  card: { minHeight: 88, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, paddingRight: 12, borderRadius: 16, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: '#FFFFFF' },
+  cardOn: { borderColor: '#1E8E3E', backgroundColor: '#FFFFFF' },
+  thumb: { width: 68, height: 68, borderRadius: 12, backgroundColor: Colors.surfaceMuted },
   thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
   flag: { fontSize: 24, width: 32, textAlign: 'center' },
   copy: { flex: 1, minWidth: 0 },
@@ -204,11 +204,11 @@ const s = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: '#9AA7A2', alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderColor: GREEN },
   radioDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: GREEN },
-  empty: { minHeight: 140, alignItems: 'center', justifyContent: 'center', padding: 20, borderRadius: 16, backgroundColor: Colors.surface },
+  empty: { minHeight: 140, alignItems: 'center', justifyContent: 'center', padding: 20, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   emptyTitle: { fontFamily: 'Lato-Bold', fontSize: 14, color: Colors.textDark, textAlign: 'center' },
-  retry: { minHeight: 40, marginTop: 10, paddingHorizontal: 18, justifyContent: 'center', borderRadius: 20, backgroundColor: Colors.accent },
-  retryText: { fontFamily: 'Lato-Bold', fontSize: 13, color: GREEN },
-  footer: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, backgroundColor: Colors.background },
+  retry: { minHeight: 40, marginTop: 10, paddingHorizontal: 18, justifyContent: 'center', borderRadius: 20, backgroundColor: GREEN },
+  retryText: { fontFamily: 'Lato-Bold', fontSize: 13, color: Colors.white },
+  footer: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: Colors.borderStrong },
   button: { width: '100%', maxWidth: 740, alignSelf: 'center', minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: GREEN },
   buttonOff: { backgroundColor: '#A3BDB3' },
   buttonText: { fontFamily: 'Lato-Black', fontSize: 16, color: Colors.white },

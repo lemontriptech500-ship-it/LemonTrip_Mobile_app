@@ -87,9 +87,9 @@ export default function BusesScreen() {
   const clearFilters = () => { setSlot('any'); setKind('all'); };
 
   return (
-    <AppScreen headerTone="light" edges={['top']}>
+    <AppScreen headerTone="light" edges={['top']} lato>
       <ServiceTopBar title="Buses" titleFontFamily="Lato-Bold" />
-      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: Colors.white }} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
           <BusBanner title="Book bus tickets" text="Search routes, compare buses and pick your seat." />
 

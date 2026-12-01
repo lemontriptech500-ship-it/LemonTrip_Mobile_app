@@ -58,7 +58,7 @@ export function PackageProgress({ current, overlap }: { current: 0 | 1 | 2 | 3 |
 export function PackageTopBar({ onBack, title = 'Packages' }: { onBack: () => void; title?: string }) {
   return (
     <View style={s.topBar}>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack} style={s.backBtn}><Ionicons name="arrow-back" size={22} color={GREEN} /></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack} style={s.backBtn}><Ionicons name="arrow-back" size={22} color="#000000" /></TouchableOpacity>
       <Text accessibilityRole="header" style={s.topTitle}>{title}</Text>
     </View>
   );
@@ -179,7 +179,7 @@ export function TypePill({ type }: { type: 'Adult' | 'Child' | 'Infant' }) {
 const s = StyleSheet.create({
   topBar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  topTitle: { flex: 1, fontFamily: LATO.bold, fontSize: 18, color: GREEN },
+  topTitle: { flex: 1, fontFamily: LATO.bold, fontSize: 18, color: '#000000' },
   hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
   heroImg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' },
   heroCopy: { width: '78%', paddingTop: 30 },
@@ -194,14 +194,14 @@ const s = StyleSheet.create({
   footerBtnText: { fontFamily: LATO.black, fontSize: 14, color: Colors.white },
   footerBtnArrow: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  changeBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: '#E3F0EA' },
+  changeBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   changeText: { fontFamily: LATO.bold, fontSize: 11, color: GREEN },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   metaDivider: { width: 1, height: 12, backgroundColor: Colors.border, marginHorizontal: 2 },
   fareRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 6 },
   fareLabel: { flex: 1, fontFamily: LATO.regular, fontSize: 12, color: Colors.textLight },
   fareValue: { fontFamily: LATO.black, fontSize: 12, color: Colors.textDark },
-  totalBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#E3F0EA' },
+  totalBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   totalLabel: { fontFamily: LATO.black, fontSize: 13, color: Colors.textDark },
   totalValue: { fontFamily: LATO.black, fontSize: 16, color: GREEN },
   pgCard: { ...Ui.card, marginHorizontal: 10, paddingVertical: 12, paddingHorizontal: 4, borderRadius: 22 },

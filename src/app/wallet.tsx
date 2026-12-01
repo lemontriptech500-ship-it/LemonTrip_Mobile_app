@@ -49,7 +49,7 @@ export default function WalletScreen() {
   const amount = verified ? new Intl.NumberFormat(getAppLocale(), { style: 'currency', currency: verified.currency }).format(verified.balance) : '\u20B9' + DEMO_BALANCE.toLocaleString('en-IN');
 
   return (
-    <AppScreen edges={['top']} headerTone="light">
+    <AppScreen edges={['top']} headerTone="light" lato>
       <View style={s.root}>
         <View pointerEvents="none" style={[s.skyline, { bottom: insets.bottom + 56 }]}><Image source={WALLET_HERO} resizeMode="contain" style={s.skylineImg} /></View>
       <View style={s.header}>

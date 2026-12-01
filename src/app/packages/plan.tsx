@@ -39,7 +39,7 @@ export default function PackagePlanScreen() {
 
   if (!pkg) {
     return (
-      <FlowScreen>
+      <FlowScreen headerTone="light">
         <PackageTopBar onBack={() => goBackOr(PACKAGE_ROUTES.list)} />
         <ScrollView><EmptyState icon="umbrella-outline" title="No package selected" text="Choose a holiday package to pick dates and travellers." action={<PrimaryButton variant="dark" label="Browse packages" onPress={() => replaceTo(PACKAGE_ROUTES.list)} />} /></ScrollView>
       </FlowScreen>
@@ -50,7 +50,7 @@ export default function PackagePlanScreen() {
 
   if (!derived) {
     return (
-      <FlowScreen>
+      <FlowScreen headerTone="light">
         <PackageTopBar onBack={back} />
         <ScrollView><EmptyState icon="pricetag-outline" title="Price on request" text="This package has no fixed online price yet. Send us an enquiry and we will share a quote." action={<PrimaryButton variant="dark" label="Enquire now" icon="mail-outline" onPress={enquire} />} /></ScrollView>
       </FlowScreen>
@@ -63,7 +63,7 @@ export default function PackagePlanScreen() {
   const included = pkg.inclusions.slice(0, 4);
 
   return (
-    <FlowScreen footer={<PackageFooter caption={`Total · ${travellers} traveller${travellers > 1 ? 's' : ''}`} amount={inr(fare.total)} estimateAmount={fare.total} label="Add traveller details" onPress={() => goTo(PACKAGE_ROUTES.travellers)} />}>
+    <FlowScreen headerTone="light" footer={<PackageFooter caption={`Total · ${travellers} traveller${travellers > 1 ? 's' : ''}`} amount={inr(fare.total)} estimateAmount={fare.total} label="Add traveller details" onPress={() => goTo(PACKAGE_ROUTES.travellers)} />}>
       <PackageTopBar onBack={back} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
         <View style={s.content}>
@@ -88,7 +88,7 @@ export default function PackagePlanScreen() {
               })}
             </ScrollView>
             <View style={s.range}>
-              <Ionicons name="calendar-outline" size={16} color={GREEN} />
+              <Ionicons name="calendar-outline" size={16} color="#000000" />
               <Text style={s.rangeText}>{formatLongDate(date)} → {formatLongDate(endDate)}<Text style={s.rangeMeta}> ({pkg.duration})</Text></Text>
             </View>
           </View>
@@ -109,18 +109,18 @@ export default function PackagePlanScreen() {
           {included.length ? (
             <View style={s.card}>
               <View style={s.head}>
-                <View style={s.checkBadge}><Ionicons name="checkmark" size={20} color={Colors.white} /></View>
+                <View style={s.checkBadge}>                <Ionicons name="checkmark" size={20} color="#000000" /></View>
                 <View style={s.flex}><Text style={s.eyebrow}>INCLUDED</Text><Text style={s.title}>What you get</Text></View>
               </View>
               <View style={s.grid}>
                 {included.map((item) => (
                   <View key={item} style={s.gridItem}>
-                    <Ionicons name={inclusionIcon(item)} size={20} color={GREEN} />
+                    <Ionicons name={inclusionIcon(item)} size={20} color="#000000" />
                     <Text style={s.gridText}>{item}</Text>
                   </View>
                 ))}
               </View>
-              {pkg.hotels.length ? <View style={s.stay}><Ionicons name="bed-outline" size={15} color={GREEN} /><Text style={s.stayText}>Stay: {pkg.hotels.slice(0, 2).join(' · ')}</Text></View> : null}
+              {pkg.hotels.length ? <View style={s.stay}><Ionicons name="bed-outline" size={15} color="#000000" /><Text style={s.stayText}>Stay: {pkg.hotels.slice(0, 2).join(' · ')}</Text></View> : null}
             </View>
           ) : null}
 
@@ -131,7 +131,7 @@ export default function PackagePlanScreen() {
           </View>
 
           <View style={s.notice}>
-            <Ionicons name="information-circle-outline" size={20} color={GREEN} />
+            <Ionicons name="information-circle-outline" size={20} color="#000000" />
             <Text style={s.noticeText}>Prices are per person on twin sharing. Final itinerary and hotel details are shared in your booking voucher.</Text>
           </View>
         </View>
@@ -145,7 +145,7 @@ export default function PackagePlanScreen() {
 function Head({ icon, eyebrow, title, right }: { icon: IconName; eyebrow: string; title: string; right?: ReactNode }) {
   return (
     <View style={s.head}>
-      <Ionicons name={icon} size={28} color={GREEN} />
+      <Ionicons name={icon} size={28} color="#000000" />
       <View style={s.flex}><Text style={s.eyebrow}>{eyebrow}</Text><Text style={s.title}>{title}</Text></View>
       {right}
     </View>
@@ -159,9 +159,9 @@ function Counter({ label, hint, value, min, max, onChange, first }: { label: str
       <Text style={s.colLabel}>{label}</Text>
       <Text style={s.colHint}>{hint}</Text>
       <View style={s.counter}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Decrease ${label}`} disabled={atMin} onPress={() => onChange(value - 1)} style={[s.countBtn, atMin && s.countBtnOff]}><Ionicons name="remove" size={15} color={GREEN} /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Decrease ${label}`} disabled={atMin} onPress={() => onChange(value - 1)} style={[s.countBtn, atMin && s.countBtnOff]}><Ionicons name="remove" size={15} color="#000000" /></TouchableOpacity>
         <Text style={s.countValue} accessibilityLabel={`${label}: ${value}`}>{value}</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Increase ${label}`} disabled={atMax} onPress={() => onChange(value + 1)} style={[s.countBtn, atMax && s.countBtnOff]}><Ionicons name="add" size={15} color={GREEN} /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Increase ${label}`} disabled={atMax} onPress={() => onChange(value + 1)} style={[s.countBtn, atMax && s.countBtnOff]}><Ionicons name="add" size={15} color="#000000" /></TouchableOpacity>
       </View>
     </View>
   );
@@ -178,14 +178,14 @@ const s = StyleSheet.create({
   month: { fontFamily: 'Lato-Bold', fontSize: 12, color: Colors.textDark },
 
   dates: { flexDirection: 'row', gap: 8, paddingTop: 14, paddingBottom: 2 },
-  date: { width: 58, alignItems: 'center', paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: '#F4F8F6' },
+  date: { width: 58, alignItems: 'center', paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   dateOn: { backgroundColor: GREEN, borderColor: GREEN },
   dateSmall: { fontFamily: 'Lato-Bold', fontSize: 10, letterSpacing: 0.6, color: Colors.textLight },
   dateDay: { fontFamily: 'Lato-Black', fontSize: 24, color: Colors.textDark, marginVertical: 2 },
   dateLeft: { fontFamily: 'Lato-Regular', fontSize: 11, color: '#4A5A54', marginTop: 4 },
   dateLeftLow: { fontFamily: 'Lato-Bold', color: Colors.error },
   dateTextOn: { color: Colors.white },
-  range: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: '#EEF4F1' },
+  range: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   rangeText: { flex: 1, fontFamily: 'Lato-Bold', fontSize: 12, color: Colors.textDark },
   rangeMeta: { fontFamily: 'Lato-Regular', color: Colors.textLight },
 
@@ -200,7 +200,7 @@ const s = StyleSheet.create({
   countValue: { fontFamily: 'Lato-Black', fontSize: 14, color: Colors.textDark },
   limit: { fontFamily: 'Lato-Regular', fontSize: 11, color: Colors.textLight, marginTop: 10 },
 
-  checkBadge: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: GREEN },
+  checkBadge: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 10 },
   gridItem: { width: '50%', flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 8, paddingRight: 10 },
   gridText: { flex: 1, fontFamily: 'Lato-Regular', fontSize: 11, lineHeight: 15, color: Colors.textDark },
@@ -208,6 +208,6 @@ const s = StyleSheet.create({
   stayText: { flex: 1, fontFamily: 'Lato-Regular', fontSize: 11, lineHeight: 15, color: Colors.textDark },
 
   fare: { marginTop: 10 },
-  notice: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 10, marginBottom: 12, padding: 14, borderRadius: 18, backgroundColor: '#E3F0EA' },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 10, marginBottom: 12, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   noticeText: { flex: 1, fontFamily: 'Lato-Regular', fontSize: 11, lineHeight: 16, color: Colors.textDark },
 });

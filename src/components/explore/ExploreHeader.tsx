@@ -1,5 +1,5 @@
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight, LatoFontFamily as FontFamily } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { BrandGradientBar, LemonTripBrand } from '@/components/BrandGradientBar';
 import { Colors } from '@/constants/colors';
@@ -28,11 +28,11 @@ export function ExploreHeader({ pathname }: { pathname: string }) {
         <StatusBar style="dark" />
         <View testID="explore-shared-header" style={newStyles.topBar}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigate('/home')} style={newStyles.topBtn}>
-            <Ionicons name="arrow-back" size={22} color="#103D30" />
+            <Ionicons name="arrow-back" size={22} color="#000000" />
           </TouchableOpacity>
           <Text accessibilityRole="header" style={newStyles.topTitle}>{barTitle}</Text>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as never)} style={[newStyles.topBtn, newStyles.topBtnTint]}>
-            <Ionicons name="settings-outline" size={20} color="#103D30" />
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as never)} style={newStyles.topBtn}>
+            <Ionicons name="settings-outline" size={20} color="#000000" />
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -53,8 +53,7 @@ export const exploreDirectoryPaths = sections.map(section => section.path);
 const newStyles = StyleSheet.create({
   topBar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
   topBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  topBtnTint: { backgroundColor: Colors.successSoft },
-  topTitle: { flex: 1, fontFamily: 'Inter-Bold', fontSize: TextSize.title, color: '#103D30' },
+  topTitle: { flex: 1, fontFamily: 'Lato-Bold', fontSize: TextSize.title, color: '#000000' },
 });
 const styles = StyleSheet.create({
   safe: { backgroundColor: Colors.primaryDark }, content: { width: '100%', maxWidth: 1380, alignSelf: 'center', paddingHorizontal: 18, paddingTop: 9, paddingBottom: 11 }, wide: { minHeight: 72, paddingVertical: 8 }, mainRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10 }, brand: { minWidth: 126, height: 50, alignItems: 'flex-start', justifyContent: 'center' }, spacer: { flex: 1 },

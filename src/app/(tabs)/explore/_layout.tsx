@@ -1,13 +1,12 @@
 import { useAppLanguage } from '@/utils/intl';
 import { ExploreHeader, exploreDirectoryPaths } from '@/components/explore/ExploreHeader';
-import { Colors } from '@/constants/colors';
 import { Stack, usePathname } from 'expo-router';
 import { View } from 'react-native';
 
 export default function ExploreLayout() {
   useAppLanguage();
   const pathname = usePathname();
-  return <View style={{ flex: 1, backgroundColor: Colors.background }}>
+  return <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
     {exploreDirectoryPaths.includes(pathname) ? <ExploreHeader pathname={pathname} /> : null}
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" options={{ animation: 'none' }} />

@@ -128,17 +128,17 @@ export default function FlightSearchScreen() {
 
 
   return (
-    <AppScreen headerTone="light" edges={['top']}>
+    <AppScreen headerTone="light" edges={['top']} lato>
       <View style={s.topBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/explore'))} style={s.topBtn}>
-          <Ionicons name="arrow-back" size={22} color="#103D30" />
+          <Ionicons name="arrow-back" size={22} color="#000000" />
         </TouchableOpacity>
         <Text accessibilityRole="header" style={s.topTitle}>Flights</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as never)} style={[s.topBtn, s.topBtnTint]}>
-          <Ionicons name="settings-outline" size={20} color="#103D30" />
+          <Ionicons name="settings-outline" size={20} color="#000000" />
         </TouchableOpacity>
       </View>
-      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: Colors.white }} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
           <FlightBanner />
 
@@ -270,8 +270,8 @@ const s = StyleSheet.create({
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   topBar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
   topBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  topBtnTint: { backgroundColor: Colors.successSoft },
-  topTitle: { flex: 1, fontFamily: 'Lato-Bold', fontSize: TextSize.title, color: '#103D30' },
+  topBtnTint: { backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.borderStrong },
+  topTitle: { flex: 1, fontFamily: 'Lato-Bold', fontSize: TextSize.title, color: '#000000' },
   bannerWrap: { paddingHorizontal: Ui.space.page, marginTop: 14, marginBottom: 16 },
   banner: { width: '100%', aspectRatio: 2172 / 724, borderRadius: 22, overflow: 'hidden', justifyContent: 'center', backgroundColor: '#103D30' },
   bannerImg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },

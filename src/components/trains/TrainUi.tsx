@@ -39,15 +39,15 @@ export function TrainProgress({ current }: { current: 0 | 1 | 2 | 3 | 4 | 5 }) {
 /* ---------- layout ---------- */
 
 /** Screen with scrollable body + optional sticky footer. */
-export function FlowScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+export function FlowScreen({ children, footer, headerTone = 'brand' }: { children: ReactNode; footer?: ReactNode; headerTone?: 'brand' | 'light' }) {
   const insets = useSafeAreaInsets();
   // Inside the tab navigator the tab bar already covers the bottom system inset, so don't add it twice.
   const segments = useSegments() as string[];
   const insideTabs = segments.includes('(tabs)');
   const footerBottom = insideTabs ? 0 : Math.max(insets.bottom, 12);
   return (
-    <AppScreen edges={['top']}>
-      <View style={s.flex}>{children}</View>
+    <AppScreen edges={['top']} headerTone={headerTone} lato>
+      <View style={[s.flex, headerTone === 'light' && s.flexLight]}>{children}</View>
       {footer ? <View style={[s.footerWrap, { paddingBottom: footerBottom }]}>{footer}</View> : null}
     </AppScreen>
   );
@@ -87,12 +87,12 @@ export function Row({ label, value, bold, tone }: { label: string; value: string
 
 /* ---------- inputs ---------- */
 
-export function Field({ label, error, icon, ...input }: TextInputProps & { label: string; error?: string; icon?: IconName }) {
+export function Field({ label, error, icon, accountStyle, ...input }: TextInputProps & { label: string; error?: string; icon?: IconName; accountStyle?: boolean }) {
   return (
     <View style={s.field}>
       <Text style={s.fieldLabel}>{label}</Text>
-      <View style={[s.inputWrap, !!error && s.inputError]}>
-        {icon ? <Ionicons name={icon} size={16} color={Colors.primary} /> : null}
+      <View style={[s.inputWrap, accountStyle && s.inputWrapAccount, !!error && s.inputError]}>
+        {icon ? <Ionicons name={icon} size={16} color={accountStyle ? '#000000' : Colors.primary} /> : null}
         <TextInput {...input} placeholderTextColor={Colors.textLight} style={s.input} accessibilityLabel={label} />
       </View>
       {error ? <Text style={s.errorText}>{error}</Text> : null}
@@ -133,6 +133,7 @@ export function Notice({ icon = 'information-circle-outline', title, children, t
 
 const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
+  flexLight: { backgroundColor: Colors.white },
   progress: { flexDirection: 'row', marginHorizontal: Ui.space.page, marginBottom: 16, paddingVertical: 12, paddingHorizontal: 8, ...Ui.card, borderRadius: 18 },
   progressItem: { flex: 1, alignItems: 'center' },
   progressLine: { position: 'absolute', top: 11, right: '50%', width: '100%', height: 2, backgroundColor: Colors.border },
@@ -162,6 +163,7 @@ const s = StyleSheet.create({
   field: { marginBottom: 12 },
   fieldLabel: { ...Ui.eyebrow, fontFamily: LATO.black, letterSpacing: 0.9, color: Colors.textLight, marginBottom: 6 },
   inputWrap: { minHeight: Ui.field.minHeight, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: Ui.field.borderRadius, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
+  inputWrapAccount: { backgroundColor: '#FFFFFF', borderColor: Colors.borderStrong },
   inputError: { borderColor: Colors.error, backgroundColor: Colors.errorSoft },
   input: { flex: 1, minWidth: 0, minHeight: Ui.field.minHeight, fontFamily: LATO.regular, fontSize: TextSize.bodyLarge, color: Colors.textDark },
   errorText: { fontFamily: LATO.regular, fontSize: TextSize.caption, color: Colors.error, marginTop: 4 },

@@ -78,9 +78,9 @@ export default function TrainsScreen() {
   };
 
   return (
-    <AppScreen headerTone="light" edges={['top']}>
+    <AppScreen headerTone="light" edges={['top']} lato>
       <ServiceTopBar title="Trains" titleFontFamily="Lato-Bold" />
-      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: Colors.white }} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
           <TrainBanner title="Book train tickets" text="Search routes, compare classes and check seat availability." />
 

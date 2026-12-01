@@ -1,4 +1,5 @@
 import { TextSize, FontFamily } from '@/constants/typography';
+import { LatoTextProvider } from '@/components/ui/Text';
 
 import { Brand, Colors } from '@/constants/colors';
 import { translate, useAppLanguage } from '@/utils/intl';
@@ -29,6 +30,7 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
 
   return (
+    <LatoTextProvider>
     <Tabs
       initialRouteName="home"
       screenOptions={{
@@ -106,6 +108,7 @@ export default function TabsLayout() {
         }}
       />
     </Tabs>
+    </LatoTextProvider>
   );
 }
 

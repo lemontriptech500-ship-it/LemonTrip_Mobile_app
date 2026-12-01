@@ -309,7 +309,7 @@ export default function OffersScreen() {
               <Ionicons
                 name="pricetag-outline"
                 size={30}
-                color={Colors.primary}
+                color="#000000"
               />
 
               <Text style={styles.stateTitle}>
@@ -503,7 +503,7 @@ function OfferCard({
                 color={
                   copied
                     ? Colors.white
-                    : Colors.primary
+                    : '#000000'
                 }
               />
 
@@ -562,7 +562,7 @@ function OfferCard({
             <Ionicons
               name="arrow-forward"
               size={14}
-              color={Colors.primaryDark}
+              color={Colors.white}
             />
           ) : (
             <Ionicons
@@ -584,10 +584,10 @@ function OfferCard({
 ========================================================= */
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: Colors.background },
+  safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
   page: { paddingBottom: 28 },
   pageContainer: { width: '100%', maxWidth: 1380, alignSelf: 'center' },
-  sourceNotice: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginHorizontal: 20, marginTop: 18, padding: 13, borderRadius: 16, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  sourceNotice: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginHorizontal: 20, marginTop: 18, padding: 13, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   sourceNoticeText: { flex: 1, color: Colors.textLight, fontFamily: LATO.regular, fontSize: TextSize.caption, lineHeight: 18 },
   tabsScroll: { backgroundColor: Colors.surface, flexGrow: 0 },
   tabsRow: { gap: 24, paddingHorizontal: 16 },
@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
   heroCopy: { paddingLeft: 18 },
   heroScript: { fontFamily: 'Italianno', fontSize: 58, lineHeight: 60, color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } },
   heroTagline: { fontFamily: LATO.bold, fontSize: 16, lineHeight: 20, color: '#FFFFFF', marginLeft: 38, marginTop: -6, textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
-  searchCard: { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, marginHorizontal: 10, marginTop: -104, padding: 8, borderRadius: 22, shadowColor: Colors.primaryDark, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.06, shadowRadius: 16, elevation: 2 },
+  searchCard: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, marginHorizontal: 10, marginTop: -104, padding: 8, borderRadius: 22, shadowColor: Colors.primaryDark, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.035, shadowRadius: 10, elevation: 1 },
   searchPill: { minHeight: 48, paddingLeft: 14, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 24, backgroundColor: '#F7F9F7', borderWidth: 1, borderColor: Colors.border },
   searchInput: { flex: 1, minWidth: 0, color: Colors.textDark, fontFamily: LATO.regular, fontSize: 13, paddingVertical: 10 },
   filterBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primary },
@@ -615,19 +615,19 @@ const styles = StyleSheet.create({
   categoryTextActive: { color: Colors.white },
   resultsHeading: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, paddingHorizontal: 10, marginTop: 18, marginBottom: 12 },
   resultsEyebrow: { color: Colors.secondary, fontFamily: LATO.black, fontSize: TextSize.micro, letterSpacing: 1 },
-  resultsTitle: { color: Colors.primaryDark, fontFamily: LATO.black, fontSize: TextSize.heading, marginTop: 4 },
+  resultsTitle: { color: '#000000', fontFamily: LATO.black, fontSize: TextSize.heading, marginTop: 4 },
   resultsCount: { color: Colors.textLight, fontFamily: LATO.regular, fontSize: TextSize.caption },
   offerGrid: { gap: 14, paddingHorizontal: 10 },
   offerGridDesktop: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  offerCard: { overflow: 'hidden', borderRadius: 24, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, shadowColor: Colors.primaryDark, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 16, elevation: 3 },
+  offerCard: { overflow: 'hidden', borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, shadowColor: Colors.primaryDark, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.035, shadowRadius: 10, elevation: 1 },
   offerCardDesktop: { width: '31.8%', marginBottom: 14 },
   imageWrap: { height: 150, position: 'relative', backgroundColor: Colors.surfaceMuted },
   offerImage: { width: '100%', height: '100%' },
   discountBadge: { position: 'absolute', top: 12, left: 12, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, backgroundColor: Colors.white },
-  discountText: { color: '#103D30', fontFamily: LATO.black, fontSize: TextSize.caption },
+  discountText: { color: '#000000', fontFamily: LATO.black, fontSize: TextSize.caption },
   offerBody: { padding: 14 },
   offerMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  offerCategory: { color: Colors.primary, fontFamily: LATO.bold, fontSize: 13 },
+  offerCategory: { color: '#000000', fontFamily: LATO.bold, fontSize: 13 },
   validityBadge: { overflow: 'hidden', color: Colors.secondary, backgroundColor: Colors.successSoft, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, fontFamily: LATO.black, fontSize: 9, letterSpacing: 0.4 },
   validityActive: { color: Colors.secondary },
   validityExpired: { color: Colors.error },
@@ -642,23 +642,23 @@ const styles = StyleSheet.create({
   noCoupon: { color: Colors.textLight, fontFamily: LATO.regular, fontSize: TextSize.caption },
   copyButton: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 12, borderWidth: 1, borderColor: Colors.border, borderRadius: 12, backgroundColor: Colors.surface },
   copyButtonDone: { borderColor: Colors.primary, backgroundColor: Colors.primary },
-  copyText: { color: Colors.primary, fontFamily: LATO.black, fontSize: TextSize.caption },
+  copyText: { color: '#000000', fontFamily: LATO.black, fontSize: TextSize.caption },
   copyTextDone: { color: Colors.white },
   copyConfirmation: { color: Colors.secondary, fontFamily: LATO.black, fontSize: TextSize.micro, marginTop: 5 },
   termsArea: { marginTop: 12 },
   termsLabel: { color: Colors.textLight, fontFamily: LATO.black, fontSize: TextSize.micro, letterSpacing: 0.7 },
   termsText: { color: Colors.textLight, fontFamily: LATO.regular, fontSize: TextSize.micro, lineHeight: 16, marginTop: 3 },
-  bookButton: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 10, borderRadius: 14, backgroundColor: Colors.accent },
+  bookButton: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 10, borderRadius: 14, backgroundColor: Colors.primary },
   bookButtonDisabled: { backgroundColor: '#EBF1EE' },
-  bookButtonText: { color: Colors.primaryDark, fontFamily: LATO.black, fontSize: TextSize.body },
+  bookButtonText: { color: Colors.white, fontFamily: LATO.black, fontSize: TextSize.body },
   bookButtonTextDisabled: { color: Colors.secondary },
   skeletonCard: { overflow: 'hidden', borderRadius: 20, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface, paddingBottom: 16 },
   skeletonCardDesktop: { width: '31.8%' },
   skeletonImage: { height: 190, backgroundColor: Colors.surfaceMuted },
   skeletonLine: { width: '60%', height: 12, marginTop: 14, marginHorizontal: 15, borderRadius: 6, backgroundColor: Colors.surfaceMuted },
   skeletonLineShort: { width: '38%', height: 9, marginTop: 9, marginHorizontal: 15, borderRadius: 6, backgroundColor: Colors.surfaceMuted },
-  stateCard: { minHeight: 190, alignItems: 'center', justifyContent: 'center', gap: 9, marginHorizontal: 10, padding: 22, borderRadius: 20, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
-  stateTitle: { color: Colors.primaryDark, fontFamily: LATO.black, fontSize: TextSize.bodyLarge, textAlign: 'center' },
+  stateCard: { minHeight: 190, alignItems: 'center', justifyContent: 'center', gap: 9, marginHorizontal: 10, padding: 22, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
+  stateTitle: { color: '#000000', fontFamily: LATO.black, fontSize: TextSize.bodyLarge, textAlign: 'center' },
   stateText: { maxWidth: 320, color: Colors.textLight, fontFamily: LATO.regular, fontSize: TextSize.body, lineHeight: 19, textAlign: 'center' },
   validityNote: { flexDirection: 'row', gap: 7, alignItems: 'center', marginHorizontal: 20, marginTop: 12 },
   validityNoteText: { flex: 1, color: Colors.textLight, fontFamily: LATO.regular, fontSize: TextSize.caption, lineHeight: 18 },

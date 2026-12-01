@@ -1,9 +1,12 @@
 import { useAppLanguage } from '@/utils/intl';
 import { SupportCard, SupportHeading, SupportItem, SupportNotice, SupportPage, goTo } from '@/components/support/SupportKit';
 import { Field, Notice, PrimaryButton } from '@/components/trains/TrainUi';
+import { Colors } from '@/constants/colors';
 import { confirmPasswordReset } from '@/utils/accountApi';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
+
+const ACCOUNT_CARD_STYLE = { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong };
 
 export default function ResetPasswordScreen() {
   useAppLanguage();
@@ -46,11 +49,11 @@ export default function ResetPasswordScreen() {
 
   if (done) {
     return (
-      <SupportPage title="Password updated." subtitle="You can now log in with your new password." eyebrow="ACCOUNT RECOVERY" onBack={() => router.replace('/login')}>
+      <SupportPage title="Password updated." subtitle="You can now log in with your new password." eyebrow="ACCOUNT RECOVERY" accountStyle onBack={() => router.replace('/login')}>
         <Notice icon="checkmark-circle-outline" tone="good" title="All set">
           Your password was changed and you were signed out of all devices. Log in again to continue.
         </Notice>
-        <SupportCard>
+        <SupportCard style={ACCOUNT_CARD_STYLE}>
           <PrimaryButton label="Go to log in" onPress={() => router.replace('/login')} />
         </SupportCard>
       </SupportPage>
@@ -58,12 +61,13 @@ export default function ResetPasswordScreen() {
   }
 
   return (
-    <SupportPage title="A fresh start." subtitle="Choose a new password for your LemonTrip account." eyebrow="ACCOUNT RECOVERY" onBack={() => router.replace('/login')}>
-      <SupportCard>
-        <SupportHeading eyebrow="NEW PASSWORD" title="Reset your password" />
+    <SupportPage title="A fresh start." subtitle="Choose a new password for your LemonTrip account." eyebrow="ACCOUNT RECOVERY" accountStyle onBack={() => router.replace('/login')}>
+      <SupportCard style={ACCOUNT_CARD_STYLE}>
+        <SupportHeading eyebrow="NEW PASSWORD" title="Reset your password" lato />
         {linkToken ? null : (
           <Field
             label="Reset code from your email"
+            accountStyle
             value={pastedToken}
             onChangeText={(value) => {
               setPastedToken(value);
@@ -77,6 +81,7 @@ export default function ResetPasswordScreen() {
         )}
         <Field
           label="New password"
+          accountStyle
           value={password}
           onChangeText={(value) => {
             setPassword(value);
@@ -89,6 +94,7 @@ export default function ResetPasswordScreen() {
         />
         <Field
           label="Confirm new password"
+          accountStyle
           value={confirmation}
           onChangeText={(value) => {
             setConfirmation(value);
@@ -103,13 +109,13 @@ export default function ResetPasswordScreen() {
         <PrimaryButton label="Reset password" onPress={() => void submit()} loading={loading} />
       </SupportCard>
 
-      <SupportCard>
-        <SupportHeading eyebrow="NEED A NEW LINK?" title="Other options" />
-        <SupportItem icon="mail-outline" title="Send me a new reset link" onPress={() => router.replace('/forgot-password' as Href)} />
-        <SupportItem icon="headset-outline" title="Get account support" onPress={() => goTo('/contact')} last />
+      <SupportCard style={ACCOUNT_CARD_STYLE}>
+        <SupportHeading eyebrow="NEED A NEW LINK?" title="Other options" lato />
+        <SupportItem tone="plain" icon="mail-outline" title="Send me a new reset link" onPress={() => router.replace('/forgot-password' as Href)} />
+        <SupportItem tone="plain" icon="headset-outline" title="Get account support" onPress={() => goTo('/contact')} last />
       </SupportCard>
 
-      <SupportNotice icon="shield-checkmark-outline">
+      <SupportNotice icon="shield-checkmark-outline" neutral>
         Reset links work once and expire in 30 minutes. After a reset, all your devices are signed out.
       </SupportNotice>
     </SupportPage>

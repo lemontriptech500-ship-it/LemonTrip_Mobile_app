@@ -38,15 +38,15 @@ export default function ConfirmationScreen() {
     ?? accountBookings.find((item) => String(item.id) === String(bookingId));
 
   if (!booking) {
-    return <SafeAreaView style={styles.safeArea}><View style={styles.emptyState}><View style={styles.emptyIcon}><Ionicons name="checkmark-circle-outline" size={28} color={Colors.primary} /></View><Text style={styles.emptyTitle}>No confirmed trip yet</Text><Text style={styles.emptyText}>Complete a booking to see its confirmation here.</Text><TouchableOpacity onPress={() => router.replace('/(tabs)/explore')} style={styles.primaryButton}><Text style={styles.primaryButtonText}>Continue exploring</Text></TouchableOpacity></View></SafeAreaView>;
+    return <SafeAreaView headerTone="light" lato style={styles.safeArea} edges={['top', 'bottom']}><View style={[styles.emptyState, { backgroundColor: Colors.white }]}><View style={styles.emptyIcon}><Ionicons name="checkmark-circle-outline" size={28} color="#000000" /></View><Text style={styles.emptyTitle}>No confirmed trip yet</Text><Text style={styles.emptyText}>Complete a booking to see its confirmation here.</Text><TouchableOpacity onPress={() => router.replace('/(tabs)/explore')} style={styles.primaryButton}><Text style={styles.primaryButtonText}>Continue exploring</Text></TouchableOpacity></View></SafeAreaView>;
   }
 
   const shareBooking = () => Share.share({ title: 'LemonTrip booking confirmation', message: `LemonTrip booking ${booking.id}\n${booking.itemName}\n${formatDate(booking.tripDate)}` });
   const emailConfirmation = () => Linking.openURL(`mailto:?subject=${encodeURIComponent(`LemonTrip booking ${booking.id}`)}&body=${encodeURIComponent(`Booking ID: ${booking.id}\n${booking.itemName}\nTravel date: ${formatDate(booking.tripDate)}\nAmount: ${booking.price}`)}`);
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.page}>
+    <SafeAreaView headerTone="light" lato style={styles.safeArea} edges={['top', 'bottom']}>
+      <ScrollView style={{ flex: 1, backgroundColor: Colors.white }} showsVerticalScrollIndicator={false} contentContainerStyle={styles.page}>
         <View style={styles.content}>
           <ScreenHeader title="Journey details" subtitle="Everything you need for your next escape." eyebrow="YOUR LEMONTRIP JOURNEY" onBack={() => router.canGoBack() ? router.back() : router.replace('/home')}  />
           <View style={styles.successHero}>

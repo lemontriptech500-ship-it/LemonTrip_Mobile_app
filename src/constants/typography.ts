@@ -3,6 +3,8 @@ export const FontFamily = {
   hindi: 'NotoSansDevanagari',
 } as const;
 
+export const LatoFontFamily = { ...FontFamily, sans: 'Lato' } as const;
+
 /** Shared app type scale. Keep display, headings, body, and labels on these steps. */
 export const TextSize = {
   micro: 11,

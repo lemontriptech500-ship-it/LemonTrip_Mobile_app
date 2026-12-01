@@ -39,7 +39,7 @@ export default function PackageTravellersScreen() {
 
   const derived = currentPackageFare();
   if (!pkg || !derived) {
-    return <FlowScreen><ScrollView><ScreenHeader title="Travellers" eyebrow="LEMONTRIP / HOLIDAYS" onBack={() => goBackOr(PACKAGE_ROUTES.list)} /><EmptyState icon="people-outline" title="No package selected" text="Pick a package, date and group size first." action={<PrimaryButton label="Browse packages" onPress={() => replaceTo(PACKAGE_ROUTES.list)} />} /></ScrollView></FlowScreen>;
+    return <FlowScreen headerTone="light"><ScrollView><ScreenHeader title="Travellers" eyebrow="LEMONTRIP / HOLIDAYS" onBack={() => goBackOr(PACKAGE_ROUTES.list)} /><EmptyState icon="people-outline" title="No package selected" text="Pick a package, date and group size first." action={<PrimaryButton label="Browse packages" onPress={() => replaceTo(PACKAGE_ROUTES.list)} />} /></ScrollView></FlowScreen>;
   }
   const { fare, endDate } = derived;
 
@@ -71,7 +71,7 @@ export default function PackageTravellersScreen() {
   const addTraveller = () => { setCounts({ adults: counts.adults + 1 }); setOpen(guests); };
 
   return (
-    <FlowScreen footer={<FooterBar caption="Total payable" amount={inr(fare.total)} estimateAmount={fare.total} action={<PrimaryButton variant="dark" label="Review booking" icon="arrow-forward" onPress={proceed} />} />}>
+    <FlowScreen headerTone="light" footer={<FooterBar caption="Total payable" amount={inr(fare.total)} estimateAmount={fare.total} action={<PrimaryButton variant="dark" label="Review booking" icon="arrow-forward" onPress={proceed} />} />}>
       <PackageTopBar onBack={() => goBackOr(PACKAGE_ROUTES.plan)} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
@@ -88,7 +88,7 @@ export default function PackageTravellersScreen() {
               return (
                 <View key={i} style={s.card}>
                   <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: isOpen }} onPress={() => setOpen(isOpen ? -1 : i)} style={s.cardHead}>
-                    <Ionicons name="people-outline" size={26} color={GREEN} />
+                    <Ionicons name="people-outline" size={26} color="#000000" />
                     <View style={s.flex}>
                       <Text style={s.cardEyebrow} numberOfLines={1}>{i === 0 ? 'TRAVELLER 1 (Lead traveller)' : `TRAVELLER ${i + 1}`}</Text>
                       {!isOpen && t.name.trim() ? <Text style={s.cardName} numberOfLines={1}>{t.name.trim()}</Text> : null}
@@ -141,7 +141,7 @@ export default function PackageTravellersScreen() {
 
             <View style={s.card}>
               <View style={s.cardHead}>
-                <Ionicons name="mail-outline" size={26} color={GREEN} />
+                <Ionicons name="mail-outline" size={26} color="#000000" />
                 <View style={s.flex}><Text style={s.cardEyebrow}>CONTACT</Text><Text style={s.cardTitle}>Where should we send your voucher?</Text></View>
               </View>
               <View style={[s.cardBody, s.pair]}>
@@ -153,7 +153,7 @@ export default function PackageTravellersScreen() {
 
             <View style={s.card}>
               <View style={s.cardHead}>
-                <Ionicons name="document-text-outline" size={26} color={GREEN} />
+                <Ionicons name="document-text-outline" size={26} color="#000000" />
                 <View style={s.flex}><Text style={s.cardEyebrow}>OPTIONAL</Text><Text style={s.cardTitle}>Special requests</Text></View>
               </View>
               <View style={s.cardBody}>
@@ -167,7 +167,7 @@ export default function PackageTravellersScreen() {
 
             <View style={s.card}>
               <View style={s.cardHead}>
-                <Ionicons name="calculator-outline" size={26} color={GREEN} />
+                <Ionicons name="calculator-outline" size={26} color="#000000" />
                 <View style={s.flex}><Text style={s.cardEyebrow}>FARE</Text><Text style={s.cardTitle}>Price summary</Text></View>
               </View>
               <View style={s.cardBody}><PackageFareSummary fare={fare} /></View>

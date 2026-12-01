@@ -33,14 +33,14 @@ export function NotificationsScreen({ bookings, loading, error }: { bookings: Ac
   useAppLanguage();
   const go = (href: Href) => router.push(href);
   return (
-    <BrandedPage promo={{ title: 'Stay in the loop', text: 'Updates about your journeys, all in one place.' }} banner={BELL_BANNER} title="Notifications" subtitle="Made for the way you travel." eyebrow="LEMONTRIP / ACCOUNT">
+    <BrandedPage accountStyle promo={{ title: 'Stay in the loop', text: 'Updates about your journeys, all in one place.' }} banner={BELL_BANNER} title="Notifications" subtitle="Made for the way you travel." eyebrow="LEMONTRIP / ACCOUNT">
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Notification settings" onPress={() => go('/manage/notification-settings' as Href)} activeOpacity={0.85} style={s.settingsCard}>
-        <View style={s.squareIcon}><Ionicons name="options-outline" size={24} color={BRAND} /></View>
+        <View style={s.squareIcon}><Ionicons name="options-outline" size={24} color="#000000" /></View>
         <View style={s.flex}>
           <Text style={s.rowTitle}>Notification settings</Text>
           <Text style={s.rowDetail}>Choose which updates you receive</Text>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
+        <Ionicons name="chevron-forward" size={18} color="#1E8E3E" />
       </TouchableOpacity>
 
       {bookings.length ? (
@@ -51,19 +51,19 @@ export function NotificationsScreen({ bookings, loading, error }: { bookings: Ac
             const when = formatTripDate(booking.tripDate ?? booking.bookedAt);
             return (
               <TouchableOpacity key={booking.id} accessibilityRole="button" onPress={() => go({ pathname: '/booking/[id]', params: { id: booking.id } } as Href)} activeOpacity={0.75} style={[s.trip, index < bookings.length - 1 && s.divider]}>
-                <View style={s.squareIcon}><Ionicons name="airplane-outline" size={22} color={BRAND} /></View>
+                <View style={s.squareIcon}><Ionicons name="airplane-outline" size={22} color="#000000" /></View>
                 <View style={s.flex}>
                   <Text style={s.rowTitle} numberOfLines={2}>{booking.itemName}</Text>
                   <Text style={s.rowDetail} numberOfLines={1}>{[capitalise(booking.status ?? 'Booking update'), when].filter(Boolean).join(' · ')}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
+                <Ionicons name="chevron-forward" size={18} color="#1E8E3E" />
               </TouchableOpacity>
             );
           })}
         </View>
       ) : (
         <View style={s.empty}>
-          <View style={s.emptyIcon}>{loading ? <ActivityIndicator color={BRAND} /> : <Ionicons name="notifications-outline" size={32} color={BRAND} />}</View>
+          <View style={s.emptyIcon}>{loading ? <ActivityIndicator color={BRAND} /> : <Ionicons name="notifications-outline" size={32} color="#000000" />}</View>
           <Text style={s.emptyTitle}>{loading ? 'Loading trip updates…' : 'You’re all caught up'}</Text>
           <Text style={s.emptyText}>{error || 'Trip updates will appear here as your bookings progress.'}</Text>
         </View>
@@ -76,7 +76,7 @@ export function NotificationSettingsScreen({ updates, onChange, error }: { updat
   useAppLanguage();
   const keys = Object.keys(updateLabels) as UpdateKey[];
   return (
-    <BrandedPage promo={{ title: 'Make it yours', text: 'Choose which updates you want to receive.' }} banner={BELL_BANNER} title="Notification settings" subtitle="Made for the way you travel." eyebrow="LEMONTRIP / ACCOUNT">
+    <BrandedPage accountStyle promo={{ title: 'Make it yours', text: 'Choose which updates you want to receive.' }} banner={BELL_BANNER} title="Notification settings" subtitle="Made for the way you travel." eyebrow="LEMONTRIP / ACCOUNT">
       <View style={s.card}>
         <Text style={s.cardEyebrow}>STAY INFORMED</Text>
         <Text style={s.cardTitle}>Choose your updates</Text>
@@ -84,7 +84,7 @@ export function NotificationSettingsScreen({ updates, onChange, error }: { updat
           const label = updateLabels[key];
           return (
             <TouchableOpacity key={key} accessibilityRole="button" onPress={() => onChange(key, !updates[key])} activeOpacity={0.75} style={[s.trip, index < keys.length - 1 && s.divider]}>
-              <View style={s.squareIcon}><Ionicons name={label.icon} size={22} color={BRAND} /></View>
+              <View style={s.squareIcon}><Ionicons name={label.icon} size={22} color="#000000" /></View>
               <View style={s.flex}>
                 <Text style={s.rowTitle}>{label.title}</Text>
                 <Text style={s.rowDetail}>{label.detail}</Text>
@@ -102,7 +102,7 @@ export function NotificationSettingsScreen({ updates, onChange, error }: { updat
         </View>
       ) : null}
       <View style={s.notice}>
-        <View style={s.noticeIcon}><Ionicons name="information-circle-outline" size={22} color={BRAND} /></View>
+        <View style={s.noticeIcon}><Ionicons name="information-circle-outline" size={22} color="#000000" /></View>
         <Text style={s.noticeText}>Your preferences are saved on this device. Delivery settings can be applied when account notifications are connected.</Text>
       </View>
     </BrandedPage>
@@ -113,7 +113,7 @@ const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   divider: { borderBottomWidth: 1, borderBottomColor: Colors.border },
   settingsCard: { marginHorizontal: 16, marginBottom: 14, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
-  squareIcon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: Colors.surfaceMuted },
+  squareIcon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: 'transparent' },
   rowTitle: { fontFamily: INTER.bold, color: Colors.textDark, fontSize: TextSize.body },
   rowDetail: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 17, marginTop: 2 },
 
@@ -123,11 +123,11 @@ const s = StyleSheet.create({
   trip: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
 
   empty: { marginHorizontal: 16, alignItems: 'center', padding: 24, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
-  emptyIcon: { width: 76, height: 76, alignItems: 'center', justifyContent: 'center', borderRadius: 38, backgroundColor: Colors.surfaceMuted },
+  emptyIcon: { width: 76, height: 76, alignItems: 'center', justifyContent: 'center', borderRadius: 38, backgroundColor: 'transparent', borderWidth: 1, borderColor: Colors.borderStrong },
   emptyTitle: { marginTop: 14, color: BRAND, fontFamily: INTER.extrabold, fontSize: TextSize.bodyLarge, textAlign: 'center' },
   emptyText: { marginTop: 6, color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption, lineHeight: 18, textAlign: 'center' },
 
-  notice: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginBottom: 14, padding: 14, borderRadius: 22, backgroundColor: Colors.surfaceMuted },
-  noticeIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: Colors.white },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginBottom: 14, padding: 14, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
+  noticeIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: 'transparent' },
   noticeText: { flex: 1, fontFamily: INTER.regular, color: Colors.textDark, fontSize: TextSize.caption, lineHeight: 18 },
 });
