@@ -1,14 +1,17 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { Ui } from '@/constants/theme';
 import { Colors } from '@/constants/colors';
+
 import { Ionicons } from '@expo/vector-icons';
 import { PriceDisplay } from '@/components/PriceDisplay';
 import { useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { FlightFareOption } from './types';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 type FlightFareOptionsProps = {
   options: FlightFareOption[];

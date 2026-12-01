@@ -1,10 +1,13 @@
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { Colors } from '@/constants/colors';
+
 import { Ionicons } from '@expo/vector-icons';
 import { Image, StyleSheet, View } from 'react-native';
 import { formatDuration } from './flightFormat';
 import type { FlightOffer } from './types';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 export function TimeBlock({ time, code, align = 'left', sub }: { time: string; code: string; align?: 'left' | 'right'; sub?: string }) {
   return (

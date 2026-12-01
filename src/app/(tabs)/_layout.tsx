@@ -111,7 +111,7 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   label: {
-    fontFamily: FontFamily.sans,
+    fontFamily: 'Lato-Regular',
     fontSize: TextSize.micro,
     marginTop: 4,
   },

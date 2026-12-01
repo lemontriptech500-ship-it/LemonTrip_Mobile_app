@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "242751237489",
+    "project_id": "lemontrip-508303",
+    "storage_bucket": "lemontrip-508303.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:242751237489:android:1ed024d1ad675641e01ad0",
+        "android_client_info": {
+          "package_name": "com.gokul.lemontrip"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "242751237489-246qpvt7k5l94invb610ca809fcg694b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgyz2OJe5188SeWfRUT9X8TJ7_9-BWTxs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "242751237489-246qpvt7k5l94invb610ca809fcg694b.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

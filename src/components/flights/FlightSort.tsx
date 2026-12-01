@@ -45,7 +45,7 @@ export function FlightSortOptions({ selected, onChange }: { selected: FlightSort
 const s = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
   textCol: { flexShrink: 1 },
-  caption: { fontFamily: 'Inter-Regular', fontSize: TextSize.micro, color: Colors.textLight },
-  value: { fontFamily: 'Inter-SemiBold', fontSize: TextSize.body, color: Colors.textDark },
+  caption: { fontFamily: 'Lato-Regular', fontSize: TextSize.micro, color: Colors.textLight },
+  value: { fontFamily: 'Lato-Bold', fontSize: TextSize.body, color: Colors.textDark },
   options: { gap: 8, alignItems: 'center' },
 });

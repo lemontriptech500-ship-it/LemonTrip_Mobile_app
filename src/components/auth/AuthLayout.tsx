@@ -419,3 +419,4 @@ const styles = StyleSheet.create({
   legalText: { color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption, lineHeight: 18 },
   legalLink: { color: Colors.primary, fontFamily: INTER.extrabold, fontSize: TextSize.caption, lineHeight: 18 },
 });
+

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { Pill } from '@/components/trains/TrainUi';
 import { PriceDisplay } from '@/components/PriceDisplay';
@@ -27,6 +27,7 @@ export const packageDetailsRoute = (id: string) => `/packages/${id}`;
 
 const STEPS = ['Select', 'Plan', 'Travellers', 'Review', 'Payment', 'Done'];
 const GREEN = '#103D30';
+const LATO = { regular: 'Lato-Regular', bold: 'Lato-Bold', black: 'Lato-Black' } as const;
 /** Green step tracker for the whole package flow. `overlap` pulls it up over a hero image. */
 export function PackageProgress({ current, overlap }: { current: 0 | 1 | 2 | 3 | 4 | 5; overlap?: boolean }) {
   const count = STEPS.length;
@@ -178,31 +179,31 @@ export function TypePill({ type }: { type: 'Adult' | 'Child' | 'Infant' }) {
 const s = StyleSheet.create({
   topBar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  topTitle: { flex: 1, fontFamily: 'Inter-Bold', fontSize: 18, color: GREEN },
+  topTitle: { flex: 1, fontFamily: LATO.bold, fontSize: 18, color: GREEN },
   hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
   heroImg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' },
   heroCopy: { width: '78%', paddingTop: 30 },
-  heroEyebrow: { fontFamily: 'Inter-SemiBold', fontSize: 11, letterSpacing: 1.2, color: Colors.white },
-  heroTitle: { fontFamily: 'Inter-ExtraBold', fontSize: 24, lineHeight: 28, color: Colors.white, marginTop: 6 },
-  heroSub: { fontFamily: 'Inter-Regular', fontSize: 11, lineHeight: 16, color: Colors.white, marginTop: 10 },
+  heroEyebrow: { fontFamily: LATO.bold, fontSize: 11, letterSpacing: 1.2, color: Colors.white },
+  heroTitle: { fontFamily: LATO.black, fontSize: 24, lineHeight: 28, color: Colors.white, marginTop: 6 },
+  heroSub: { fontFamily: LATO.regular, fontSize: 11, lineHeight: 16, color: Colors.white, marginTop: 10 },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, width: '100%', maxWidth: 760, alignSelf: 'center' },
   footerPrice: { flexShrink: 1, minWidth: 110, paddingRight: 14, borderRightWidth: 1, borderRightColor: Colors.border },
-  footerCaption: { fontFamily: 'Inter-Regular', fontSize: 10, color: Colors.textLight },
-  footerAmount: { fontFamily: 'Inter-ExtraBold', fontSize: 16, color: Colors.textDark, marginTop: 2 },
+  footerCaption: { fontFamily: LATO.regular, fontSize: 10, color: Colors.textLight },
+  footerAmount: { fontFamily: LATO.black, fontSize: 16, color: Colors.textDark, marginTop: 2 },
   footerBtn: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 14, borderRadius: 24, backgroundColor: GREEN },
-  footerBtnText: { fontFamily: 'Inter-ExtraBold', fontSize: 14, color: Colors.white },
+  footerBtnText: { fontFamily: LATO.black, fontSize: 14, color: Colors.white },
   footerBtnArrow: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   changeBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: '#E3F0EA' },
-  changeText: { fontFamily: 'Inter-SemiBold', fontSize: 11, color: GREEN },
+  changeText: { fontFamily: LATO.bold, fontSize: 11, color: GREEN },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   metaDivider: { width: 1, height: 12, backgroundColor: Colors.border, marginHorizontal: 2 },
   fareRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 6 },
-  fareLabel: { flex: 1, fontFamily: 'Inter-Regular', fontSize: 12, color: Colors.textLight },
-  fareValue: { fontFamily: 'Inter-ExtraBold', fontSize: 12, color: Colors.textDark },
+  fareLabel: { flex: 1, fontFamily: LATO.regular, fontSize: 12, color: Colors.textLight },
+  fareValue: { fontFamily: LATO.black, fontSize: 12, color: Colors.textDark },
   totalBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#E3F0EA' },
-  totalLabel: { fontFamily: 'Inter-ExtraBold', fontSize: 13, color: Colors.textDark },
-  totalValue: { fontFamily: 'Inter-ExtraBold', fontSize: 16, color: GREEN },
+  totalLabel: { fontFamily: LATO.black, fontSize: 13, color: Colors.textDark },
+  totalValue: { fontFamily: LATO.black, fontSize: 16, color: GREEN },
   pgCard: { ...Ui.card, marginHorizontal: 10, paddingVertical: 12, paddingHorizontal: 4, borderRadius: 22 },
   pgPlain: { marginTop: 14, marginBottom: 14 },
   pgOverlap: { marginTop: -34, marginBottom: 12 },
@@ -212,10 +213,10 @@ const s = StyleSheet.create({
   pgItem: { flex: 1, minWidth: 0, alignItems: 'center' },
   pgDot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: Colors.borderStrong },
   pgDotOn: { backgroundColor: GREEN, borderColor: GREEN },
-  pgDotText: { fontFamily: 'Inter-SemiBold', fontSize: 12, color: Colors.textLight },
+  pgDotText: { fontFamily: LATO.bold, fontSize: 12, color: Colors.textLight },
   pgDotTextOn: { color: Colors.white },
-  pgLabel: { marginTop: 5, maxWidth: '100%', fontFamily: 'Inter-Regular', fontSize: 11, color: Colors.textLight },
-  pgLabelOn: { fontFamily: 'Inter-SemiBold', color: GREEN },
+  pgLabel: { marginTop: 5, maxWidth: '100%', fontFamily: LATO.regular, fontSize: 11, color: Colors.textLight },
+  pgLabelOn: { fontFamily: LATO.bold, color: GREEN },
   progress: { flexDirection: 'row', marginHorizontal: Ui.space.page, marginBottom: 16, paddingVertical: 12, paddingHorizontal: 8, ...Ui.card, borderRadius: 18 },
   progressItem: { flex: 1, alignItems: 'center' },
   progressLine: { position: 'absolute', top: 11, right: '50%', width: '100%', height: 2, backgroundColor: Colors.border },
@@ -223,23 +224,23 @@ const s = StyleSheet.create({
   dot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 2, borderColor: Colors.borderStrong },
   dotDone: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   dotActive: { borderColor: Colors.primary, backgroundColor: Colors.accent },
-  dotText: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.extraBold, color: Colors.textLight },
+  dotText: { fontFamily: LATO.black, fontSize: TextSize.micro, color: Colors.textLight },
   dotTextActive: { color: Colors.primaryDark },
-  stepLabel: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.bold, color: Colors.textLight, marginTop: 5 },
+  stepLabel: { fontFamily: LATO.bold, fontSize: TextSize.micro, color: Colors.textLight, marginTop: 5 },
   stepLabelOn: { color: Colors.primary },
   summary: { ...Ui.card, flexDirection: 'row', gap: 12, marginHorizontal: 10, marginBottom: 12, padding: 12, borderRadius: 22 },
   thumb: { width: 88, height: 96, borderRadius: 14, backgroundColor: Colors.surfaceMuted },
   thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
   place: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  placeText: { fontFamily: 'Inter-Regular', fontSize: 12, color: GREEN, flexShrink: 1 },
-  title: { fontFamily: 'Inter-ExtraBold', fontSize: 17, lineHeight: 21, color: Colors.textDark, marginTop: 4 },
-  meta: { fontFamily: 'Inter-Regular', fontSize: 12, color: Colors.textLight },
+  placeText: { fontFamily: LATO.regular, fontSize: 12, color: GREEN, flexShrink: 1 },
+  title: { fontFamily: LATO.black, fontSize: 17, lineHeight: 21, color: Colors.textDark, marginTop: 4 },
+  meta: { fontFamily: LATO.regular, fontSize: 12, color: Colors.textLight },
   divider: { height: 1, backgroundColor: Colors.border, marginVertical: 8 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  stepperLabel: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark },
-  stepperHint: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.textLight, marginTop: 2 },
+  stepperLabel: { fontFamily: LATO.black, fontSize: TextSize.bodyLarge, color: Colors.textDark },
+  stepperHint: { fontFamily: LATO.regular, fontSize: TextSize.caption, color: Colors.textLight, marginTop: 2 },
   stepperControls: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   stepBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.surface },
   stepBtnOff: { opacity: 0.35 },
-  stepValue: { minWidth: 30, textAlign: 'center', fontFamily: FontFamily.sans, fontSize: TextSize.title, fontWeight: FontWeight.extraBold, color: Colors.textDark },
+  stepValue: { minWidth: 30, textAlign: 'center', fontFamily: LATO.black, fontSize: TextSize.title, color: Colors.textDark },
 });

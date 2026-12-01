@@ -1,12 +1,15 @@
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { Colors } from '@/constants/colors';
+
 import { Ui } from '@/constants/theme';
 import { CHECK_IN_TIME, CHECK_OUT_TIME, formatShortDate, inr, type HotelFare } from '@/data/hotelBooking';
 import type { Hotel } from '@/types/content';
 import { Ionicons } from '@expo/vector-icons';
 import { Image, StyleSheet, View } from 'react-native';
 import { Pill, Row } from './HotelUi';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 function DateBlock({ label, date, time, align = 'left' }: { label: string; date: string; time: string; align?: 'left' | 'right' }) {
   return (

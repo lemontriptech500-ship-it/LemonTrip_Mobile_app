@@ -1,12 +1,15 @@
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { Colors } from '@/constants/colors';
+
 import { Ui } from '@/constants/theme';
 import { formatDuration, formatShortDate, getCity, getDeckInfo, inr, lowestFare, seatsLeft, type Bus, type DeckId, type FareBreakdown } from '@/data/buses';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { BRAND, BusRow, BusTag, INTER, Pill, busStyles } from './BusUi';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 function TimeBlock({ time, code, align = 'left', sub }: { time: string; code: string; align?: 'left' | 'right'; sub?: string }) {
   return (

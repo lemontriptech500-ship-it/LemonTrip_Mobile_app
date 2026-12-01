@@ -55,8 +55,8 @@ const HERO_IMAGE_HEIGHT = HERO_HEIGHT; // photo runs the full hero height so not
 const APP_LOGO = require('../../../assets/images/Glossy Lemon Trip Logo.png');
 // Script font from the design; the file lives in assets/fonts and is loaded in app/_layout.tsx.
 const SCRIPT_FONT = 'Italianno';
-// Inter (static weights, loaded in app/_layout.tsx) for all other text on this screen.
-const INTER = { regular: 'Inter-Regular', medium: 'Inter-Medium', semibold: 'Inter-SemiBold', bold: 'Inter-Bold', extrabold: 'Inter-ExtraBold' } as const;
+// Lato (static weights, loaded in app/_layout.tsx) for all other text on this screen.
+const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 
 
 function getImageSize(source: any): { width?: number; height?: number } {

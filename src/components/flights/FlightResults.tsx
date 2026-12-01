@@ -75,11 +75,11 @@ export default function FlightResults({ offers, loading, onSelect, dateLabel, ro
 
 const s = StyleSheet.create({
   head: { marginTop: 4, marginBottom: 12 },
-  route: { fontFamily: 'Inter-Regular', fontSize: 13, color: '#1B6B4A', marginBottom: 6 },
+  route: { fontFamily: 'Lato-Regular', fontSize: 13, color: '#1B6B4A', marginBottom: 6 },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   headLeft: { flex: 1, minWidth: 0 },
-  title: { fontFamily: 'Inter-ExtraBold', fontSize: 20, lineHeight: 26, color: Colors.textDark },
-  count: { fontFamily: 'Inter-Regular', fontSize: 14, color: Colors.secondary, marginTop: 4 },
+  title: { fontFamily: 'Lato-Black', fontSize: 20, lineHeight: 26, color: Colors.textDark },
+  count: { fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.secondary, marginTop: 4 },
   sortRow: { marginBottom: 12 },
   filters: { marginBottom: 14 },
   skeleton: { ...Ui.card, minHeight: 150, padding: 14, marginBottom: 12, justifyContent: 'space-between' },

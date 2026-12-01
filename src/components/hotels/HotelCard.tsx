@@ -1,14 +1,17 @@
 import { useAppLanguage } from '@/utils/intl';
 import { getAppLocale } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
-import { TextSize, FontWeight, FontFamily } from '@/constants/typography';
+import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { Ui } from '@/constants/theme';
 import { Colors } from '@/constants/colors';
+
 import { Ionicons } from '@expo/vector-icons';
 import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { Hotel } from '@/types/content';
 import type { HotelSearchCriteria } from '@/utils/hotelSearchStore';
+
+const FontFamily = { sans: 'Lato-Regular' } as const;
 
 type HotelCardProps = {
   hotel: Hotel;
