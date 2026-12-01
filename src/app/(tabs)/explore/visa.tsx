@@ -14,12 +14,6 @@ import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-na
 
 const GREEN = '#103D30';
 const POPULAR_COUNT = 6;
-const TABS = [
-  { title: 'Explore', route: '/(tabs)/explore', active: false },
-  { title: 'Packages', route: '/(tabs)/explore/packages', active: false },
-  { title: 'Offers', route: '/(tabs)/explore/offers', active: false },
-  { title: 'Visa Services', route: '/(tabs)/explore/visa', active: true },
-];
 const BLURBS: Record<string, string> = {
   Australia: 'Explore the land of stunning landscapes and vibrant cities.',
   France: 'Discover the culture, cuisine and iconic landmarks.',
@@ -79,14 +73,6 @@ export default function VisaScreen() {
     <View style={s.safe}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         <View style={s.content}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabsScroll} contentContainerStyle={s.tabsRow}>
-            {TABS.map(tab => (
-              <TouchableOpacity key={tab.title} accessibilityRole="button" accessibilityState={{ selected: tab.active }} onPress={() => { if (!tab.active) router.navigate(tab.route as never); }} style={[s.tab, tab.active && s.tabOn]}>
-                <Text style={[s.tabText, tab.active && s.tabTextOn]}>{tab.title}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-
           <View style={s.heroWrap}>
           <View style={s.hero}>
             <Image source={require('../../../../assets/images/Passport to Paris Riverside.png')} resizeMode="cover" style={s.heroImg} />
@@ -164,12 +150,6 @@ const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#FFFFFF' },
   page: { paddingBottom: 16 },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
-  tabsScroll: { backgroundColor: Colors.surface, flexGrow: 0 },
-  tabsRow: { gap: 24, paddingHorizontal: 16 },
-  tab: { minHeight: 40, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  tabOn: { borderBottomColor: Colors.accent },
-  tabText: { fontFamily: 'Lato-Regular', fontSize: 13, color: Colors.textDark },
-  tabTextOn: { fontFamily: 'Lato-Bold', color: GREEN },
   heroWrap: { paddingHorizontal: 10, paddingTop: 10 },
   // paddingTop matches the Offers screen so all tabs stay consistent
   hero: { width: '100%', aspectRatio: 1.95, borderRadius: 24, overflow: 'hidden', backgroundColor: Colors.surfaceMuted, justifyContent: 'flex-start', paddingTop: 39 },

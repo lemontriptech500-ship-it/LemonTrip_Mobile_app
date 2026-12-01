@@ -13,12 +13,6 @@ import { Image, ImageBackground, ScrollView, StyleSheet, View } from 'react-nati
 import { getPackageGallery } from '@/data/packageImages';
 
 const GREEN = '#103D30';
-const TABS = [
-  { title: 'Explore', route: '/(tabs)/explore', active: false },
-  { title: 'Packages', route: '/(tabs)/explore/packages', active: true },
-  { title: 'Offers', route: '/(tabs)/explore/offers', active: false },
-  { title: 'Visa Services', route: '/(tabs)/explore/visa', active: false },
-];
 const FEELINGS: PackageCategory[] = ['International', 'Domestic'];
 const FEELING_ICONS: Record<string, React.ComponentProps<typeof Ionicons>['name']> = { International: 'globe-outline', Domestic: 'map-outline' };
 
@@ -38,13 +32,6 @@ export default function PackagesListScreen() {
     <View style={s.safe}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         <View style={s.content}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabsScroll} contentContainerStyle={s.tabsRow}>
-            {TABS.map((tab) => (
-              <TouchableOpacity key={tab.title} accessibilityRole="button" accessibilityState={{ selected: tab.active }} onPress={() => { if (!tab.active) router.navigate(tab.route as never); }} style={[s.tab, tab.active && s.tabOn]}>
-                <Text style={[s.tabText, tab.active && s.tabTextOn]}>{tab.title}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
           <View style={s.heroWrap}>
           <View style={s.hero}>
             <Image source={require('../../../assets/images/Cappadocia Valley Balloon Vista.png')} resizeMode="cover" style={s.heroImg} />
@@ -143,18 +130,12 @@ const s = StyleSheet.create({
   page: { paddingBottom: 34 },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   pad: { paddingHorizontal: 10, marginTop: 18 },
-  tabsScroll: { backgroundColor: Colors.surface, flexGrow: 0 },
   heroWrap: { paddingHorizontal: 10, paddingTop: 10 },
   hero: { width: '100%', aspectRatio: 1.7, borderRadius: 24, overflow: 'hidden', backgroundColor: '#103D30', justifyContent: 'flex-start', paddingTop: 89 },
   heroImg: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
   heroCopy: { paddingLeft: 18 },
   heroScript: { fontFamily: 'Italianno', fontSize: 58, lineHeight: 60, color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } },
   heroTagline: { fontFamily: 'Lato-Bold', fontSize: 16, lineHeight: 20, color: '#FFFFFF', marginLeft: 38, marginTop: -6, textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
-  tabsRow: { gap: 24, paddingHorizontal: 16 },
-  tab: { minHeight: 40, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  tabOn: { borderBottomColor: Colors.accent },
-  tabText: { fontFamily: 'Lato-Regular', fontSize: 13, color: Colors.textDark },
-  tabTextOn: { fontFamily: 'Lato-Bold', color: GREEN },
   searchCard: { ...Ui.card, marginHorizontal: 10, marginTop: -104, padding: 8, borderRadius: 22 },
   searchPill: { minHeight: 48, paddingLeft: 14, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 24, backgroundColor: '#F7F9F7', borderWidth: 1, borderColor: Colors.border },
   searchInput: { flex: 1, minWidth: 0, color: Colors.textDark, fontFamily: 'Lato-Regular', fontSize: 14, paddingVertical: 10 },

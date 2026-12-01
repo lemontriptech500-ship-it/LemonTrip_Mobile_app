@@ -24,6 +24,7 @@ const travelLinks: Item[] = [
   { title: 'Saved Places', icon: 'heart-outline', route: '/(tabs)/wishlist' },
   { title: 'Visa Updates', icon: 'document-text-outline', route: '/(tabs)/explore/visa/applications' },
   { title: 'Offers', icon: 'pricetag-outline', route: '/offers' },
+  { title: 'Packages', detail: 'Browse curated holiday journeys', icon: 'sunny-outline', route: '/(tabs)/explore/packages' },
 ];
 
 const accountLinks: Item[] = [
