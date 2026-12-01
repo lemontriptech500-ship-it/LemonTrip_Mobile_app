@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { Image, ImageBackground, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 // Inter (static weights, loaded in app/_layout.tsx).
-const INTER = { regular: 'Inter-Regular', medium: 'Inter-Medium', semibold: 'Inter-SemiBold', bold: 'Inter-Bold', extrabold: 'Inter-ExtraBold' } as const;
+const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 const BRAND = '#103D30';
 // Banner artwork lives in assets/images (file name as saved in the project).
 const BANNER = require('../../../assets/images/Green Travel Search Adventure.png');
@@ -53,16 +53,13 @@ export default function WishlistScreen() {
     <AppScreen edges={['top']} headerTone="light">
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={s.backButton} activeOpacity={0.8}>
-          <Ionicons name="arrow-back" size={22} color={BRAND} />
+          <Ionicons name="arrow-back" size={24} color="#1E8E3E" />
         </TouchableOpacity>
-        <Text accessibilityRole="header" style={s.headerTitle}>Saved places</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as Href)} style={s.gearButton} activeOpacity={0.8}>
-          <Ionicons name="settings-outline" size={20} color={BRAND} />
-        </TouchableOpacity>
+        <Text accessibilityRole="header" style={s.headerTitle}>Saved Places</Text>
+        <View style={s.backButton} />
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28 }}>
         <View style={s.content}>
-          <InfoBanner title="Saved places" text={wishlist.length ? `${wishlist.length} saved ${wishlist.length === 1 ? 'place' : 'places'} waiting for your next trip.` : 'Save places you love for your next trip.'} />
           {/* Banner hidden (commented, not deleted)
           <View style={s.bannerWrap}>
           <ImageBackground source={BANNER} style={s.banner} imageStyle={s.bannerImage} resizeMode="cover">
@@ -83,7 +80,7 @@ export default function WishlistScreen() {
 
           {wishlist.length === 0 ? (
             <View style={s.empty}>
-              <View style={s.emptyIcon}><Ionicons name="heart-outline" size={30} color={BRAND} /></View>
+              <Ionicons name="heart-outline" size={44} color="#6B6B6B" />
               <Text style={s.emptyTitle}>No saved places yet</Text>
               <Text style={s.emptyText}>Tap the heart on any destination, hotel or package to keep it here for later.</Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/(tabs)/explore')} style={s.exploreButton} activeOpacity={0.85}>
@@ -138,9 +135,9 @@ const s = StyleSheet.create({
   content: { width: '100%', maxWidth: 960, alignSelf: 'center' },
   filterWrap: { marginBottom: 16 },
   filters: { gap: 8, paddingHorizontal: Ui.space.page },
-  header: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
+  header: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#FFFFFF' },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  headerTitle: { fontFamily: INTER.bold, flex: 1, color: BRAND, fontSize: TextSize.title },
+  headerTitle: { fontFamily: INTER.bold, flex: 1, textAlign: 'center', color: '#000000', fontSize: TextSize.title },
   gearButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: Colors.surfaceMuted },
   bannerWrap: { paddingHorizontal: 16, marginTop: 14, marginBottom: 16 },
   banner: { width: '100%', aspectRatio: 2.3, borderRadius: 22, overflow: 'hidden', justifyContent: 'center', backgroundColor: BRAND },
@@ -149,9 +146,9 @@ const s = StyleSheet.create({
   eyebrow: { fontFamily: INTER.extrabold, color: Colors.accent, fontSize: TextSize.micro, letterSpacing: 1.2, marginBottom: 4 },
   bannerTitle: { fontFamily: INTER.extrabold, color: Colors.white, fontSize: TextSize.displaySmall },
   bannerText: { color: Colors.onDarkMuted, fontFamily: INTER.regular, fontSize: TextSize.body, lineHeight: 18, marginTop: 4 },
-  empty: { marginHorizontal: 16, alignItems: 'center', padding: 22, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  empty: { marginHorizontal: 24, marginTop: 70, alignItems: 'center', padding: 22, borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border },
   emptyIcon: { width: 72, height: 72, alignItems: 'center', justifyContent: 'center', borderRadius: 36, backgroundColor: Colors.surfaceMuted },
-  emptyTitle: { fontFamily: INTER.extrabold, marginTop: 14, color: BRAND, fontSize: TextSize.bodyLarge, textAlign: 'center' },
+  emptyTitle: { fontFamily: INTER.extrabold, marginTop: 14, color: '#000000', fontSize: TextSize.title, textAlign: 'center' },
   emptyText: { marginTop: 6, marginBottom: 18, color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption, lineHeight: 18, textAlign: 'center' },
   exploreButton: { alignSelf: 'stretch', minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 24, paddingRight: 6, borderRadius: 999, backgroundColor: BRAND },
   exploreText: { fontFamily: INTER.extrabold, color: Colors.white, fontSize: TextSize.body },
