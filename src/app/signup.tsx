@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 const GREEN = '#103D30';
+const COUNTRIES = [{ n: 'India', c: '+91' }, { n: 'USA / Canada', c: '+1' }, { n: 'UK', c: '+44' }, { n: 'UAE', c: '+971' }, { n: 'Singapore', c: '+65' }, { n: 'Australia', c: '+61' }];
 
 export default function SignupScreen() {
   useAppLanguage();
@@ -21,6 +22,8 @@ export default function SignupScreen() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [cc, setCc] = useState('+91');
+  const [ccOpen, setCcOpen] = useState(false);
   const phoneOtp = useFirebasePhoneOtp();
   const [mode, setMode] = useState<'email' | 'phone'>('email');
   const [loading, setLoading] = useState(false);
@@ -44,7 +47,7 @@ export default function SignupScreen() {
       else if (password.length < 8) nextErrors.password = 'Use at least 8 characters';
     } else {
       if (!phone.trim()) nextErrors.phone = 'Mobile number is required';
-      else if (!normalizePhoneInput(phone)) nextErrors.phone = 'Enter a valid number. Include your country code if needed.';
+      else if (!normalizePhoneInput(cc + phone)) nextErrors.phone = 'Enter a valid number. Include your country code if needed.';
     }
 
     setErrors(nextErrors);
@@ -56,7 +59,7 @@ export default function SignupScreen() {
         setVerificationSent(true);
         setNotice({ tone: 'info', message: result.message + ' Open the verification link in your inbox or spam folder before signing in.' });
       } else if (!phoneOtp.challenge) {
-        const number = normalizePhoneInput(phone)!;
+        const number = normalizePhoneInput(cc + phone)!;
         await checkPhoneAccount(number, 'signup'); // stop before any SMS is sent if the number already has an account
         await phoneOtp.sendCode(number);
         return;
@@ -107,7 +110,7 @@ export default function SignupScreen() {
                     <Text style={s.sub}>OTP has been sent to your mobile number</Text>
                     <TextInput accessibilityLabel="Enter OTP" value={phoneOtp.code} onChangeText={phoneOtp.setCode} placeholder="Enter OTP" placeholderTextColor={Colors.textLight} keyboardType="number-pad" maxLength={6} textContentType="oneTimeCode" autoComplete="sms-otp" autoFocus style={s.input} />
                     {phoneOtp.error ? <Text accessibilityRole="alert" style={s.err}>{phoneOtp.error}</Text> : null}
-                    <TouchableOpacity accessibilityRole="button" disabled={resendOff} onPress={() => { const n = normalizePhoneInput(phone); if (n) void phoneOtp.sendCode(n); }}>
+                    <TouchableOpacity accessibilityRole="button" disabled={resendOff} onPress={() => { const n = normalizePhoneInput(cc + phone); if (n) void phoneOtp.sendCode(n); }}>
                       <Text style={[s.resend, resendOff && s.resendOff]}>{phoneOtp.resendSeconds > 0 ? `Resend in ${phoneOtp.resendSeconds}s` : 'Resend OTP'}</Text>
                     </TouchableOpacity>
                   </>
@@ -115,15 +118,43 @@ export default function SignupScreen() {
                   <>
                     <TextInput accessibilityLabel="Full name" autoComplete="name" value={name} placeholder="Enter Full Name" placeholderTextColor={Colors.textLight} autoCapitalize="words" onChangeText={(v) => { setName(v); if (errors.name) setErrors((c) => ({ ...c, name: '' })); }} style={[s.input, !!errors.name && s.inputErr]} />
                     {errors.name ? <Text accessibilityRole="alert" style={s.err}>{errors.name}</Text> : null}
-                    <TextInput accessibilityLabel="Email or mobile number" autoComplete="email" value={mode === 'email' ? email : phone} placeholder="Enter Email or Mobile Number" placeholderTextColor={Colors.textLight} autoCapitalize="none" keyboardType="email-address" style={[s.input, !!(mode === 'phone' ? errors.phone : errors.email) && s.inputErr]}
-                      onChangeText={(v) => {
-                        setNotice(null); setVerificationSent(false);
-                        const phoneMode = Boolean(v.trim()) && /^[+\d\s()-]+$/.test(v.trim());
-                        setMode(phoneMode ? 'phone' : 'email');
-                        if (phoneMode) { setPhone(v); if (errors.phone) setErrors((c) => ({ ...c, phone: '' })); }
-                        else { setEmail(v); if (errors.email) setErrors((c) => ({ ...c, email: '' })); }
-                        if (phoneOtp.challenge) void phoneOtp.reset();
-                      }} />
+                    <>
+                    <View style={[s.idWrap, !!(mode === 'phone' ? errors.phone : errors.email) && s.inputErr]}>
+                      {mode === 'phone' ? (
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Select country code" onPress={() => setCcOpen((o) => !o)} style={s.cc}>
+                          <Text style={s.ccText}>{cc}</Text>
+                          <Ionicons name={ccOpen ? 'chevron-up' : 'chevron-down'} size={16} color={GREEN} />
+                        </TouchableOpacity>
+                      ) : null}
+                      <TextInput accessibilityLabel="Email or mobile number" autoComplete="email" value={mode === 'email' ? email : phone} placeholder="Enter Email or Mobile Number" placeholderTextColor={Colors.textLight} autoCapitalize="none" keyboardType="email-address" style={s.idInput}
+                        onChangeText={(v) => {
+                          setNotice(null); setVerificationSent(false);
+                          const phoneMode = Boolean(v.trim()) && /^[+\d\s()-]+$/.test(v.trim());
+                          setMode(phoneMode ? 'phone' : 'email');
+                          if (phoneMode) {
+                            let d = v.replace(/\D/g, '');
+                            if (v.trim().startsWith('+') && d.startsWith(cc.slice(1))) d = d.slice(cc.length - 1);
+                            setPhone(d.slice(0, cc === '+91' ? 10 : 15));
+                            if (errors.phone) setErrors((c) => ({ ...c, phone: '' }));
+                          } else {
+                            setEmail(v);
+                            if (!v.trim()) setPhone('');
+                            if (errors.email) setErrors((c) => ({ ...c, email: '' }));
+                          }
+                          if (phoneOtp.challenge) void phoneOtp.reset();
+                        }} />
+                    </View>
+                    {mode === 'phone' && ccOpen ? (
+                      <View style={s.ccList}>
+                        {COUNTRIES.map((x) => (
+                          <TouchableOpacity key={x.n} accessibilityRole="button" onPress={() => { setCc(x.c); setCcOpen(false); if (x.c === '+91') setPhone((d) => d.slice(0, 10)); }} style={s.ccItem}>
+                            <Text style={s.ccItemText}>{x.n}</Text>
+                            <Text style={s.ccItemCode}>{x.c}</Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    ) : null}
+                  </>
                     {(mode === 'phone' ? errors.phone : errors.email) ? <Text accessibilityRole="alert" style={s.err}>{mode === 'phone' ? errors.phone : errors.email}</Text> : null}
                     {mode === 'email' ? (
                       <>
@@ -179,4 +210,12 @@ const s = StyleSheet.create({
   resendOff: { color: Colors.textLight },
   recaptcha: { minHeight: 0, alignItems: 'flex-start', marginBottom: 0 },
   icons: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16 },
+  idWrap: { minHeight: 54, flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', marginBottom: 14 },
+  idInput: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark },
+  cc: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 14, paddingRight: 8, height: 54, borderRightWidth: 1, borderRightColor: '#E1E6E3' },
+  ccText: { fontFamily: 'Lato-Bold', fontSize: 14, color: Colors.textDark },
+  ccList: { marginTop: -8, marginBottom: 14, borderWidth: 1, borderColor: '#E1E6E3', borderRadius: 12, backgroundColor: '#FFFFFF', overflow: 'hidden' },
+  ccItem: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F2F1' },
+  ccItemText: { fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark },
+  ccItemCode: { fontFamily: 'Lato-Bold', fontSize: 14, color: GREEN },
 });
