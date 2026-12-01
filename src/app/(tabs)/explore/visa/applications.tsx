@@ -66,7 +66,7 @@ export default function VisaApplicationsScreen() {
         <Text style={styles.topTitle}>Visa Applications</Text>
         <View style={styles.backBtn} />
       </View>
-      <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ backgroundColor: '#FFFFFF' }} contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
         <View style={styles.content}>
           <InfoBanner flush white lato title="Your visa applications" text="View your requests, documents and latest updates." />
           {/* Banner hidden (commented, not deleted)
