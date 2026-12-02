@@ -14,7 +14,7 @@ export default function RootLayout() {
   usePreferences();
   // Load fonts in the background. The SVG splash and system tagline are ready
   // immediately; font failures must not block routes or change hydration markup.
-  useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     ...Ionicons.font,
     'Lato-Regular': Lato_400Regular,
     'Lato-Bold': Lato_700Bold,
@@ -30,8 +30,13 @@ export default function RootLayout() {
     NotoSansDevanagari: require('../../assets/fonts/NotoSansDevanagari[wdth,wght].ttf'),
   });
 
+  const splashReady = fontsLoaded || !!fontError;
+
   return (
-    <View style={{ flex: 1, backgroundColor: Brand.forest }} onLayout={() => SplashScreen.hide()}>
+    <View
+      style={{ flex: 1, backgroundColor: Brand.forest }}
+      onLayout={splashReady ? () => SplashScreen.hide() : undefined}
+    >
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
       </Stack>

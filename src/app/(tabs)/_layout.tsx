@@ -5,14 +5,14 @@ import { Brand, Colors } from '@/constants/colors';
 import { translate, useAppLanguage } from '@/utils/intl';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import { StyleSheet, TouchableOpacity, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const icon = (active: IconName, inactive: IconName) => {
   const TabIcon = ({ focused }: { color: ColorValue; focused: boolean; size: number }) => (
-    <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+    <View style={styles.iconWrap}>
       <Ionicons
         name={focused ? active : inactive}
         size={22}
@@ -37,6 +37,20 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarHideOnKeyboard: true,
         tabBarLabelPosition: 'below-icon',
+        tabBarButton: ({ ref, delayLongPress, disabled, onBlur, onFocus, onLongPress, onPress, onPressIn, onPressOut, ...props }) => (
+          <TouchableOpacity
+            {...props}
+            delayLongPress={delayLongPress ?? undefined}
+            disabled={disabled ?? undefined}
+            onBlur={onBlur ?? undefined}
+            onFocus={onFocus ?? undefined}
+            onLongPress={onLongPress ?? undefined}
+            onPress={onPress ?? undefined}
+            onPressIn={onPressIn ?? undefined}
+            onPressOut={onPressOut ?? undefined}
+            activeOpacity={1}
+          />
+        ),
         tabBarActiveTintColor: Brand.forest,
         tabBarInactiveTintColor: Colors.textLight,
         tabBarLabelStyle: [styles.label, language === 'Hindi' && { fontFamily: FontFamily.hindi }],
@@ -124,8 +138,5 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  iconWrapActive: {
-    backgroundColor: '#E5F1EC',
   },
 });

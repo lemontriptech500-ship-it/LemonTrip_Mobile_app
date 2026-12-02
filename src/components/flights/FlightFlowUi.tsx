@@ -199,7 +199,7 @@ const s = StyleSheet.create({
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
   headerTitle: { fontFamily: INTER.bold, flex: 1, color: '#000000', fontSize: TextSize.title },
   gearButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
+  hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
   heroCopy: { width: '78%', paddingTop: 30 },
   pgCard: { marginBottom: 12, paddingVertical: 12, paddingHorizontal: 4 },
   pgOverlap: { marginTop: -34 },

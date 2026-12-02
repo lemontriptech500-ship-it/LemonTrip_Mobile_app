@@ -1,9 +1,8 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
-import { Text, TextInput } from '@/components/ui/Text';
+import { Text } from '@/components/ui/Text';
 import { AppScreen } from '@/components/AppScreen';
-import { DateField, todayISO } from '@/components/DatePickerField';
 import { Colors } from '@/constants/colors';
 import type { Offer } from '@/data/mock/offers';
 import type { BlogPost, Destination, TravelPackage } from '@/types/content';
@@ -15,32 +14,35 @@ import { getPackageGallery } from '@/data/packageImages';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Image, ImageBackground, Modal, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Image, ImageBackground, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { FlightSearchRequest } from '@/components/flights/types';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type ServiceItem = {
   label: string;
   icon: IconName;
+  description: string;
   route: Parameters<typeof router.push>[0];
 };
 type QuickAction = { label: string; icon: IconName; route: Parameters<typeof router.push>[0] };
 
-// Copy "Lone Hiker Overlooking a Mountain Lake" from assets/images to this file name.
-const HERO_IMAGE = require('../../../assets/images/Hiker Overlooking Alpine Lake Valley.png');
+const HERO_IMAGE = require('../../../assets/images/Modern Coach Bus by a Grand Mosque.png');
+const HERO_ASPECT_RATIO = 1969 / 799;
+const SEARCH_PROMPTS = [
+  'Where do you want to go?',
+  'Explore dreamy beaches',
+  'Find your mountain escape',
+  'Discover a new city',
+  'Plan your next getaway',
+];
 const AI_CARD_HEIGHT = 128;
 // How much to dim the hero photo: 0 = original, 0.3 = noticeably darker.
 const HERO_DIM = 0.3;
-// The photo is drawn at its natural proportions at the height of the visible hero area (no heavy zoom),
-// anchored to the right so the hiker stays in view. The search card overlaps the bottom HERO_OVERLAP px.
-// Smaller HERO_HEIGHT = more zoomed out (more of the panorama visible). Larger HERO_OVERLAP = search card sits higher.
-const HERO_HEIGHT = 190;
-const HERO_OVERLAP = 70;
-// const HERO_ASSET = Image.resolveAssetSource(HERO_IMAGE);
-// const HERO_ASPECT = HERO_ASSET?.width && HERO_ASSET?.height ? HERO_ASSET.width / HERO_ASSET.height : 16 / 9;
-const HERO_IMAGE_HEIGHT = HERO_HEIGHT; // photo runs the full hero height so nothing shows beside the search card
+// The photo fills the whole hero (resizeMode "cover"). Taller HERO_HEIGHT = less cropping/zoom.
+// If it still looks too zoomed, raise HERO_HEIGHT; the search card overlaps the bottom HERO_OVERLAP px.
+const HERO_HEIGHT = 250;
+const HERO_OVERLAP = 22;
 // App logo shown at the top-left of the hero, before the location.
 const APP_LOGO = require('../../../assets/images/Glossy Lemon Trip Logo.png');
 // Script font from the design; the file lives in assets/fonts and is loaded in app/_layout.tsx.
@@ -48,51 +50,33 @@ const SCRIPT_FONT = 'Italianno';
 // Lato (static weights, loaded in app/_layout.tsx) for all other text on this screen.
 const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 
-
-function getImageSize(source: any): { width?: number; height?: number } {
-  try {
-    const resolve = (Image as any).resolveAssetSource;
-    if (typeof resolve === 'function') {
-      const asset = resolve(source);
-      return { width: asset?.width, height: asset?.height };
-    }
-  } catch {}
-  return {};
-}
-
-const HERO_ASSET = getImageSize(HERO_IMAGE);
-const HERO_ASPECT = HERO_ASSET.width && HERO_ASSET.height ? HERO_ASSET.width / HERO_ASSET.height : 16 / 9;
-
-
 // The six booking tabs shown inside the search card.
 const services: ServiceItem[] = [
-  { label: 'Flights', icon: 'airplane-outline', route: '/(tabs)/explore/flights' },
-  { label: 'Hotels', icon: 'business-outline', route: '/(tabs)/explore/hotels' },
-  { label: 'Packages', icon: 'sunny-outline', route: '/packages' },
-  { label: 'Trains', icon: 'train-outline', route: '/(tabs)/explore/trains' },
-  { label: 'Buses', icon: 'bus-outline', route: '/(tabs)/explore/buses' },
-  { label: 'Visa', icon: 'id-card-outline', route: '/(tabs)/explore/visa' },
+  { label: 'Flights', icon: 'airplane-outline', description: 'Best fares', route: '/(tabs)/explore/flights' },
+  { label: 'Hotels', icon: 'bed-outline', description: 'Handpicked stays', route: '/(tabs)/explore/hotels' },
+  { label: 'Packages', icon: 'layers-outline', description: 'Curated trips', route: '/packages' },
+  { label: 'Trains', icon: 'train-outline', description: 'Easy booking', route: '/(tabs)/explore/trains' },
+  { label: 'Buses', icon: 'bus-outline', description: 'Across India', route: '/(tabs)/explore/buses' },
+  { label: 'Visa', icon: 'id-card-outline', description: 'Expert help', route: '/(tabs)/explore/visa' },
 ];
 const quickActions: QuickAction[] = [
-  { label: 'Offers', icon: 'pricetag', route: '/offers' },
-  { label: 'Saved Places', icon: 'heart', route: '/(tabs)/wishlist' },
+  { label: 'Offers', icon: 'pricetag-outline', route: '/offers' },
+  { label: 'Saved Places', icon: 'heart-outline', route: '/(tabs)/wishlist' },
   { label: 'Travel Stories', icon: 'document-text-outline', route: '/blog' },
   { label: 'Trip Cart', icon: 'cart-outline', route: '/cart' },
-  { label: 'Help', icon: 'headset', route: '/help' },
+  { label: 'Help', icon: 'headset-outline', route: '/help' },
 ];
 const packageInclusions: { label: string; icon: IconName }[] = [
   { label: 'Flights', icon: 'airplane-outline' },
   { label: 'Hotels', icon: 'business-outline' },
   { label: 'Transfers', icon: 'car-outline' },
 ];
-const tripTypes = ['One Way', 'Round Trip', 'Multi City'] as const;
 const promises: { label: string; icon: IconName }[] = [
   { label: 'Best Price\nGuarantee', icon: 'ribbon-outline' },
   { label: 'Verified\nPartners', icon: 'shield-checkmark-outline' },
   { label: '24/7\nSupport', icon: 'headset-outline' },
   { label: 'Safe & Secure\nPayments', icon: 'card-outline' },
 ];
-const cabinClasses = ['Economy', 'Premium Economy', 'Business', 'First'];
 // Same destination data the Explore screen uses (country labels + built-in fallback list).
 const destinationCountries: Record<string, string> = {
   dubai: 'UAE',
@@ -149,15 +133,47 @@ function SectionHeader({ title, subtitle, action, onPress }: { title: string; su
 export default function HomeScreen() {
   useAppLanguage();
   const insets = useSafeAreaInsets();
-  const mainScrollRef = useRef<ScrollView>(null);
-  const [activeService, setActiveService] = useState<ServiceItem>(services[0]);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [searchPromptIndex, setSearchPromptIndex] = useState(0);
+  const [searchPromptOffset] = useState(() => new Animated.Value(0));
   useWishlist();
   const user = useAuth();
   const [offers, setOffers] = useState<Offer[]>([]);
   const { items: travelPackages } = useContentItems<TravelPackage>('package');
   const { items: blogPosts } = useContentItems<BlogPost>('blog');
   const { items: destinations } = useContentItems<Destination>('destination');
+
+  useEffect(() => {
+    let mounted = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const scheduleTransition = () => {
+      timer = setTimeout(() => {
+        Animated.timing(searchPromptOffset, {
+          toValue: -22,
+          duration: 220,
+          useNativeDriver: true,
+        }).start(({ finished }) => {
+          if (!finished || !mounted) return;
+          setSearchPromptIndex((index) => (index + 1) % SEARCH_PROMPTS.length);
+          searchPromptOffset.setValue(22);
+          Animated.timing(searchPromptOffset, {
+            toValue: 0,
+            duration: 260,
+            useNativeDriver: true,
+          }).start(({ finished: entered }) => {
+            if (entered && mounted) scheduleTransition();
+          });
+        });
+      }, 3000);
+    };
+
+    scheduleTransition();
+    return () => {
+      mounted = false;
+      clearTimeout(timer);
+      searchPromptOffset.stopAnimation();
+    };
+  }, [searchPromptOffset]);
 
   useEffect(() => {
     let mounted = true;
@@ -175,6 +191,9 @@ export default function HomeScreen() {
   }, []);
 
   const { width: windowWidth } = useWindowDimensions();
+  // Size the hero from the photo's own aspect ratio so the whole picture fits the width exactly (no crop, no blue gaps).
+  const heroWidth = Math.min(windowWidth, 784);
+  const heroHeight = Math.round(heroWidth / HERO_ASPECT_RATIO);
   const promiseContentWidth = Math.min(windowWidth, 784) - 32;
   // Phones show the four promises as a 2x2 grid; wider screens show them in one row.
   const promiseTileWidth = Math.floor(windowWidth >= 600 ? (promiseContentWidth - 30) / 4 : (promiseContentWidth - 10) / 2);
@@ -187,10 +206,10 @@ export default function HomeScreen() {
   const visibleStories = blogPosts.slice(0, 3);
   return (
     <AppScreen edges={[]}>
-      <ScrollView ref={mainScrollRef} style={styles.scroll} showsVerticalScrollIndicator={false} contentContainerStyle={styles.page}>
+      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false} contentContainerStyle={styles.page}>
         {/* Hero */}
-        <View style={[styles.hero, { paddingTop: insets.top + 5 }]}>
-          <Image source={HERO_IMAGE} style={styles.heroImage} resizeMode="cover" />
+        <View style={[styles.hero, { paddingTop: insets.top + 5, height: heroHeight }]}>
+          <Image source={HERO_IMAGE} style={[styles.heroImage, { width: heroWidth, height: heroHeight }]} resizeMode="cover" />
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: `rgba(4,20,15,${HERO_DIM})` }]} />
           <LinearGradient colors={['rgba(8,30,24,0.62)', 'rgba(8,30,24,0.05)', 'rgba(8,30,24,0.28)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
           <View style={styles.heroTop}>
@@ -220,26 +239,48 @@ export default function HomeScreen() {
         </View>
 
         {/* Search card */}
-        <View style={styles.searchCard}>
+        <View style={styles.searchWrap}>
+          <View style={styles.homeSearch}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Search destinations"
+              onPress={() => router.push('/(tabs)/explore')}
+              style={styles.homeSearchInput}>
+              <Ionicons name="search-outline" size={20} color={Colors.primaryDark} />
+              <View style={styles.searchPromptClip}>
+                <Animated.View style={[styles.searchPromptTrack, { transform: [{ translateY: searchPromptOffset }] }]}>
+                  <Text numberOfLines={1} style={styles.homeSearchPlaceholder}>
+                    {SEARCH_PROMPTS[searchPromptIndex]}
+                  </Text>
+                </Animated.View>
+              </View>
+            </TouchableOpacity>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Explore destinations"
+              onPress={() => router.push('/(tabs)/explore')}
+              style={styles.homeSearchButton}>
+              <Text style={styles.homeSearchButtonText}>Explore</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.searchCard}>
           <View style={styles.serviceTabs}>
             {services.map((item) => {
-              const selected = activeService.label === item.label;
               return (
                 <TouchableOpacity
                   key={item.label}
                   activeOpacity={0.85}
-                  style={[styles.serviceTab, selected && styles.serviceTabSelected]}
+                  style={styles.serviceTab}
                   accessibilityRole="button"
-                  accessibilityLabel={`Show ${item.label} options`}
-                  accessibilityState={{ selected }}
-                  onPress={() => setActiveService(item)}>
-                  <Ionicons name={item.icon} size={24} color={selected ? '#FFFFFF' : Colors.textDark} />
-                  <Text numberOfLines={1} style={[styles.serviceTabLabel, selected && styles.serviceTabLabelSelected]}>{item.label}</Text>
+                  accessibilityLabel={`Open ${item.label}`}
+                  onPress={() => router.push(item.route)}>
+                  <Ionicons name={item.icon} size={30} color={Colors.primaryDark} />
+                  <Text numberOfLines={1} style={styles.serviceTabLabel}>{item.label}</Text>
+                  <Text numberOfLines={1} style={styles.serviceTabDescription}>{item.description}</Text>
                 </TouchableOpacity>
               );
             })}
           </View>
-          <HomeServiceWidget service={activeService} offer={offers[0]} travelPackage={visiblePackages[0]} />
 
           {/* Expander sits right after the search button; opening it extends the card downward */}
           <TouchableOpacity
@@ -257,13 +298,14 @@ export default function HomeScreen() {
               {quickActions.map((item) => (
                 <TouchableOpacity key={item.label} accessibilityRole="button" accessibilityLabel={item.label} style={styles.quickItem} activeOpacity={0.8} onPress={() => router.push(item.route)}>
                   <View style={styles.quickIcon}>
-                    <Ionicons name={item.icon} size={24} color="#000000" />
+                    <Ionicons name={item.icon} size={24} color={Colors.primaryDark} />
                   </View>
                   <Text numberOfLines={2} style={styles.quickLabel}>{item.label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
           ) : null}
+          </View>
         </View>
 
         {/* Trending destinations */}
@@ -438,182 +480,6 @@ function OfferRow({ offers, height = 156 }: { offers: Offer[]; height?: number }
   );
 }
 
-function HomeServiceWidget({ service, offer, travelPackage }: { service: ServiceItem; offer?: Offer; travelPackage?: TravelPackage }) {
-  const name = service.label;
-
-  if (name === 'Flights') return <FlightPanel />;
-  if (name === 'Hotels') return <HotelPanel />;
-  if (name === 'Trains' || name === 'Buses') return <GroundPanel mode={name} />;
-
-  const description = name === 'Packages'
-    ? 'Choose a thoughtfully planned escape, with the details of your journey together.'
-    : 'Check destination guidance and prepare for the entry requirements on your itinerary.';
-  const highlight = name === 'Packages'
-    ? (travelPackage ? `${travelPackage.title} · From ${travelPackage.price}` : 'Handpicked stays and experiences')
-    : (offer ? offer.title : 'Expert document support');
-  return (
-    <View style={styles.panel}>
-      <Text style={styles.panelDescription}>{description}</Text>
-      <Text style={styles.panelHighlight}>{highlight}</Text>
-      <PrimaryButton label={name === 'Packages' ? 'Browse Packages' : 'Explore Visa Support'} icon={name === 'Packages' ? 'sunny-outline' : 'id-card-outline'} onPress={() => router.push(service.route)} />
-    </View>
-  );
-}
-
-function TileInput({ icon, label, value, onChangeText, placeholder }: { icon: IconName; label: string; value: string; onChangeText: (value: string) => void; placeholder: string }) {
-  return (
-    <View style={styles.tile}>
-      <Ionicons name={icon} size={19} color={Colors.textLight} />
-      <View style={styles.tileCopy}>
-        <Text style={styles.tileLabel}>{label}</Text>
-        <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={Colors.textLight} style={styles.tileInput} />
-      </View>
-    </View>
-  );
-}
-
-function PrimaryButton({ label, onPress, icon = 'search-outline' }: { label: string; onPress: () => void; icon?: IconName }) {
-  return (
-    <TouchableOpacity accessibilityRole="button" onPress={onPress} style={styles.searchButton} activeOpacity={0.9}>
-      <Ionicons name={icon} size={20} color="#FFFFFF" />
-      <Text style={styles.searchButtonText}>{label}</Text>
-      <View style={styles.searchButtonArrow}><Ionicons name="arrow-forward" size={18} color={Colors.primaryDark} /></View>
-    </TouchableOpacity>
-  );
-}
-
-function FlightPanel() {
-  const [origin, setOrigin] = useState('New Delhi');
-  const [destination, setDestination] = useState('');
-  const [departureDate, setDepartureDate] = useState('');
-  const [returnDate, setReturnDate] = useState('');
-  const [travellers, setTravellers] = useState(1);
-  const [cabinClass, setCabinClass] = useState('Economy');
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [error, setError] = useState('');
-  const [tripType, setTripType] = useState<(typeof tripTypes)[number]>('One Way');
-
-  const selectTripType = (type: (typeof tripTypes)[number]) => {
-    if (type === 'Multi City') {
-      router.push('/(tabs)/explore/flights');
-      return;
-    }
-    setTripType(type);
-    if (type === 'One Way') setReturnDate('');
-  };
-  const swap = () => { setOrigin(destination); setDestination(origin); };
-  const search = () => {
-    if (!origin.trim() || !destination.trim() || !departureDate) {
-      setError('Enter your origin, destination and departure date.');
-      return;
-    }
-    setError('');
-    const request: FlightSearchRequest = {
-      tripType: tripType === 'Round Trip' && returnDate ? 'roundTrip' : 'oneWay',
-      origin: origin.trim(),
-      destination: destination.trim(),
-      departureDate,
-      ...(tripType === 'Round Trip' && returnDate ? { returnDate } : {}),
-      travellers,
-      cabinClass,
-      specialFare: 'regular',
-    };
-    router.push({ pathname: '/(tabs)/explore/flights', params: { search: JSON.stringify(request) } });
-  };
-
-  return (
-    <View style={styles.panel}>
-      <View style={styles.tripTabs}>
-        {tripTypes.map((type) => {
-          const selected = tripType === type;
-          return (
-            <TouchableOpacity key={type} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => selectTripType(type)} style={[styles.tripTab, selected && styles.tripTabSelected]}>
-              <Text style={[styles.tripTabText, selected && styles.tripTabTextSelected]}>{type}</Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-      <View style={styles.row}>
-        <View style={styles.flex}><TileInput icon="location" label="From" value={origin} onChangeText={setOrigin} placeholder="City / airport" /></View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Swap origin and destination" onPress={swap} style={styles.swapButton}>
-          <Ionicons name="swap-horizontal" size={20} color="#000000" />
-        </TouchableOpacity>
-        <View style={styles.flex}><TileInput icon="location-outline" label="To" value={destination} onChangeText={setDestination} placeholder="Where to?" /></View>
-      </View>
-      <View style={styles.row}>
-        <View style={styles.dateCol}><DateField tile label="Departure" value={departureDate} placeholder="Add date" minDate={todayISO()} onChange={(date) => { setDepartureDate(date); if (returnDate && returnDate < date) setReturnDate(''); }} /></View>
-        <View style={styles.dateCol}><DateField tile label="Return" value={returnDate} placeholder="Add Return" minDate={departureDate || todayISO()} onChange={(date) => { setReturnDate(date); if (date) setTripType('Round Trip'); }} /></View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Travellers and class" onPress={() => setPickerOpen(true)} style={[styles.tile, styles.travellerTile]}>
-          <View style={styles.tileCopy}>
-            <Text style={styles.tileLabel} numberOfLines={1}>Travellers</Text>
-            <Text style={styles.tileValue} numberOfLines={1}>{travellers} · {cabinClass.replace('Premium Economy', 'Prem. Eco')}</Text>
-          </View>
-        </TouchableOpacity>
-      </View>
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
-      <PrimaryButton label="Search Flights" onPress={search} />
-
-      <Modal visible={pickerOpen} transparent animationType="fade" onRequestClose={() => setPickerOpen(false)}>
-        <View style={styles.modalOverlay}>
-          <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => setPickerOpen(false)} accessibilityLabel="Close travellers and class" />
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Travellers & Class</Text>
-            <View style={styles.counterRow}>
-              <Text style={styles.counterLabel}>Travellers</Text>
-              <View style={styles.counter}>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Fewer travellers" onPress={() => setTravellers((n) => Math.max(1, n - 1))} style={styles.counterButton}><Ionicons name="remove" size={18} color={Colors.primaryDark} /></TouchableOpacity>
-                <Text style={styles.counterValue}>{travellers}</Text>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="More travellers" onPress={() => setTravellers((n) => Math.min(9, n + 1))} style={styles.counterButton}><Ionicons name="add" size={18} color={Colors.primaryDark} /></TouchableOpacity>
-              </View>
-            </View>
-            <View style={styles.classWrap}>
-              {cabinClasses.map((item) => (
-                <TouchableOpacity key={item} accessibilityRole="button" accessibilityState={{ selected: cabinClass === item }} onPress={() => setCabinClass(item)} style={[styles.categoryChip, cabinClass === item && styles.classChipSelected]}>
-                  <Text style={[styles.categoryText, cabinClass === item && styles.classTextSelected]}>{item}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <TouchableOpacity accessibilityRole="button" onPress={() => setPickerOpen(false)} style={styles.modalDone}><Text style={styles.modalDoneText}>Done</Text></TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-    </View>
-  );
-}
-
-function HotelPanel() {
-  const [destination, setDestination] = useState('');
-  const [checkIn, setCheckIn] = useState('');
-  const [checkOut, setCheckOut] = useState('');
-  return (
-    <View style={styles.panel}>
-      <TileInput icon="location-outline" label="Destination" value={destination} onChangeText={setDestination} placeholder="City, region or property" />
-      <View style={styles.row}>
-        <View style={styles.flex}><DateField tile label="Check in" value={checkIn} onChange={setCheckIn} placeholder="Add date" /></View>
-        <View style={styles.flex}><DateField tile label="Check out" value={checkOut} onChange={setCheckOut} placeholder="Add date" minDate={checkIn || undefined} /></View>
-      </View>
-      <PrimaryButton label="Search Hotels" onPress={() => router.push({ pathname: '/(tabs)/explore/hotels', params: { query: JSON.stringify({ destination, checkIn, checkOut }) } })} />
-    </View>
-  );
-}
-
-function GroundPanel({ mode }: { mode: 'Trains' | 'Buses' }) {
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
-  const [travelDate, setTravelDate] = useState('');
-  const train = mode === 'Trains';
-  return (
-    <View style={styles.panel}>
-      <View style={styles.row}>
-        <View style={styles.flex}><TileInput icon="location" label="From" value={from} onChangeText={setFrom} placeholder={train ? 'Departure station' : 'Departure city'} /></View>
-        <View style={styles.flex}><TileInput icon="location-outline" label="To" value={to} onChangeText={setTo} placeholder={train ? 'Arrival station' : 'Destination city'} /></View>
-      </View>
-      <DateField tile label="Travel date" value={travelDate} onChange={setTravelDate} placeholder="Add date" />
-      <PrimaryButton label={`Search ${mode}`} onPress={() => router.push({ pathname: train ? '/(tabs)/explore/trains' : '/(tabs)/explore/buses', params: { query: JSON.stringify({ from, to, travelDate }) } })} />
-    </View>
-  );
-}
-
 const cardShadow = {
   shadowColor: '#0B1B12',
   shadowOpacity: 0.08,
@@ -625,12 +491,10 @@ const cardShadow = {
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: '#FFFFFF' },
   page: { paddingBottom: 30, maxWidth: 784, width: '100%', alignSelf: 'center' },
-  flex: { flex: 1, minWidth: 0 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-
   // Hero
-  hero: { height: HERO_HEIGHT, paddingHorizontal: 16, overflow: 'hidden', justifyContent: 'flex-start' },
-  heroImage: { position: 'absolute', top: 0, right: -79, height: HERO_IMAGE_HEIGHT, width: HERO_IMAGE_HEIGHT * HERO_ASPECT, minWidth: '100%' },
+  hero: { height: HERO_HEIGHT, paddingHorizontal: 16, overflow: 'hidden', borderBottomLeftRadius: 32, borderBottomRightRadius: 32, justifyContent: 'flex-start', backgroundColor: '#4D9EE7' },
+  // Image box ends above the search-card overlap so the whole photo stays visible (not zoomed or hidden).
+  heroImage: { position: 'absolute', top: 0, left: 0 },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
   locationText: { color: '#FFFFFF', fontFamily: INTER.bold, fontSize: TextSize.body },
@@ -649,55 +513,27 @@ const styles = StyleSheet.create({
   dotActive: { width: 32, backgroundColor: '#FFFFFF' },
 
   // Search card
-  searchCard: { zIndex: 2, marginHorizontal: 12, marginTop: -HERO_OVERLAP, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 12, borderRadius: 26, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, ...cardShadow, shadowOpacity: 0.04, elevation: 1 },
-  serviceTabs: { flexDirection: 'row', justifyContent: 'space-between', gap: 2 },
-  serviceTab: { flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 14, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: '#FFFFFF', paddingHorizontal: 2 },
-  serviceTabSelected: { backgroundColor: Colors.primary },
-  serviceTabLabel: { color: Colors.textDark, fontFamily: INTER.semibold, fontSize: TextSize.micro },
-  serviceTabLabelSelected: { color: '#FFFFFF', fontFamily: INTER.bold },
-  panel: { marginTop: 10, gap: 8 },
-  tripTabs: { flexDirection: 'row', gap: 22, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: Colors.border },
-  tripTab: { paddingVertical: 8, marginBottom: -1, borderBottomWidth: 2, borderBottomColor: 'transparent' },
-  tripTabSelected: { borderBottomColor: Colors.primary },
-  tripTabText: { color: Colors.textLight, fontFamily: INTER.medium, fontSize: TextSize.body },
-  tripTabTextSelected: { color: Colors.primary, fontFamily: INTER.bold },
-  panelDescription: { color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.body, lineHeight: 19 },
-  panelHighlight: { alignSelf: 'flex-start', overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: '#FFFFFF', color: '#000000', fontFamily: INTER.bold, fontSize: TextSize.caption },
-  tile: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: '#FFFFFF' },
-  // Narrower Travellers tile (no icon). Lower flex = shorter tile; the date tiles take the freed width.
-  travellerTile: { flex: 0.36, minWidth: 0, paddingHorizontal: 8, gap: 5 },
-  dateCol: { flex: 0.4, minWidth: 0 },
-  tileCopy: { flex: 1, minWidth: 0 },
-  tileLabel: { color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.micro },
-  tileValue: { color: Colors.textDark, fontFamily: INTER.bold, fontSize: TextSize.caption, marginTop: 1 },
-  tileInput: { padding: 0, margin: 0, minHeight: 18, color: Colors.textDark, fontFamily: INTER.bold, fontSize: TextSize.body },
-  swapButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 19, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: '#FFFFFF' },
-  errorText: { color: Colors.error, fontFamily: INTER.regular, fontSize: TextSize.caption },
-  searchButton: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2, paddingLeft: 18, paddingRight: 8, borderRadius: 27, backgroundColor: Colors.primary },
-  searchButtonText: { flex: 1, textAlign: 'center', color: '#FFFFFF', fontFamily: INTER.extrabold, fontSize: TextSize.bodyLarge },
-  searchButtonArrow: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 19, backgroundColor: '#FFFFFF' },
-
-  // Travellers modal
-  modalOverlay: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(12,48,38,0.5)' },
-  modalCard: { padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, gap: 14 },
-  modalTitle: { color: Colors.primaryDark, fontFamily: INTER.extrabold, fontSize: TextSize.title },
-  counterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  counterLabel: { color: Colors.textDark, fontFamily: INTER.bold, fontSize: TextSize.bodyLarge },
-  counter: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  counterButton: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: Colors.surfaceMuted },
-  counterValue: { minWidth: 18, textAlign: 'center', color: Colors.textDark, fontFamily: INTER.extrabold, fontSize: TextSize.bodyLarge },
-  classWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  classChipSelected: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  classTextSelected: { color: '#FFFFFF', fontFamily: INTER.extrabold },
-  modalDone: { minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 23, backgroundColor: Colors.primary },
-  modalDoneText: { color: '#FFFFFF', fontFamily: INTER.extrabold, fontSize: TextSize.body },
+  // Floating search pill straddles the hero's bottom edge; the white card sits behind/below it.
+  searchWrap: { zIndex: 2, marginTop: -HERO_OVERLAP - 8 },
+  searchCard: { zIndex: 1, marginHorizontal: 8, marginTop: -24, paddingHorizontal: 8, paddingTop: 40, paddingBottom: 12, borderRadius: 26, backgroundColor: '#FFFFFF', ...cardShadow, shadowOpacity: 0.08, elevation: 3 },
+  homeSearch: { zIndex: 3, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, paddingLeft: 14, paddingRight: 6, borderRadius: 26, backgroundColor: '#FFFFFF', ...cardShadow, shadowOpacity: 0.14, elevation: 6 },
+  homeSearchInput: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  searchPromptClip: { flex: 1, minWidth: 0, height: 22, justifyContent: 'center', overflow: 'hidden' },
+  searchPromptTrack: { width: '100%', height: 22, justifyContent: 'center' },
+  homeSearchPlaceholder: { width: '100%', color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption, lineHeight: 18, includeFontPadding: false },
+  homeSearchButton: { minWidth: 78, minHeight: 36, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 20, backgroundColor: Colors.primaryDark },
+  homeSearchButtonText: { color: '#FFFFFF', fontFamily: INTER.bold, fontSize: TextSize.caption },
+  serviceTabs: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 },
+  serviceTab: { flexBasis: '31%', flexGrow: 1, minHeight: 78, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 18, borderWidth: 1, borderColor: '#EEF1EE', backgroundColor: '#FFFFFF', paddingHorizontal: 4, paddingVertical: 6, ...cardShadow, shadowOpacity: 0.07, elevation: 2 },
+  serviceTabLabel: { color: Colors.textDark, fontFamily: INTER.semibold, fontSize: TextSize.body },
+  serviceTabDescription: { color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption },
 
   expander: { alignSelf: 'center', width: 44, height: 28, marginTop: 6, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
 
   // Quick actions
-  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: 10, marginTop: 6, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 18 },
-  quickItem: { width: '20%', alignItems: 'center', gap: 6 },
-  quickIcon: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: 28, backgroundColor: Colors.surfaceMuted, borderWidth: 1, borderColor: Colors.borderStrong },
+  quickGrid: { flexDirection: 'row', flexWrap: 'nowrap', justifyContent: 'space-between', gap: 4, marginTop: 6, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 18 },
+  quickItem: { flex: 1, minWidth: 0, minHeight: 72, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 2, borderRadius: 14, borderWidth: 1, borderColor: '#EEF1EE', backgroundColor: '#FFFFFF', ...cardShadow, shadowOpacity: 0.07, elevation: 2 },
+  quickIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   quickLabel: { color: Colors.textDark, fontFamily: INTER.medium, fontSize: TextSize.micro, textAlign: 'center' },
 
   // Sections
@@ -710,11 +546,6 @@ const styles = StyleSheet.create({
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingTop: 4 },
   linkText: { color: '#1E8E3E', fontFamily: INTER.semibold, fontSize: TextSize.body },
   hRow: { paddingHorizontal: 16, paddingBottom: 8, gap: 10 },
-  categoryRow: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
-  categoryChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
-  categoryChipSelected: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  categoryText: { color: Colors.textDark, fontFamily: INTER.semibold, fontSize: TextSize.caption },
-  categoryTextSelected: { color: '#FFFFFF', fontFamily: INTER.extrabold },
   emptyPackages: { paddingHorizontal: 16, paddingBottom: 8, color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption },
 
   // Offers
@@ -728,7 +559,7 @@ const styles = StyleSheet.create({
 
   // Destinations (same as Explore)
   destCard: { width: 132, height: 138, borderRadius: 14, overflow: 'hidden', backgroundColor: Colors.surfaceMuted, ...cardShadow },
-  destImage: { flex: 1, justifyContent: 'space-between', padding: 8 },
+  destImage: { flex: 1, justifyContent: 'flex-end', padding: 8 },
   destImageStyle: { borderRadius: 14 },
   destShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(12,48,38,0.22)' },
   saveButton: { position: 'absolute', top: 8, right: 8, zIndex: 1, width: 26, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },

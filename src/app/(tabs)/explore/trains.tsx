@@ -79,31 +79,34 @@ export default function TrainsScreen() {
 
   return (
     <AppScreen headerTone="light" edges={['top']} lato>
-      <ServiceTopBar title="Trains" titleFontFamily="Lato-Bold" />
+      <ServiceTopBar title="Trains" titleFontFamily="Lato-Bold" compact />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: Colors.white }} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
           <TrainBanner title="Book train tickets" text="Search routes, compare classes and check seat availability." />
 
           <Card style={{ marginTop: -34 }}>
-            <SectionTitle eyebrow="PLAN YOUR JOURNEY" title="Where are you headed?" />
             <View style={s.stations}>
-              <StationButton label="FROM" code={search.from} placeholder="Select departure" icon="radio-button-on-outline" onPress={() => setPicker('from')} />
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Swap stations" onPress={swap} style={s.swap}><Ionicons name="swap-vertical" size={18} color={Colors.white} /></TouchableOpacity>
-              <StationButton label="TO" code={search.to} placeholder="Select arrival" icon="location-outline" onPress={() => setPicker('to')} />
+              <StationButton label="From" code={search.from} placeholder="Where from?" icon="radio-button-on-outline" onPress={() => setPicker('from')} />
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Swap stations" onPress={swap} style={s.swap}><Ionicons name="swap-horizontal" size={19} color={Colors.primary} /></TouchableOpacity>
+              <StationButton label="To" code={search.to} placeholder="Where to?" icon="location-outline" onPress={() => setPicker('to')} />
             </View>
 
-            <View style={{ flexDirection: 'row', marginTop: 16 }}>
-              <DateField compact label="DEPARTURE DATE" value={search.date} placeholder="Add date" onChange={(d) => setTrainSearch({ date: d })} />
+            <View style={s.detailsRow}>
+              <DateField tile label="Departure" value={search.date} placeholder="Add date" onChange={(d) => setTrainSearch({ date: d })} />
             </View>
 
-            <Text style={s.label}>CLASS</Text>
+            <Text style={s.label}>Class</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
               <Chip label="Any class" selected={search.classCode === 'ANY'} onPress={() => setTrainSearch({ classCode: 'ANY' })} />
               {ALL_CLASSES.map((c) => <Chip key={c} label={c} selected={search.classCode === c} onPress={() => setTrainSearch({ classCode: c })} />)}
             </ScrollView>
 
             {errorMsg ? <Text style={s.error}>{errorMsg}</Text> : null}
-            <View style={{ marginTop: 14 }}><PrimaryButton variant="dark" label="Search trains" icon="search" onPress={runSearch} /></View>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Search trains" onPress={runSearch} style={s.searchButton}>
+              <Ionicons name="search-outline" size={21} color={Colors.white} />
+              <Text style={s.searchButtonText}>Search Trains</Text>
+              <View style={s.searchArrow}><Ionicons name="arrow-forward" size={21} color={Colors.primaryDark} /></View>
+            </TouchableOpacity>
           </Card>
 
           {searched ? (
@@ -172,15 +175,19 @@ function StationButton({ label, code, placeholder, icon, onPress }: { label: str
 const s = StyleSheet.create({
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   pad: { paddingHorizontal: 10 },
-  stations: { gap: 8, position: 'relative' },
-  station: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
-  stationLabel: { ...Ui.eyebrow, fontFamily: 'Lato-Black', color: Colors.textLight, letterSpacing: 1 },
+  stations: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  detailsRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  station: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 62, paddingHorizontal: 9, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  stationLabel: { ...Ui.eyebrow, fontFamily: 'Lato-Black', color: Colors.textLight, letterSpacing: 0.4, textTransform: 'none' },
   stationValue: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark, marginTop: 2 },
   stationCode: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, color: Colors.textLight, marginTop: 1 },
-  swap: { position: 'absolute', right: 44, top: '50%', marginTop: -19, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primary, borderWidth: 3, borderColor: Colors.surface, zIndex: 2 },
+  swap: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
   label: { ...Ui.eyebrow, fontFamily: 'Lato-Black', color: Colors.textLight, marginTop: 16, marginBottom: 8 },
   chips: { gap: 8, alignItems: 'center' },
   error: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.error, marginTop: 10 },
+  searchButton: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, paddingLeft: 20, paddingRight: 8, borderRadius: 30, backgroundColor: Colors.primary },
+  searchButtonText: { flex: 1, color: Colors.white, fontFamily: 'Lato-Bold', fontSize: TextSize.bodyLarge, textAlign: 'center' },
+  searchArrow: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: Colors.white },
   popular: { flexDirection: 'row', gap: 8, paddingRight: Ui.space.page },
   route: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 999, backgroundColor: Colors.surfaceMuted },
   routeText: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, color: Colors.primary },

@@ -129,22 +129,20 @@ export default function HotelsScreen() {
     <SafeAreaView headerTone="light" style={styles.safeArea} edges={['top']} lato>
       <ScrollView style={{ flex: 1, backgroundColor: Colors.white }} showsVerticalScrollIndicator={false} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <View style={styles.content}>
-          <HotelHeader title="Find your stay" subtitle="Distinctive stays, chosen for your journey." eyebrow="LEMONTRIP / HOTELS" onBack={handleBack} />
+          <HotelHeader title="Find your stay" subtitle="Distinctive stays, chosen for your journey." eyebrow="LEMONTRIP / HOTELS" onBack={handleBack} compactTopBar />
 
           <View style={styles.searchPanel}>
             <View style={styles.searchTitleRow}><TravelArtworkIcon name="hotel" size={34} /><Text style={styles.searchTitle}>Where are you staying?</Text></View>
             <View style={styles.searchFields}>
               <View style={[styles.field, styles.fullWidthField]}>
-                <Text style={styles.fieldLabel}>DESTINATION</Text>
-                <View style={styles.inputWrap}><Ionicons name="location-outline" size={16} color={Colors.textLight} /><TextInput value={destination} onChangeText={setDestination} placeholder="City, region or property" placeholderTextColor={Colors.textLight} style={styles.input} /></View>
+                <Text style={styles.fieldLabel}>Destination</Text>
+                <View style={styles.inputWrap}><Ionicons name="location-outline" size={18} color={Colors.textLight} /><TextInput value={destination} onChangeText={setDestination} placeholder="Where to?" placeholderTextColor={Colors.textLight} style={styles.input} /></View>
               </View>
               <View style={styles.dateRow}>
-                <DateField label="CHECK-IN" value={checkIn} onChange={setCheckIn} />
-                <DateField label="CHECK-OUT" value={checkOut} onChange={setCheckOut} minDate={checkIn || undefined} />
+                <DateField tile label="Check-in" value={checkIn} placeholder="Add date" onChange={setCheckIn} />
+                <DateField tile label="Check-out" value={checkOut} placeholder="Add date" onChange={setCheckOut} minDate={checkIn || undefined} />
               </View>
-              <View style={[styles.field, styles.fullWidthField]}>
-                <Text style={styles.fieldLabel}>GUESTS & ROOMS</Text>
-                <View style={styles.occupancy}>
+              <View style={styles.occupancy}>
                   <View style={styles.occupancyRow}>
                     <Text style={styles.occupancyLabel}>Guests</Text>
                     <View style={styles.stepper}>
@@ -169,11 +167,12 @@ export default function HotelsScreen() {
                       </TouchableOpacity>
                     </View>
                   </View>
-                </View>
               </View>
             </View>
-            <TouchableOpacity accessibilityRole="button" onPress={handleSearch} style={styles.searchButton}>
-              <Ionicons name="search-outline" size={17} color={Colors.white} /><Text style={styles.searchButtonText}>Search hotels</Text>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Search hotels" onPress={handleSearch} style={styles.searchButton}>
+              <Ionicons name="search-outline" size={21} color={Colors.white} />
+              <Text style={styles.searchButtonText}>Search Hotels</Text>
+              <View style={styles.searchArrow}><Ionicons name="arrow-forward" size={21} color={Colors.primaryDark} /></View>
             </TouchableOpacity>
           </View>
 
@@ -227,22 +226,23 @@ const styles = StyleSheet.create({
   searchTitle: { flexShrink: 1, color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold },
   searchFields: { width: '100%', gap: 8 },
   field: { width: '100%', marginBottom: 4 },
-  dateRow: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  dateRow: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   fullWidthField: { width: '100%' },
   fieldLabel: { color: Colors.textLight, fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.extraBold, letterSpacing: 0.8, marginBottom: 5 },
   inputWrap: { minHeight: Ui.field.minHeight, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9, borderRadius: Ui.radius.control, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
   input: { minHeight: Ui.field.minHeight,  flex: 1, minWidth: 0, paddingVertical: 8, color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.body },
   dateInput: { minHeight: Ui.field.minHeight, paddingHorizontal: 9, borderRadius: Ui.radius.control, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background, color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.body },
-  occupancy: { paddingHorizontal: 12, borderRadius: Ui.radius.control, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
-  occupancyRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 8 },
-  occupancyRowDivider: { borderTopWidth: 1, borderTopColor: Colors.border },
+  occupancy: { width: '100%', flexDirection: 'row', gap: 8 },
+  occupancyRow: { flex: 1, minWidth: 0, minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingHorizontal: 8, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  occupancyRowDivider: { borderTopWidth: 0 },
   occupancyLabel: { flex: 1, flexShrink: 1, color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.bold },
   stepper: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
-  stepperButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: Ui.radius.control, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  stepperButton: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: Ui.radius.control, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
   stepperButtonDisabled: { opacity: 0.35 },
-  occupancyCount: { flexShrink: 0, minWidth: 28, color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.bold, textAlign: 'center' },
-  searchButton: { minHeight: Ui.button.minHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 7, borderRadius: Ui.radius.button, backgroundColor: '#103D30' },
-  searchButtonText: { color: Colors.white, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold },
+  occupancyCount: { flexShrink: 0, minWidth: 22, color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.caption, fontWeight: FontWeight.bold, textAlign: 'center' },
+  searchButton: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10, paddingLeft: 20, paddingRight: 8, borderRadius: 30, backgroundColor: Colors.primary },
+  searchButtonText: { flex: 1, color: Colors.white, fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, textAlign: 'center' },
+  searchArrow: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: Colors.white },
   resultsHeader: { marginTop: 23, paddingHorizontal: 16, gap: 12 },
   resultsEyebrow: { color: Colors.secondary, fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.extraBold, letterSpacing: 1 },
   resultsTitle: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.title, fontWeight: FontWeight.extraBold, marginTop: 3 },

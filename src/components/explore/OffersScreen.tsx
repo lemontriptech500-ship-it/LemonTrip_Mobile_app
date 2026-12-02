@@ -170,18 +170,7 @@ export default function OffersScreen() {
       >
         <View style={styles.pageContainer}>
 
-          {/* ================= HERO / TITLE ================= */}
-
-          <View style={styles.heroWrap}>
-          <View style={styles.hero}>
-            <Image source={require('../../../assets/images/Coastal Getaway Travel Sale.png')} resizeMode="cover" style={styles.heroImg} />
-            <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.10)' }} />
-            <View style={styles.heroCopy}>
-              {/* <Text style={styles.heroScript}>Offers</Text> */}
-              {/* <Text style={styles.heroTagline}>travel more, spend less</Text> */}
-            </View>
-          </View>
-          </View>
+          {/* Explore-style offer search at the top */}
           <View style={styles.searchCard}>
             <View style={styles.searchPill}>
               <Ionicons name="search-outline" size={20} color={Colors.textLight} />
@@ -191,34 +180,34 @@ export default function OffersScreen() {
               </TouchableOpacity>
             </View>
             <View style={styles.cardChips}>
-<ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.categoryRow}
-            >
-              {(['All', ...categories] as const).map((category) => (
-                <TouchableOpacity
-                  key={category}
-                  onPress={() => setActiveCategory(category)}
-                  activeOpacity={0.8}
-                  style={[
-                    styles.categoryChip,
-                    activeCategory === category &&
-                      styles.categoryChipActive,
-                  ]}
-                >
-                  <Text
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.categoryRow}
+              >
+                {(['All', ...categories] as const).map((category) => (
+                  <TouchableOpacity
+                    key={category}
+                    onPress={() => setActiveCategory(category)}
+                    activeOpacity={0.8}
                     style={[
-                      styles.categoryText,
+                      styles.categoryChip,
                       activeCategory === category &&
-                        styles.categoryTextActive,
+                        styles.categoryChipActive,
                     ]}
                   >
-                    {category}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
+                    <Text
+                      style={[
+                        styles.categoryText,
+                        activeCategory === category &&
+                          styles.categoryTextActive,
+                      ]}
+                    >
+                      {category}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
             </View>
           </View>
 
@@ -576,14 +565,8 @@ const styles = StyleSheet.create({
   pageContainer: { width: '100%', maxWidth: 1380, alignSelf: 'center' },
   sourceNotice: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginHorizontal: 20, marginTop: 18, padding: 13, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   sourceNoticeText: { flex: 1, color: Colors.textLight, fontFamily: LATO.regular, fontSize: TextSize.caption, lineHeight: 18 },
-  heroWrap: { paddingHorizontal: 10, paddingTop: 10 },
-  hero: { width: '100%', aspectRatio: 1.7, borderRadius: 24, overflow: 'hidden', backgroundColor: '#103D30', justifyContent: 'flex-start', paddingTop: 69 },
-  heroImg: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
-  heroCopy: { paddingLeft: 18 },
-  heroScript: { fontFamily: 'Italianno', fontSize: 58, lineHeight: 60, color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } },
-  heroTagline: { fontFamily: LATO.bold, fontSize: 16, lineHeight: 20, color: '#FFFFFF', marginLeft: 38, marginTop: -6, textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
-  searchCard: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, marginHorizontal: 10, marginTop: -104, padding: 8, borderRadius: 22, shadowColor: Colors.primaryDark, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.035, shadowRadius: 10, elevation: 1 },
-  searchPill: { minHeight: 48, paddingLeft: 14, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 24, backgroundColor: '#F7F9F7', borderWidth: 1, borderColor: Colors.border },
+  searchCard: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong, marginHorizontal: 10, marginTop: 10, padding: 10, borderRadius: 18, shadowColor: Colors.primaryDark, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.035, shadowRadius: 10, elevation: 1 },
+  searchPill: { minHeight: 46, paddingLeft: 14, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 23, backgroundColor: '#F7F9F7', borderWidth: 1, borderColor: Colors.border },
   searchInput: { flex: 1, minWidth: 0, color: Colors.textDark, fontFamily: LATO.regular, fontSize: 13, paddingVertical: 10 },
   filterBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primary },
   cardChips: { marginTop: 10 },

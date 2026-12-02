@@ -3,7 +3,7 @@ import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { Alert } from '@/components/ui/Alert';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
-import { HeroBox, PACKAGE_ROUTES, PackageProgress } from '@/components/packages/PackageUi';
+import { PACKAGE_ROUTES, PackageProgress } from '@/components/packages/PackageUi';
 import { EmptyState, FlowScreen, PrimaryButton, goBackOr, goTo, replaceTo } from '@/components/trains/TrainUi';
 import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
@@ -13,15 +13,15 @@ import { useContentItems } from '@/utils/contentApi';
 import { selectPackage } from '@/utils/packageBookingStore';
 import { isInWishlist, toggleWishlist, useWishlist } from '@/utils/wishlistStore';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { Image, Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Image, ImageBackground, Linking, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const GREEN = '#103D30';
 const TOP_EXPERIENCES = 4;
+const HERO_HEIGHT = 180;
 
 export default function PackageDetailScreen() {
   useAppLanguage();
@@ -29,16 +29,43 @@ export default function PackageDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { items: travelPackages, loading } = useContentItems<TravelPackage>('package');
   const pkg = travelPackages.find((item) => item.id === id);
+  const gallery = pkg ? getPackageGallery(pkg.id, pkg.title, pkg.destination, pkg.image, pkg.gallery) : [];
+  const days = pkg?.itinerary ?? [];
+  const journeyImages = days.length && gallery.length
+    ? days.map((_, index) => gallery[index % gallery.length])
+    : gallery;
+  const heroGallery = [...new Set(journeyImages)];
+  const { width } = useWindowDimensions();
+  const heroWidth = Math.min(width, 760);
+  const heroStep = heroWidth;
+  const [activeHeroImage, setActiveHeroImage] = useState(0);
+  const heroCarouselRef = useRef<ScrollView>(null);
+  const activeHeroImageRef = useRef(0);
   const [showAllDays, setShowAllDays] = useState(false);
   const [showAllHighlights, setShowAllHighlights] = useState(false);
   const back = () => goBackOr(PACKAGE_ROUTES.list);
+
+  useEffect(() => {
+    if (heroGallery.length < 2) return;
+
+    activeHeroImageRef.current = 0;
+    setActiveHeroImage(0);
+    heroCarouselRef.current?.scrollTo({ x: 0, animated: false });
+    const timer = setInterval(() => {
+      const next = (activeHeroImageRef.current + 1) % heroGallery.length;
+      activeHeroImageRef.current = next;
+      setActiveHeroImage(next);
+      heroCarouselRef.current?.scrollTo({ x: next * heroStep, animated: next !== 0 });
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [heroGallery.length, heroStep, id]);
 
   const topBar = (
     <View style={s.topBar}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={back} style={s.backBtn}>
         <Ionicons name="arrow-back" size={22} color="#000000" />
       </TouchableOpacity>
-      <Text accessibilityRole="header" style={s.topTitle}>Packages</Text>
+      <Text accessibilityRole="header" style={s.topTitle}>Package Details</Text>
     </View>
   );
 
@@ -65,11 +92,9 @@ export default function PackageDetailScreen() {
 
   const book = () => { selectPackage(pkg); goTo(PACKAGE_ROUTES.plan); };
   const share = () => { void Share.share({ message: `${pkg.title} · ${pkg.duration} · ${pkg.price} per person on LemonTrip` }).catch(() => undefined); };
-  const gallery = getPackageGallery(pkg.id, pkg.title, pkg.destination, pkg.image, pkg.gallery);
   const saved = isInWishlist(pkg.id);
   const place = pkg.destination ?? pkg.location ?? 'Holiday package';
   const tripType = pkg.categories?.includes('International') ? 'International' : pkg.categories?.includes('Domestic') ? 'Domestic' : null;
-  const days = pkg.itinerary ?? [];
   const highlights = pkg.highlights ?? [];
   const visibleHighlights = showAllHighlights ? highlights : highlights.slice(0, TOP_EXPERIENCES);
   const durationLines = pkg.duration.split(/,\s*/);
@@ -99,33 +124,58 @@ export default function PackageDetailScreen() {
       {topBar}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
         <View style={s.content}>
-          {/* ---------- hero ---------- */}
-          <HeroBox uri={gallery[0] ?? pkg.image} style={s.hero}>
-            <LinearGradient pointerEvents="none" colors={['rgba(8,34,52,0.78)', 'rgba(8,34,52,0.45)', 'rgba(8,34,52,0.05)']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0.4 }} end={{ x: 1, y: 0.6 }} style={StyleSheet.absoluteFill} />
-            <View style={s.heroActions}>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel={saved ? 'Remove package from wishlist' : 'Save package to wishlist'} onPress={() => toggleWishlist({ id: pkg.id, name: pkg.title, image: pkg.image, price: pkg.price, category: 'Packages', location: pkg.destination })} style={s.roundBtn}>
-                <Ionicons name={saved ? 'heart' : 'heart-outline'} size={18} color={saved ? '#D92D20' : GREEN} />
-              </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share package" onPress={share} style={s.roundBtn}>
-                <Ionicons name="share-social-outline" size={18} color="#000000" />
-              </TouchableOpacity>
-            </View>
-            <View style={s.heroCopy}>
-              <View style={s.heroPlace}>
-                <Ionicons name="location-outline" size={13} color={Colors.white} />
-                <Text style={s.heroPlaceText} numberOfLines={1}>{place.toUpperCase()}</Text>
+          <View style={s.packageSummary}>
+            <View style={s.summaryHeading}>
+              <Text style={s.summaryTitle}>{pkg.title}</Text>
+              <View style={s.summaryActions}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={saved ? 'Remove package from wishlist' : 'Save package to wishlist'} onPress={() => toggleWishlist({ id: pkg.id, name: pkg.title, image: pkg.image, price: pkg.price, category: 'Packages', location: pkg.destination })} style={s.roundBtn}>
+                  <Ionicons name={saved ? 'heart' : 'heart-outline'} size={18} color={saved ? '#D92D20' : GREEN} />
+                </TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share package" onPress={share} style={s.roundBtn}>
+                  <Ionicons name="share-social-outline" size={18} color="#000000" />
+                </TouchableOpacity>
               </View>
-              <Text style={s.heroTitle} numberOfLines={3}>{pkg.title}</Text>
-              <View style={s.heroMeta}>
-                <View style={s.heroMetaItem}><Ionicons name="time-outline" size={14} color={Colors.white} /><Text style={s.heroMetaText}>{pkg.duration}</Text></View>
-                {tripType ? <View style={s.heroMetaItem}><Ionicons name="airplane-outline" size={14} color={Colors.white} /><Text style={s.heroMetaText}>{tripType}</Text></View> : null}
-                {pkg.rating ? <View style={s.heroMetaItem}><Ionicons name="star" size={13} color={Colors.white} /><Text style={s.heroMetaText}>{pkg.rating.replace(/[^0-9.]/g, '')}</Text></View> : null}
-              </View>
-              <Text style={s.heroDesc} numberOfLines={3}>{pkg.description}</Text>
             </View>
-          </HeroBox>
+            <Text style={s.summaryDescription}>{pkg.description}</Text>
+          </View>
 
-          <PackageProgress current={0} overlap />
+          <View style={s.heroFrame}>
+            <ScrollView
+              ref={heroCarouselRef}
+              horizontal
+              decelerationRate="fast"
+              snapToInterval={heroStep}
+              snapToAlignment="start"
+              showsHorizontalScrollIndicator={false}
+              style={s.heroGallery}
+              contentContainerStyle={s.heroSliderContent}
+              contentOffset={{ x: 0, y: 0 }}
+              onMomentumScrollEnd={({ nativeEvent }) => {
+                const pageIndex = Math.round(nativeEvent.contentOffset.x / heroStep);
+                const index = Math.max(0, Math.min(heroGallery.length - 1, pageIndex));
+                activeHeroImageRef.current = index;
+                setActiveHeroImage(index);
+              }}
+            >
+              {heroGallery.map((image, index) => (
+                <ImageBackground
+                  key={`${image}-${index}`}
+                  accessibilityLabel={`${pkg.title} photo ${index + 1}`}
+                  source={{ uri: image }}
+                  imageStyle={s.heroSlideImage}
+                  style={[s.heroSlide, { width: heroWidth }]}
+                />
+              ))}
+            </ScrollView>
+          </View>
+
+          {heroGallery.length > 1 ? (
+            <View style={s.heroDots}>
+              {heroGallery.map((image, index) => <View key={`${image}-dot-${index}`} style={[s.heroDot, index === activeHeroImage && s.heroDotActive]} />)}
+            </View>
+          ) : null}
+
+          <PackageProgress current={0} />
 
           {/* ---------- at a glance ---------- */}
           <View style={s.card}>
@@ -286,18 +336,20 @@ const s = StyleSheet.create({
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
   topTitle: { flex: 1, fontFamily: 'Lato-Bold', fontSize: 18, color: '#000000' },
 
-  hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 250, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
-  heroImg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' },
-  heroActions: { position: 'absolute', top: 14, right: 14, flexDirection: 'row', gap: 10 },
+  heroFrame: { alignSelf: 'stretch', width: '100%', height: HERO_HEIGHT, marginTop: 18, overflow: 'hidden', backgroundColor: '#FFFFFF' },
+  heroGallery: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  heroSliderContent: { alignItems: 'stretch' },
+  heroSlide: { height: HERO_HEIGHT, overflow: 'hidden', borderRadius: 14, backgroundColor: '#0E3B52' },
+  heroSlideImage: { borderRadius: 14 },
   roundBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.white },
-  heroCopy: { width: '78%', paddingTop: 44 },
-  heroPlace: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  heroPlaceText: { fontFamily: 'Lato-Bold', fontSize: 11, letterSpacing: 1.2, color: Colors.white, flexShrink: 1 },
-  heroTitle: { fontFamily: 'Lato-Black', fontSize: 24, lineHeight: 28, color: Colors.white, marginTop: 6 },
-  heroMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 14, rowGap: 4, marginTop: 8 },
-  heroMetaItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  heroMetaText: { fontFamily: 'Lato-Regular', fontSize: 12, color: Colors.white },
-  heroDesc: { fontFamily: 'Lato-Regular', fontSize: 11, lineHeight: 16, color: Colors.white, marginTop: 10 },
+  heroDots: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 2 },
+  heroDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#C6D0CC' },
+  heroDotActive: { width: 18, backgroundColor: GREEN },
+  packageSummary: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 2 },
+  summaryHeading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  summaryTitle: { flex: 1, fontFamily: 'Lato-Black', fontSize: 20, lineHeight: 25, color: Colors.textDark },
+  summaryActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  summaryDescription: { fontFamily: 'Lato-Regular', fontSize: 13, lineHeight: 18, color: Colors.textLight, marginTop: 4 },
 
   card: { ...Ui.card, marginHorizontal: 10, marginBottom: 12, padding: 14, borderRadius: 22 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
