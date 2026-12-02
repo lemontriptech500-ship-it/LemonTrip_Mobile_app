@@ -25,7 +25,7 @@ export default function SignupScreen() {
   const [cc, setCc] = useState('+91');
   const [ccOpen, setCcOpen] = useState(false);
   const phoneOtp = useFirebasePhoneOtp();
-  const [mode, setMode] = useState<'email' | 'phone'>('email');
+  const [mode, setMode] = useState<'email' | 'phone'>('phone');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({ name: '', email: '', phone: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
@@ -120,34 +120,24 @@ export default function SignupScreen() {
                     {errors.name ? <Text accessibilityRole="alert" style={s.err}>{errors.name}</Text> : null}
                     <>
                     <View style={[s.idWrap, !!(mode === 'phone' ? errors.phone : errors.email) && s.inputErr]}>
-                      {mode === 'phone' ? (
+                      {(mode === 'phone' || !email.trim()) ? (
                         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Select country code" onPress={() => setCcOpen((o) => !o)} style={s.cc}>
                           <Text style={s.ccText}>{cc}</Text>
                           <Ionicons name={ccOpen ? 'chevron-up' : 'chevron-down'} size={16} color={GREEN} />
                         </TouchableOpacity>
                       ) : null}
-                      <TextInput accessibilityLabel="Email or mobile number" autoComplete="email" value={mode === 'email' ? email : phone} placeholder="Enter Email or Mobile Number" placeholderTextColor={Colors.textLight} autoCapitalize="none" keyboardType="email-address" style={s.idInput}
-                        onChangeText={(v) => {
-                          setNotice(null); setVerificationSent(false);
-                          const phoneMode = Boolean(v.trim()) && /^[+\d\s()-]+$/.test(v.trim());
-                          setMode(phoneMode ? 'phone' : 'email');
-                          if (phoneMode) {
-                            let d = v.replace(/\D/g, '');
-                            if (v.trim().startsWith('+') && d.startsWith(cc.slice(1))) d = d.slice(cc.length - 1);
-                            setPhone(d.slice(0, cc === '+91' ? 10 : 15));
-                            if (errors.phone) setErrors((c) => ({ ...c, phone: '' }));
-                          } else {
-                            setEmail(v);
-                            if (!v.trim()) setPhone('');
-                            if (errors.email) setErrors((c) => ({ ...c, email: '' }));
-                          }
-                          if (phoneOtp.challenge) void phoneOtp.reset();
-                        }} />
+                      {mode === 'phone' ? (
+                        <TextInput accessibilityLabel="Mobile number" value={phone} placeholder="Enter Mobile Number" placeholderTextColor={Colors.textLight} keyboardType="phone-pad" maxLength={cc === '+91' ? 10 : 15} style={s.idInput}
+                          onChangeText={(v) => { setNotice(null); setPhone(v.replace(/\D/g, '').slice(0, cc === '+91' ? 10 : 15)); if (errors.phone) setErrors((c) => ({ ...c, phone: '' })); if (phoneOtp.challenge) void phoneOtp.reset(); }} />
+                      ) : (
+                        <TextInput accessibilityLabel="Email address" autoComplete="email" value={email} placeholder="Enter Email Address" placeholderTextColor={Colors.textLight} autoCapitalize="none" keyboardType="email-address" style={s.idInput}
+                          onChangeText={(v) => { setNotice(null); setVerificationSent(false); setEmail(v); if (errors.email) setErrors((c) => ({ ...c, email: '' })); }} />
+                      )}
                     </View>
-                    {mode === 'phone' && ccOpen ? (
+                    {(mode === 'phone' || !email.trim()) && ccOpen ? (
                       <View style={s.ccList}>
                         {COUNTRIES.map((x) => (
-                          <TouchableOpacity key={x.n} accessibilityRole="button" onPress={() => { setCc(x.c); setCcOpen(false); if (x.c === '+91') setPhone((d) => d.slice(0, 10)); }} style={s.ccItem}>
+                          <TouchableOpacity key={x.n} accessibilityRole="button" onPress={() => { setCc(x.c); setCcOpen(false); setPhone((d) => d.slice(0, x.c === '+91' ? 10 : 15)); }} style={s.ccItem}>
                             <Text style={s.ccItemText}>{x.n}</Text>
                             <Text style={s.ccItemCode}>{x.c}</Text>
                           </TouchableOpacity>
@@ -174,6 +164,7 @@ export default function SignupScreen() {
                 {mode === 'email' && verificationSent ? <AuthButton label="CONTINUE TO LOG IN" plain onPress={() => router.replace('/login')} /> : <AuthButton label={label} plain muted={muted} loading={busy} onPress={() => void validateAndSignup()} />}
                 {!verifying ? (
                   <>
+                    <TouchableOpacity accessibilityRole="button" onPress={() => { setMode(mode === 'email' ? 'phone' : 'email'); setCcOpen(false); setNotice(null); setErrors({ name: '', email: '', phone: '', password: '' }); if (phoneOtp.challenge) void phoneOtp.reset(); }} style={s.modeLink}><Text style={s.modeLinkText}>{mode === 'email' ? 'Sign up with Mobile' : 'Sign up with Email'}</Text></TouchableOpacity>
                     <AuthDivider />
                     <View style={s.icons}><GoogleAuthButton compact label="Sign up with Google" onSuccess={async (idToken) => { await login(await loginWithGoogle(idToken, 'signup')); router.replace('/(tabs)/home'); }} /></View>
                     <AuthLegalLinks onTerms={() => router.push('/terms' as Href)} onPrivacy={() => router.push('/privacy' as Href)} />
@@ -218,4 +209,6 @@ const s = StyleSheet.create({
   ccItem: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F2F1' },
   ccItemText: { fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark },
   ccItemCode: { fontFamily: 'Lato-Bold', fontSize: 14, color: GREEN },
+  modeLink: { alignSelf: 'center', paddingVertical: 14, marginTop: 4 },
+  modeLinkText: { fontFamily: 'Lato-Bold', fontSize: 14, color: GREEN },
 });
