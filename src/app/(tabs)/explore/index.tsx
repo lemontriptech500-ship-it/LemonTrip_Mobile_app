@@ -11,7 +11,7 @@ import { getPackageGallery } from '@/data/packageImages';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Image, ImageBackground, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ImageBackground, ScrollView, StyleSheet, View } from 'react-native';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -69,8 +69,6 @@ export default function ExploreScreen() {
   useAppLanguage();
   useWishlist();
   const user = useAuth();
-  const { width } = useWindowDimensions();
-  const isWide = width >= 900;
   const [query, setQuery] = useState('');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -142,14 +140,9 @@ export default function ExploreScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.pageContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.pageWidth}>
 
-          <View style={styles.heroWrap}>
-          <View style={styles.hero}>
-            <Image source={require('../../../../assets/images/explore-hero.webp')} resizeMode="cover" style={styles.heroImg} />
-          </View>
-          </View>
-
-          {/* Destination discovery search and filters */}
-          <View style={styles.searchStrip}>
+          <View style={styles.discoveryTop}>
+            {/* Destination discovery search and filters */}
+            <View style={styles.searchStrip}>
             <View style={styles.searchPill}>
               <Ionicons name="search-outline" size={22} color={Colors.textLight} />
               <TextInput
@@ -176,7 +169,7 @@ export default function ExploreScreen() {
                 <Ionicons name="options-outline" size={22} color={Colors.white} />
                 {activeFilterCount > 0 ? <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{activeFilterCount}</Text></View> : null}
               </TouchableOpacity>
-            </View>
+              </View>
 
             <ScrollView horizontal style={styles.travelStyleScroller} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.travelStyleScroll}>
               {experienceTypes.map((experience) => {
@@ -247,6 +240,7 @@ export default function ExploreScreen() {
                 </View>
               </View>
             ) : null}
+          </View>
           </View>
 
           {/* Handpicked journeys */}
@@ -415,10 +409,7 @@ const styles = StyleSheet.create({
   pageContent: { paddingBottom: 28 },
   pageWidth: { width: '100%', maxWidth: 1380, alignSelf: 'center' },
 
-  // Hero: rounded photo card with the search card overlapping its bottom edge
-  heroWrap: { paddingHorizontal: 10, paddingTop: 10 },
-  hero: { width: '100%', aspectRatio: 1.7, borderRadius: 24, overflow: 'hidden', backgroundColor: Colors.border },
-  heroImg: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
+  discoveryTop: { paddingHorizontal: 10, paddingTop: 10 },
 
   // Search
   popularHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Ui.space.page, marginTop: 18, marginBottom: 10 },
@@ -429,7 +420,7 @@ const styles = StyleSheet.create({
   popChipOn: { backgroundColor: '#103D30', borderColor: '#103D30' },
   popChipText: { fontFamily: LATO.regular, fontSize: TextSize.caption, color: Colors.textDark },
   popChipTextOn: { color: Colors.white },
-  searchStrip: { ...Ui.card, marginHorizontal: 10, marginTop: -98, padding: 10, borderRadius: 18, zIndex: 5, ...SHADOW },
+  searchStrip: { ...Ui.card, marginHorizontal: 0, padding: 10, borderRadius: 18, zIndex: 5, ...SHADOW },
   searchPill: { minHeight: 46, paddingLeft: 14, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 23, backgroundColor: '#F7F9F7', borderWidth: 1, borderColor: Colors.border },
   searchText: { flex: 1, minWidth: 0, color: Colors.textDark, fontFamily: LATO.regular, fontSize: TextSize.body, paddingVertical: 8 },
   clearSearch: { padding: 4 },

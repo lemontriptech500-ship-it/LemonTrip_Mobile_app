@@ -10,9 +10,9 @@ import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native'
 const GREEN = '#103D30';
 
 /** White top bar: back, title, mint settings gear. */
-export function ServiceTopBar({ title, fallback = '/(tabs)/explore', titleFontFamily = 'Inter-Bold' }: { title: string; fallback?: string; titleFontFamily?: 'Inter-Bold' | 'Lato-Bold' }) {
+export function ServiceTopBar({ title, fallback = '/(tabs)/explore', titleFontFamily = 'Inter-Bold', compact = false }: { title: string; fallback?: string; titleFontFamily?: 'Inter-Bold' | 'Lato-Bold'; compact?: boolean }) {
   return (
-    <View style={s.topBar}>
+    <View style={[s.topBar, compact && s.topBarCompact]}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback as never))} style={s.topBtn}>
         <Ionicons name="arrow-back" size={22} color={GREEN} />
       </TouchableOpacity>
@@ -47,6 +47,7 @@ export function ServiceBanner({ eyebrow, title, subtitle, image = DEFAULT_BANNER
 
 const s = StyleSheet.create({
   topBar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
+  topBarCompact: { minHeight: 52, paddingVertical: 6 },
   topBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   topBtnTint: { backgroundColor: Colors.successSoft },
   topTitle: { flex: 1, fontFamily: 'Inter-Bold', fontSize: TextSize.title, color: GREEN },

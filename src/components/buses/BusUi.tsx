@@ -145,7 +145,7 @@ export const busStyles = StyleSheet.create({
 });
 
 const s = StyleSheet.create({
-  hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
+  hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
   heroCopy: { width: '78%', paddingTop: 30 },
   heroEyebrow: { fontFamily: INTER.semibold, fontSize: 11, letterSpacing: 1.2, color: Colors.white },
   heroTitle: { fontFamily: INTER.extrabold, fontSize: 24, lineHeight: 28, color: Colors.white, marginTop: 6 },

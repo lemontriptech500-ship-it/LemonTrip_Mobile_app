@@ -7,63 +7,147 @@ import type { PackageCategory, TravelPackage } from '@/types/content';
 import { useContentItems } from '@/utils/contentApi';
 import { isInWishlist, toggleWishlist, useWishlist } from '@/utils/wishlistStore';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Image, ImageBackground, ScrollView, StyleSheet, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ImageBackground, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { getPackageGallery } from '@/data/packageImages';
 
 const GREEN = '#103D30';
 const FEELINGS: PackageCategory[] = ['International', 'Domestic'];
-const FEELING_ICONS: Record<string, React.ComponentProps<typeof Ionicons>['name']> = { International: 'globe-outline', Domestic: 'map-outline' };
+const FALLBACK_SLIDES = [
+  { id: 'travel-escape', title: 'Find your next escape', image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85' },
+  { id: 'coastal-getaway', title: 'Make time for the coast', image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85' },
+  { id: 'mountain-retreat', title: 'Take the scenic route', image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=85' },
+];
+
+function shuffleBySeed<T>(items: readonly T[], seed: number) {
+  const shuffled = [...items];
+  let state = Math.floor(seed * 2_147_483_646) + 1;
+  const random = () => {
+    state = (state * 48_271) % 2_147_483_647;
+    return state / 2_147_483_647;
+  };
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
 
 export default function PackagesListScreen() {
   useAppLanguage();
   useWishlist();
+  const { width } = useWindowDimensions();
+  const [shuffleSeed, setShuffleSeed] = useState(() => Math.random());
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<PackageCategory | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const carouselRef = useRef<ScrollView>(null);
+  const activeSlideRef = useRef(0);
   const { items, loading, error } = useContentItems<TravelPackage>('package');
-  const results = useMemo(() => items.filter((item) => {
+  const shuffledItems = useMemo(() => shuffleBySeed(items, shuffleSeed), [items, shuffleSeed]);
+  const slideWidth = Math.max(240, Math.min(width, 760) - 40);
+  const slides = useMemo(() => {
+    const packageSlides = items.map((item) => ({
+      id: item.id,
+      image: getPackageGallery(item.id, item.title, item.destination, item.image, item.gallery)[0],
+      title: item.destination ?? item.title,
+    }));
+    return [...packageSlides, ...FALLBACK_SLIDES].slice(0, 3);
+  }, [items]);
+  const results = useMemo(() => shuffledItems.filter((item) => {
     const search = query.trim().toLowerCase();
     const okQuery = !search || `${item.title} ${item.destination ?? ''} ${item.description}`.toLowerCase().includes(search);
     return okQuery && (!category || item.categories?.includes(category));
-  }), [category, query, items]);
+  }), [category, query, shuffledItems]);
+  const curatedPackages = useMemo(() => {
+    const slidePackageIds = new Set(slides.map((slide) => slide.id));
+    return [
+      ...results.filter((item) => !slidePackageIds.has(item.id)),
+      ...results.filter((item) => slidePackageIds.has(item.id)),
+    ];
+  }, [results, slides]);
+
+  useFocusEffect(useCallback(() => {
+    setShuffleSeed(Math.random());
+  }, []));
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const next = (activeSlideRef.current + 1) % slides.length;
+      activeSlideRef.current = next;
+      setActiveSlide(next);
+      carouselRef.current?.scrollTo({ x: next * (slideWidth + 10), animated: true });
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [slideWidth, slides.length]);
 
   return (
     <View style={s.safe}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         <View style={s.content}>
-          <View style={s.heroWrap}>
-          <View style={s.hero}>
-            <Image source={require('../../../assets/images/Cappadocia Valley Balloon Vista.png')} resizeMode="cover" style={s.heroImg} />
-            <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.10)' }} />
-            <View style={s.heroCopy}>
-              {/* <Text style={s.heroScript}>Packages</Text> */}
-              {/* <Text style={s.heroTagline}>unforgettable journeys await</Text> */}
-            </View>
-          </View>
-          </View>
           <View style={s.searchCard}>
             <View style={s.searchPill}>
               <Ionicons name="search-outline" size={20} color={Colors.textLight} />
               <TextInput value={query} onChangeText={setQuery} placeholder="Where do you want to go?" placeholderTextColor={Colors.textLight} style={s.searchInput} returnKeyType="search" accessibilityLabel="Search packages" />
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear filters" onPress={() => { setQuery(''); setCategory(null); }} style={s.filterBtn}>
-                <Ionicons name="options-outline" size={20} color={Colors.white} />
+              {query ? (
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear package search" onPress={() => setQuery('')} style={s.clearSearch}>
+                  <Ionicons name="close-circle" size={20} color={Colors.textLight} />
+                </TouchableOpacity>
+              ) : null}
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Filter packages"
+                accessibilityState={{ expanded: showFilters, selected: category !== null }}
+                onPress={() => setShowFilters((visible) => !visible)}
+                style={[s.filterBtn, showFilters && s.filterBtnActive]}
+              >
+                <Ionicons name={showFilters ? 'options' : 'options-outline'} size={20} color={Colors.white} />
               </TouchableOpacity>
             </View>
-            <View style={s.chips}>
-              {FEELINGS.map((c) => (
-                <TouchableOpacity key={c} accessibilityRole="button" accessibilityState={{ selected: category === c }} onPress={() => setCategory((cur) => (cur === c ? null : c))} style={[s.chip, category === c && s.chipOn]}>
-                  <Ionicons name={FEELING_ICONS[c] ?? 'earth-outline'} size={15} color={category === c ? Colors.white : '#000000'} /><Text style={[s.chipText, category === c && s.chipTextOn]}>{c}</Text>
-                </TouchableOpacity>
+            {showFilters ? (
+              <View style={s.categoryTabs}>
+                {[null, ...FEELINGS].map((c) => (
+                  <TouchableOpacity key={c ?? 'all'} accessibilityRole="button" accessibilityState={{ selected: category === c }} onPress={() => setCategory(c)} style={[s.categoryTab, category === c && s.categoryTabOn]}>
+                    <Text style={[s.categoryTabText, category === c && s.categoryTabTextOn]}>{c ?? 'All'}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : null}
+          </View>
+          <View style={s.carouselWrap}>
+            <ScrollView
+              ref={carouselRef}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={s.carouselRow}
+              snapToInterval={slideWidth + 10}
+              snapToAlignment="start"
+              decelerationRate="fast"
+              onMomentumScrollEnd={({ nativeEvent }) => {
+                const index = Math.max(0, Math.min(slides.length - 1, Math.round(nativeEvent.contentOffset.x / (slideWidth + 10))));
+                activeSlideRef.current = index;
+                setActiveSlide(index);
+              }}
+            >
+              {slides.map((slide) => (
+                <ImageBackground key={slide.id} accessibilityLabel={`${slide.title} travel inspiration`} source={{ uri: slide.image }} style={[s.heroSlide, { width: slideWidth }]} imageStyle={s.heroImage}>
+                  <View pointerEvents="none" style={s.heroShade} />
+                  <Text style={s.heroTitle} numberOfLines={2}>{slide.title}</Text>
+                </ImageBackground>
               ))}
+            </ScrollView>
+            <View style={s.heroDots}>
+              {slides.map((slide, index) => <View key={slide.id} style={[s.heroDot, index === activeSlide && s.heroDotActive]} />)}
             </View>
           </View>
           <View style={[s.pad, s.headRow]}>
             <Text style={s.title}>{category ?? 'Curated packages'}</Text>
-            <Text style={s.count}>{results.length} packages</Text>
+            <Text style={s.count}>{curatedPackages.length} packages</Text>
           </View>
-          {loading ? <View style={s.empty}><Text style={s.emptyTitle}>Loading journeys...</Text></View> : error ? <View style={s.empty}><Text style={s.emptyTitle}>{error}</Text></View> : results.length ? (
-            <View style={s.grid}>{results.map((item) => <PackageCard key={item.id} item={item} />)}</View>
+          {loading ? <View style={s.empty}><Text style={s.emptyTitle}>Loading journeys...</Text></View> : error ? <View style={s.empty}><Text style={s.emptyTitle}>{error}</Text></View> : curatedPackages.length ? (
+            <View style={s.grid}>{curatedPackages.map((item) => <PackageCard key={item.id} item={item} />)}</View>
           ) : (
             <View style={s.empty}>
               <Text style={s.emptyTitle}>No journeys in this collection yet</Text>
@@ -130,22 +214,27 @@ const s = StyleSheet.create({
   page: { paddingBottom: 34 },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   pad: { paddingHorizontal: 10, marginTop: 18 },
-  heroWrap: { paddingHorizontal: 10, paddingTop: 10 },
-  hero: { width: '100%', aspectRatio: 1.7, borderRadius: 24, overflow: 'hidden', backgroundColor: '#103D30', justifyContent: 'flex-start', paddingTop: 89 },
-  heroImg: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
-  heroCopy: { paddingLeft: 18 },
-  heroScript: { fontFamily: 'Italianno', fontSize: 58, lineHeight: 60, color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } },
-  heroTagline: { fontFamily: 'Lato-Bold', fontSize: 16, lineHeight: 20, color: '#FFFFFF', marginLeft: 38, marginTop: -6, textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
-  searchCard: { ...Ui.card, marginHorizontal: 10, marginTop: -104, padding: 8, borderRadius: 22 },
-  searchPill: { minHeight: 48, paddingLeft: 14, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 24, backgroundColor: '#F7F9F7', borderWidth: 1, borderColor: Colors.border },
+  searchCard: { ...Ui.card, marginHorizontal: 10, marginTop: 10, padding: 10, borderRadius: 18, backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.borderStrong },
+  searchPill: { minHeight: 46, paddingLeft: 14, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 23, backgroundColor: '#F7F9F7', borderWidth: 1, borderColor: Colors.border },
   searchInput: { flex: 1, minWidth: 0, color: Colors.textDark, fontFamily: 'Lato-Regular', fontSize: 14, paddingVertical: 10 },
   filterBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: GREEN },
+  filterBtnActive: { backgroundColor: Colors.primaryDark },
+  clearSearch: { padding: 4 },
+  categoryTabs: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  categoryTab: { flex: 1, minHeight: 34, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, borderRadius: 18, backgroundColor: Colors.background },
+  categoryTabOn: { backgroundColor: GREEN },
+  categoryTabText: { fontFamily: 'Lato-Regular', fontSize: 12, color: Colors.textDark },
+  categoryTabTextOn: { fontFamily: 'Lato-Bold', color: Colors.white },
+  carouselWrap: { marginTop: 14 },
+  carouselRow: { gap: 10, paddingHorizontal: 10 },
+  heroSlide: { height: 170, justifyContent: 'flex-end', overflow: 'hidden', borderRadius: 22, backgroundColor: Colors.surfaceMuted, padding: 16 },
+  heroImage: { borderRadius: 22 },
+  heroShade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(12,48,38,0.32)' },
+  heroTitle: { maxWidth: '80%', color: Colors.white, fontFamily: 'Lato-Black', fontSize: 20, lineHeight: 25, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  heroDots: { flexDirection: 'row', justifyContent: 'center', gap: 6, paddingTop: 8 },
+  heroDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.borderStrong },
+  heroDotActive: { width: 18, backgroundColor: GREEN },
   title: { fontFamily: 'Lato-Black', fontSize: 18, color: Colors.primaryDark, marginTop: 3 },
-  chips: { flexDirection: 'row', gap: 8, marginTop: 10, paddingHorizontal: 2 },
-  chip: { minHeight: 30, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: 15, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
-  chipOn: { backgroundColor: GREEN, borderColor: GREEN },
-  chipText: { fontFamily: 'Lato-Regular', fontSize: 12, color: Colors.textDark },
-  chipTextOn: { color: Colors.white },
   headRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   count: { fontFamily: 'Lato-Regular', fontSize: 13, color: Colors.textLight },
   grid: { gap: 14, paddingHorizontal: 10, marginTop: 12 },

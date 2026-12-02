@@ -4,7 +4,7 @@ import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { FlightBanner } from '@/components/flights/FlightFlowUi';
 import { AppScreen } from '@/components/AppScreen';
-import { Card, Chip, Notice, PrimaryButton, SectionTitle } from '@/components/trains/TrainUi';
+import { Card, Chip, Notice, SectionTitle } from '@/components/trains/TrainUi';
 import { Colors } from '@/constants/colors';
 
 import { Ui } from '@/constants/theme';
@@ -24,7 +24,7 @@ import type { FlightOffer, FlightSearchRequest, SpecialFare, TripType } from './
 
 const FontFamily = { sans: 'Lato-Regular' } as const;
 
-const TRIP_TYPES: { id: TripType; label: string }[] = [{ id: 'roundTrip', label: 'Round trip' }, { id: 'oneWay', label: 'One way' }, { id: 'multiCity', label: 'Multi city' }];
+const TRIP_TYPES: { id: TripType; label: string }[] = [{ id: 'oneWay', label: 'One Way' }, { id: 'roundTrip', label: 'Round Trip' }, { id: 'multiCity', label: 'Multi City' }];
 const CABINS = ['Economy', 'Premium', 'Business', 'First'];
 const FARES: { id: SpecialFare; label: string }[] = [{ id: 'regular', label: 'Regular' }, { id: 'student', label: 'Student' }, { id: 'seniorCitizen', label: 'Senior citizen' }, { id: 'armedForces', label: 'Armed forces' }];
 type PickerTarget = 'from' | 'to' | 'from2' | 'to2' | null;
@@ -143,20 +143,35 @@ export default function FlightSearchScreen() {
           <FlightBanner />
 
           <Card style={{ marginTop: -34, marginHorizontal: 10, padding: 14, borderRadius: 22 }}>
-            <SectionTitle eyebrow="PLAN YOUR JOURNEY" title="Where are you flying?" />
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips} style={{ marginBottom: 14 }}>
-              {TRIP_TYPES.map((t) => <Chip key={t.id} label={t.label} selected={tripType === t.id} onPress={() => { setTripType(t.id); setErrorMsg(''); }} />)}
-            </ScrollView>
-
-            <View style={s.stations}>
-              <AirportButton label="FROM" code={origin} placeholder="Select departure" icon="radio-button-on-outline" onPress={() => setPicker('from')} />
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Swap airports" onPress={swap} style={s.swap}><Ionicons name="swap-vertical" size={18} color={Colors.white} /></TouchableOpacity>
-              <AirportButton label="TO" code={destination} placeholder="Select arrival" icon="location-outline" onPress={() => setPicker('to')} />
+            <View style={s.tripTabs}>
+              {TRIP_TYPES.map((t) => (
+                <TouchableOpacity key={t.id} accessibilityRole="button" accessibilityState={{ selected: tripType === t.id }} onPress={() => { setTripType(t.id); setErrorMsg(''); }} style={[s.tripTab, tripType === t.id && s.tripTabSelected]}>
+                  <Text style={[s.tripTabText, tripType === t.id && s.tripTabTextSelected]}>{t.label}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
 
-            <View style={{ flexDirection: 'row', gap: 14, marginTop: 16 }}>
-              <DateField compact label="DEPARTURE" value={departureDate} placeholder="Add date" minDate={todayISO()} onChange={(d) => { setDepartureDate(d); if (returnDate < d) setReturnDate(d); if (date2 < d) setDate2(d); }} />
-              {tripType === 'roundTrip' ? <DateField compact label="RETURN" value={returnDate} placeholder="Add date" minDate={departureDate} onChange={setReturnDate} /> : null}
+            <View style={s.stations}>
+              <AirportButton label="From" code={origin} placeholder="Where from?" icon="radio-button-on-outline" onPress={() => setPicker('from')} />
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Swap airports" onPress={swap} style={s.swap}><Ionicons name="swap-horizontal" size={19} color={Colors.primary} /></TouchableOpacity>
+              <AirportButton label="To" code={destination} placeholder="Where to?" icon="location-outline" onPress={() => setPicker('to')} />
+            </View>
+
+            <View style={s.detailsRow}>
+              <DateField tile label="Departure" value={departureDate} placeholder="Add date" minDate={todayISO()} onChange={(d) => { setDepartureDate(d); if (returnDate < d) setReturnDate(d); if (date2 < d) setDate2(d); }} />
+              {tripType === 'roundTrip' ? <DateField tile label="Return" value={returnDate} placeholder="Add Return" minDate={departureDate} onChange={setReturnDate} /> : null}
+              <View style={s.travellerSummary}>
+                <Text style={s.travellerLabel} numberOfLines={1}>Travellers</Text>
+                <View style={s.travellerValues}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${travellers} travellers`} accessibilityState={{ expanded: menu === 'travellers' }} onPress={() => setMenu((m) => (m === 'travellers' ? null : 'travellers'))}>
+                    <Text style={s.travellerValue} numberOfLines={1}>{travellers}</Text>
+                  </TouchableOpacity>
+                  <Text style={s.travellerSeparator}>•</Text>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Cabin class: ${cabinClass}`} accessibilityState={{ expanded: menu === 'cabin' }} onPress={() => setMenu((m) => (m === 'cabin' ? null : 'cabin'))}>
+                    <Text style={s.travellerValue} numberOfLines={1}>{cabinClass}</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
             </View>
 
             {tripType === 'multiCity' ? (
@@ -172,10 +187,6 @@ export default function FlightSearchScreen() {
               </>
             ) : null}
 
-            <View style={s.pairRow}>
-              <SelectField label="TRAVELLERS" icon="person-outline" value={`${travellers} ${travellers === 1 ? 'traveller' : 'travellers'}`} open={menu === 'travellers'} onPress={() => setMenu((m) => (m === 'travellers' ? null : 'travellers'))} />
-              <SelectField label="CABIN CLASS" icon="ticket-outline" value={cabinClass} open={menu === 'cabin'} onPress={() => setMenu((m) => (m === 'cabin' ? null : 'cabin'))} />
-            </View>
             {menu === 'travellers' ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips} style={s.menuRow}>
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <Chip key={n} label={String(n)} selected={travellers === n} onPress={() => { setTravellers(n); setMenu(null); }} />)}
@@ -199,7 +210,11 @@ export default function FlightSearchScreen() {
             ) : null}
 
             {errorMsg ? <Text accessibilityRole="alert" style={s.error}>{errorMsg}</Text> : null}
-            <View style={{ marginTop: 14 }}><PrimaryButton variant="dark" label="Search flights" icon="search" loading={loading} onPress={submit} /></View>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Search flights" disabled={loading} onPress={submit} style={[s.searchButton, loading && s.searchButtonDisabled]}>
+              <Ionicons name={loading ? 'hourglass-outline' : 'search-outline'} size={21} color={Colors.white} />
+              <Text style={s.searchButtonText}>{loading ? 'Searching flights…' : 'Search Flights'}</Text>
+              <View style={s.searchArrow}><Ionicons name="arrow-forward" size={21} color={Colors.primaryDark} /></View>
+            </TouchableOpacity>
           </Card>
 
           {hasSearched ? (
@@ -253,22 +268,9 @@ function AirportButton({ label, code, placeholder, icon, onPress }: { label: str
   );
 }
 
-function SelectField({ label, icon, value, open, onPress }: { label: string; icon: React.ComponentProps<typeof Ionicons>['name']; value: string; open: boolean; onPress: () => void }) {
-  return (
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} accessibilityState={{ expanded: open }} onPress={onPress} style={s.field}>
-      <Ionicons name={icon} size={18} color={Colors.primary} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={s.fieldLabel} numberOfLines={1}>{label}</Text>
-        <Text style={s.fieldValue} numberOfLines={1}>{value}</Text>
-      </View>
-      <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color={Colors.textLight} />
-    </TouchableOpacity>
-  );
-}
-
 const s = StyleSheet.create({
   content: { width: '100%', maxWidth: 760, alignSelf: 'center' },
-  topBar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
+  topBar: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 6, backgroundColor: Colors.surface },
   topBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   topBtnTint: { backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.borderStrong },
   topTitle: { flex: 1, fontFamily: 'Lato-Bold', fontSize: TextSize.title, color: '#000000' },
@@ -279,26 +281,37 @@ const s = StyleSheet.create({
   bannerEyebrow: { fontFamily: 'Lato-Black', fontSize: TextSize.micro, letterSpacing: 0.8, color: Colors.white },
   bannerTitle: { fontFamily: 'Lato-Bold', fontSize: 18, lineHeight: 22, color: Colors.white, marginTop: 4 },
   bannerSub: { fontFamily: 'Lato-Regular', fontSize: 11, lineHeight: 15, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
-  pairRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  field: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 58, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
-  fieldLabel: { ...Ui.eyebrow, color: Colors.textLight, letterSpacing: 0.4 },
-  fieldValue: { fontFamily: 'Lato-Bold', fontSize: TextSize.body, color: Colors.textDark, marginTop: 2 },
+  tripTabs: { flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: 1, borderBottomColor: Colors.border, marginBottom: 14 },
+  tripTab: { flex: 1, alignItems: 'center', paddingHorizontal: 4, paddingVertical: 8, borderBottomWidth: 3, borderBottomColor: 'transparent' },
+  tripTabSelected: { borderBottomColor: Colors.primary },
+  tripTabText: { color: Colors.textLight, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.bold },
+  tripTabTextSelected: { color: Colors.primaryDark },
+  detailsRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  travellerSummary: { flex: 1, minWidth: 0, minHeight: 52, justifyContent: 'center', paddingHorizontal: 9, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  travellerLabel: { color: Colors.textLight, fontFamily: FontFamily.sans, fontSize: TextSize.micro },
+  travellerValues: { flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 0, marginTop: 1 },
+  travellerValue: { color: Colors.textDark, fontFamily: 'Lato-Bold', fontSize: TextSize.caption },
+  travellerSeparator: { color: Colors.textLight, fontFamily: 'Lato-Regular', fontSize: TextSize.caption },
   menuRow: { marginTop: 10 },
   faresRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, minHeight: 36 },
   faresText: { ...Ui.eyebrow, color: Colors.primary },
   pad: { paddingHorizontal: Ui.space.page },
   chips: { gap: 8, alignItems: 'center' },
-  stations: { gap: 8, position: 'relative' },
-  station: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
-  stationLabel: { ...Ui.eyebrow, color: Colors.textLight, letterSpacing: 1 },
+  stations: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  station: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 62, paddingHorizontal: 9, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  stationLabel: { ...Ui.eyebrow, color: Colors.textLight, letterSpacing: 0.4, textTransform: 'none' },
   stationValue: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark, marginTop: 2 },
   stationCode: { fontFamily: FontFamily.sans, fontSize: TextSize.micro, color: Colors.textLight, marginTop: 1 },
-  swap: { position: 'absolute', right: 44, top: '50%', marginTop: -19, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: '#103D30', borderWidth: 3, borderColor: Colors.surface, zIndex: 2 },
+  swap: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
   label: { ...Ui.eyebrow, color: Colors.textLight, marginTop: 16, marginBottom: 8 },
   counter: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
   counterBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   counterText: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark },
   error: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.error, marginTop: 10 },
+  searchButton: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, paddingLeft: 20, paddingRight: 8, borderRadius: 30, backgroundColor: Colors.primary },
+  searchButtonDisabled: { opacity: 0.65 },
+  searchButtonText: { flex: 1, color: Colors.white, fontFamily: 'Lato-Bold', fontSize: TextSize.bodyLarge, textAlign: 'center' },
+  searchArrow: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: Colors.white },
   popular: { flexDirection: 'row', gap: 8, paddingRight: Ui.space.page },
   route: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 999, backgroundColor: Colors.surfaceMuted },
   routeText: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, color: Colors.primary },

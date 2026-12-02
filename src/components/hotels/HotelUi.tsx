@@ -38,10 +38,10 @@ const LATO = { regular: 'Lato-Regular', bold: 'Lato-Bold', black: 'Lato-Black' }
 const HOTEL_BANNER: ImageSourcePropType = require('../../../assets/images/Modern Plaza with Mosque and Pavilion.png');
 
 /** Top bar (back + title) followed by the photo hero. Drop-in replacement for ScreenHeader. */
-export function HotelHeader({ title, subtitle, onBack, eyebrow = 'LEMONTRIP / HOTELS' }: { title: string; subtitle?: string; onBack?: () => void; eyebrow?: string }) {
+export function HotelHeader({ title, subtitle, onBack, eyebrow = 'LEMONTRIP / HOTELS', compactTopBar = false }: { title: string; subtitle?: string; onBack?: () => void; eyebrow?: string; compactTopBar?: boolean }) {
   return (
     <View>
-      <View style={s.topBar}>
+      <View style={[s.topBar, compactTopBar && s.topBarCompact]}>
         {onBack ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack} style={s.backBtn}><Ionicons name="arrow-back" size={22} color="#000000" /></TouchableOpacity> : <View style={s.backBtn} />}
         <Text accessibilityRole="header" style={s.topTitle}>Hotels</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as never)} style={s.backBtn}><Ionicons name="settings-outline" size={20} color="#000000" /></TouchableOpacity>
@@ -98,9 +98,10 @@ export function Notice({ tone, ...rest }: ComponentProps<typeof BaseNotice>) { r
 
 const s = StyleSheet.create({
   topBar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
+  topBarCompact: { minHeight: 52, paddingVertical: 6 },
   backBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   topTitle: { flex: 1, fontFamily: LATO.bold, fontSize: 18, color: '#000000' },
-  hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
+  hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
   heroCopy: { width: '78%', paddingTop: 30 },
   heroEyebrow: { fontFamily: LATO.bold, fontSize: 11, letterSpacing: 1.2, color: Colors.white },
   heroTitle: { fontFamily: LATO.black, fontSize: 24, lineHeight: 28, color: Colors.white, marginTop: 6 },
