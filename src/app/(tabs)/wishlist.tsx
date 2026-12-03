@@ -81,7 +81,7 @@ export default function WishlistScreen() {
 
           {wishlist.length === 0 ? (
             <View style={s.empty}>
-              <Ionicons name="heart-outline" size={44} color="#6B6B6B" />
+              <Image source={require('../../../assets/images/Green Travel Suitcase and Map.png')} style={s.emptyArt} resizeMode="contain" />
               <Text style={s.emptyTitle}>No saved places yet</Text>
               <Text style={s.emptyText}>Tap the heart on any destination, hotel or package to keep it here for later.</Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => router.push('/(tabs)/explore')} style={s.exploreButton} activeOpacity={0.85}>
@@ -169,4 +169,5 @@ const s = StyleSheet.create({
   priceLabel: { fontFamily: INTER.extrabold, fontSize: TextSize.micro, letterSpacing: 0.7, color: Colors.textLight },
   price: { fontFamily: INTER.extrabold, fontSize: TextSize.title, color: Colors.primaryDark, marginTop: 2 },
   cta: { width: 150 },
+  emptyArt: { width: 240, height: 170 },
 });
