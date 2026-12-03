@@ -4,7 +4,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { StaySummary } from '@/components/hotels/HotelBookingCards';
-import { HotelHeader, Card, EmptyState, FlowScreen, FooterBar, HOTEL_ROUTES, HotelProgress, Pill, PrimaryButton, SectionTitle, goBackOr, goTo, replaceTo } from '@/components/hotels/HotelUi';
+import { HotelHeader, HotelGallery, Card, EmptyState, FlowScreen, FooterBar, HOTEL_ROUTES, HotelProgress, Pill, PrimaryButton, SectionTitle, goBackOr, goTo, replaceTo } from '@/components/hotels/HotelUi';
 import { Colors } from '@/constants/colors';
 
 import { Ui } from '@/constants/theme';
@@ -76,19 +76,10 @@ export default function HotelDetailsScreen() {
     }>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
-          <HotelHeader
-            title={hotel.name}
-            subtitle={hotel.address ?? hotel.location}
-            eyebrow="LEMONTRIP / HOTELS"
-            onBack={() => goBackOr(HOTEL_ROUTES.results)}
-            rightAction={{ label: saved ? 'Saved' : 'Save', icon: saved ? 'heart' : 'heart-outline', onPress: () => toggleWishlist({ id: hotel.id, name: hotel.name, image: hotel.image, price: hotel.price, category: 'Hotels', location: hotel.location }) }}
-          />
+          <HotelHeader onBack={() => goBackOr(HOTEL_ROUTES.results)} />
+          <HotelGallery images={gallery} name={hotel.name} />
           <HotelProgress current={0} />
           <StaySummary hotel={hotel} roomName={room?.name ?? 'Standard room'} checkIn={resolved.checkIn} checkOut={resolved.checkOut} nights={nights} guests={resolved.guests} rooms={resolved.rooms} />
-
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.gallery} style={{ marginBottom: 14 }}>
-            {gallery.map((image, i) => <Image key={`${hotel.id}-${i}`} source={{ uri: image }} style={[s.galleryImage, gallery.length === 1 && { width: 320 }]} />)}
-          </ScrollView>
 
           <Card>
             <SectionTitle eyebrow="ABOUT" title="About this stay" right={hotel.propertyType ? <Pill tone="brand" label={hotel.propertyType} /> : undefined} />

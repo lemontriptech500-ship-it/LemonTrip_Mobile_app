@@ -5,12 +5,11 @@ import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { PACKAGE_ROUTES, PackageFareSummary, PackageHero, PackageProgress, PackageSummary, PackageTopBar } from '@/components/packages/PackageUi';
+import { PACKAGE_ROUTES, PackageFareSummary, PackageProgress, PackageSummary, PackageTopBar } from '@/components/packages/PackageUi';
 import { EmptyState, FlowScreen, FooterBar, Notice, PrimaryButton, goBackOr, replaceTo } from '@/components/trains/TrainUi';
 import { Colors } from '@/constants/colors';
 import { PACKAGE_COUPONS, inr, validatePackageCoupon } from '@/data/packages';
 import { Ui } from '@/constants/theme';
-import { getPackageGallery } from '@/data/packageImages';
 import { Ionicons } from '@expo/vector-icons';
 import { confirmPackageBooking, currentPackageFare, setCoupon, usePackageBooking } from '@/utils/packageBookingStore';
 import { useState } from 'react';
@@ -54,7 +53,6 @@ export default function PackagePaymentScreen() {
     replaceTo(PACKAGE_ROUTES.confirmation);
   });
 
-  const cover = getPackageGallery(pkg.id, pkg.title, pkg.destination, pkg.image)[0] ?? pkg.image;
 
   return (
     <FlowScreen headerTone="light" footer={<FooterBar caption="Amount to pay" amount={inr(fare.total)} estimateAmount={fare.total} action={<PrimaryButton variant="dark" label={processing ? 'Processing…' : payment.needsVerification ? 'Retry verification' : `Pay ${inr(fare.total)}`} icon="lock-closed" loading={processing} onPress={pay} />} />}>
@@ -62,8 +60,7 @@ export default function PackagePaymentScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={s.content}>
-            <PackageHero title="Secure payment" subtitle="Complete your booking with Razorpay test checkout." image={cover} />
-            <PackageProgress current={4} overlap />
+            <PackageProgress current={4} />
             <PackageSummary pkg={pkg} date={date} endDate={endDate} counts={counts} rooms={rooms} compact />
 
             <View style={s.card}>

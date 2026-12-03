@@ -6,7 +6,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text, TextInput } from '@/components/ui/Text';
 import { FareSummary } from '@/components/buses/BusCards';
-import { BRAND, BUS_ROUTES, BusBanner, BusCardBox, BusFooter, BusHeading, BusNotice, BusShell, BusSteps, EmptyState, INTER, PrimaryButton, goBackOr, replaceTo } from '@/components/buses/BusUi';
+import { BRAND, BUS_ROUTES, BusCardBox, BusFooter, BusHeading, BusNotice, BusShell, BusSteps, EmptyState, INTER, PrimaryButton, goBackOr, replaceTo } from '@/components/buses/BusUi';
 import { Colors } from '@/constants/colors';
 import { COUPONS, inr, validateCoupon } from '@/data/buses';
 import { confirmBusBooking, currentFare, setCoupon, useBusBooking } from '@/utils/busBookingStore';
@@ -27,7 +27,6 @@ export default function BusPaymentScreen() {
     return (
       <BusShell onBack={() => goBackOr(BUS_ROUTES.review)}>
         <ScrollView>
-          <BusBanner title="Secure payment" text="Complete your booking with Razorpay test checkout." />
           <EmptyState icon="card-outline" title="No booking to pay for" text="Select your seats and add passenger details first." action={<PrimaryButton label="Search buses" onPress={() => replaceTo(BUS_ROUTES.results)} />} />
         </ScrollView>
       </BusShell>
@@ -60,7 +59,6 @@ export default function BusPaymentScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={s.content}>
-            <BusBanner title="Secure payment" text="Complete your booking with Razorpay test checkout." />
             <BusSteps current={3} />
 
             <BusCardBox>

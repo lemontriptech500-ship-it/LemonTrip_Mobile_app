@@ -2,13 +2,12 @@ import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
-import { Chip } from '@/components/trains/TrainUi';
 import { Colors } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import type { FlightSortOption } from './types';
 
-const options: Array<{ id: FlightSortOption; label: string; icon: React.ComponentProps<typeof Chip>['icon'] }> = [
+const options: Array<{ id: FlightSortOption; label: string; icon: React.ComponentProps<typeof Ionicons>['name'] }> = [
   { id: 'recommended', label: 'Recommended', icon: 'sparkles-outline' },
   { id: 'earliest', label: 'Earliest', icon: 'time-outline' },
   { id: 'fastest', label: 'Fastest', icon: 'flash-outline' },
@@ -36,8 +35,12 @@ export default function FlightSort({ selected, open, onToggle }: FlightSortProps
 export function FlightSortOptions({ selected, onChange }: { selected: FlightSortOption; onChange: (value: FlightSortOption) => void }) {
   useAppLanguage();
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.options}>
-      {options.map((o) => <Chip key={o.id} icon={o.icon} label={o.label} selected={selected === o.id} onPress={() => onChange(o.id)} />)}
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.scroll} contentContainerStyle={s.options}>
+      {options.map((o) => (
+        <TouchableOpacity key={o.id} accessibilityRole="button" accessibilityState={{ selected: selected === o.id }} onPress={() => onChange(o.id)} activeOpacity={0.85} style={[s.chip, selected === o.id && s.chipOn]}>
+          <Text style={[s.chipText, selected === o.id && s.chipTextOn]}>{o.label}</Text>
+        </TouchableOpacity>
+      ))}
     </ScrollView>
   );
 }
@@ -47,5 +50,10 @@ const s = StyleSheet.create({
   textCol: { flexShrink: 1 },
   caption: { fontFamily: 'Lato-Regular', fontSize: TextSize.micro, color: Colors.textLight },
   value: { fontFamily: 'Lato-Bold', fontSize: TextSize.body, color: Colors.textDark },
-  options: { gap: 8, alignItems: 'center' },
+  scroll: { flex: 1 },
+  options: { gap: 6, alignItems: 'center', paddingRight: 4 },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  chipOn: { backgroundColor: '#103D30', borderColor: '#103D30' },
+  chipText: { fontFamily: 'Lato-Bold', fontSize: TextSize.caption, color: Colors.textDark },
+  chipTextOn: { color: Colors.white },
 });

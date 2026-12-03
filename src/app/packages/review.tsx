@@ -2,10 +2,9 @@ import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { PACKAGE_ROUTES, PackageFareSummary, PackageHero, PackageProgress, PackageSummary, PackageTopBar } from '@/components/packages/PackageUi';
+import { PACKAGE_ROUTES, PackageFareSummary, PackageProgress, PackageSummary, PackageTopBar } from '@/components/packages/PackageUi';
 import { EmptyState, FlowScreen, FooterBar, Pill, PrimaryButton, goBackOr, goTo, replaceTo } from '@/components/trains/TrainUi';
 import { Ui } from '@/constants/theme';
-import { getPackageGallery } from '@/data/packageImages';
 import { Colors } from '@/constants/colors';
 import { formatLongDate, inr } from '@/data/packages';
 import { currentPackageFare, usePackageBooking } from '@/utils/packageBookingStore';
@@ -35,7 +34,6 @@ export default function PackageReviewScreen() {
     'Booking is confirmed only after successful payment.',
   ];
 
-  const cover = getPackageGallery(pkg.id, pkg.title, pkg.destination, pkg.image)[0] ?? pkg.image;
   const toTravellers = () => goTo(PACKAGE_ROUTES.travellers);
 
   return (
@@ -43,8 +41,7 @@ export default function PackageReviewScreen() {
       <PackageTopBar onBack={() => goBackOr(PACKAGE_ROUTES.travellers)} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
-          <PackageHero title="Review your booking" subtitle="Check every detail before you pay." image={cover} />
-          <PackageProgress current={3} overlap />
+          <PackageProgress current={3} />
           <PackageSummary pkg={pkg} date={date} endDate={endDate} counts={counts} rooms={rooms} compact changeLabel="Edit" changeIcon="create-outline" onChange={() => goTo(PACKAGE_ROUTES.plan)} />
 
           <View style={s.card}>

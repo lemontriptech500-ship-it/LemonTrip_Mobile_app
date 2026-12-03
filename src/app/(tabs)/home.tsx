@@ -22,11 +22,19 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type ServiceItem = {
   label: string;
   icon: IconName;
-  description: string;
+  /** Optional artwork that replaces the vector icon. */
+  image?: number;
   route: Parameters<typeof router.push>[0];
 };
 type QuickAction = { label: string; icon: IconName; route: Parameters<typeof router.push>[0] };
 
+// Colour artwork used for the service tabs (files live in assets/images).
+const PLANE_ICON = require('../../../assets/images/1.png');
+const HOTEL_ICON = require('../../../assets/images/4.png');
+const PACKAGE_ICON = require('../../../assets/images/5.png');
+const TRAIN_ICON = require('../../../assets/images/3.png');
+const BUS_ICON = require('../../../assets/images/2.png');
+const VISA_ICON = require('../../../assets/images/6.png');
 const HERO_IMAGE = require('../../../assets/images/Modern Coach Bus by a Grand Mosque.png');
 const HERO_ASPECT_RATIO = 1969 / 799;
 const SEARCH_PROMPTS = [
@@ -52,12 +60,12 @@ const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato
 
 // The six booking tabs shown inside the search card.
 const services: ServiceItem[] = [
-  { label: 'Flights', icon: 'airplane-outline', description: 'Best fares', route: '/(tabs)/explore/flights' },
-  { label: 'Hotels', icon: 'bed-outline', description: 'Handpicked stays', route: '/(tabs)/explore/hotels' },
-  { label: 'Packages', icon: 'layers-outline', description: 'Curated trips', route: '/packages' },
-  { label: 'Trains', icon: 'train-outline', description: 'Easy booking', route: '/(tabs)/explore/trains' },
-  { label: 'Buses', icon: 'bus-outline', description: 'Across India', route: '/(tabs)/explore/buses' },
-  { label: 'Visa', icon: 'id-card-outline', description: 'Expert help', route: '/(tabs)/explore/visa' },
+  { label: 'Flights', icon: 'airplane-outline', image: PLANE_ICON, route: '/(tabs)/explore/flights' },
+  { label: 'Hotels', icon: 'bed-outline', image: HOTEL_ICON, route: '/(tabs)/explore/hotels' },
+  { label: 'Packages', icon: 'layers-outline', image: PACKAGE_ICON, route: '/packages' },
+  { label: 'Trains', icon: 'train-outline', image: TRAIN_ICON, route: '/(tabs)/explore/trains' },
+  { label: 'Buses', icon: 'bus-outline', image: BUS_ICON, route: '/(tabs)/explore/buses' },
+  { label: 'Visa', icon: 'id-card-outline', image: VISA_ICON, route: '/(tabs)/explore/visa' },
 ];
 const quickActions: QuickAction[] = [
   { label: 'Offers', icon: 'pricetag-outline', route: '/offers' },
@@ -274,9 +282,8 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`Open ${item.label}`}
                   onPress={() => router.push(item.route)}>
-                  <Ionicons name={item.icon} size={30} color={Colors.primaryDark} />
+                  {item.image ? <Image source={item.image} resizeMode="contain" accessible={false} style={styles.serviceTabImage} /> : <Ionicons name={item.icon} size={42} color={Colors.primaryDark} />}
                   <Text numberOfLines={1} style={styles.serviceTabLabel}>{item.label}</Text>
-                  <Text numberOfLines={1} style={styles.serviceTabDescription}>{item.description}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -524,9 +531,9 @@ const styles = StyleSheet.create({
   homeSearchButton: { minWidth: 78, minHeight: 36, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 20, backgroundColor: Colors.primaryDark },
   homeSearchButtonText: { color: '#FFFFFF', fontFamily: INTER.bold, fontSize: TextSize.caption },
   serviceTabs: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 },
-  serviceTab: { flexBasis: '31%', flexGrow: 1, minHeight: 78, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 18, borderWidth: 1, borderColor: '#EEF1EE', backgroundColor: '#FFFFFF', paddingHorizontal: 4, paddingVertical: 6, ...cardShadow, shadowOpacity: 0.07, elevation: 2 },
+  serviceTab: { flexBasis: '31%', flexGrow: 1, minHeight: 78, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 18, borderWidth: 1, borderColor: '#EEF1EE', backgroundColor: '#FFFFFF', paddingHorizontal: 4, paddingVertical: 4, ...cardShadow, shadowOpacity: 0.07, elevation: 2 },
+  serviceTabImage: { width: 52, height: 52, marginTop: -6, marginBottom: 0 },
   serviceTabLabel: { color: Colors.textDark, fontFamily: INTER.semibold, fontSize: TextSize.body },
-  serviceTabDescription: { color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption },
 
   expander: { alignSelf: 'center', width: 44, height: 28, marginTop: 6, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
 
@@ -618,3 +625,4 @@ const styles = StyleSheet.create({
   aiSub: { marginTop: 3, color: '#2F403A', fontFamily: INTER.regular, fontSize: 10.5, lineHeight: 14 },
   aiGo: { position: 'absolute', right: 12, top: 12, width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 19, backgroundColor: Colors.primaryDark, borderWidth: 1, borderColor: 'rgba(255,255,255,0.6)' },
 });
+

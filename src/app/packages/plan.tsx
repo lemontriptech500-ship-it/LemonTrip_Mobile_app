@@ -1,9 +1,8 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
-import { PACKAGE_ROUTES, PackageFareSummary, PackageFooter, PackageHero, PackageProgress, PackageSummary, PackageTopBar, packageDetailsRoute } from '@/components/packages/PackageUi';
+import { PACKAGE_ROUTES, PackageFareSummary, PackageFooter, PackageProgress, PackageSummary, PackageTopBar, packageDetailsRoute } from '@/components/packages/PackageUi';
 import { EmptyState, FlowScreen, PrimaryButton, goBackOr, goTo, replaceTo } from '@/components/trains/TrainUi';
-import { getPackageGallery } from '@/data/packageImages';
 import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
 import { MAX_GUESTS, departureDates, formatLongDate, inr, minRooms, seatsLeft, totalTravellers } from '@/data/packages';
@@ -67,8 +66,7 @@ export default function PackagePlanScreen() {
       <PackageTopBar onBack={back} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page}>
         <View style={s.content}>
-          <PackageHero title="Plan your trip" subtitle="Pick a departure date and travellers for your journey." image={getPackageGallery(pkg.id, pkg.title, pkg.destination, pkg.image)[0] ?? pkg.image} />
-          <PackageProgress current={1} overlap />
+          <PackageProgress current={1} />
           <PackageSummary pkg={pkg} date={date} endDate={endDate} counts={counts} rooms={rooms} compact onChange={() => replaceTo(PACKAGE_ROUTES.list)} />
 
           {/* ---------- departure ---------- */}
@@ -109,7 +107,7 @@ export default function PackagePlanScreen() {
           {included.length ? (
             <View style={s.card}>
               <View style={s.head}>
-                <View style={s.checkBadge}>                <Ionicons name="checkmark" size={20} color="#000000" /></View>
+                <View style={s.checkBadge}><Ionicons name="checkmark" size={20} color="#000000" /></View>
                 <View style={s.flex}><Text style={s.eyebrow}>INCLUDED</Text><Text style={s.title}>What you get</Text></View>
               </View>
               <View style={s.grid}>

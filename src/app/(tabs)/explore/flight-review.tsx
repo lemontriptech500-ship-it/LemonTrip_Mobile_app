@@ -2,7 +2,7 @@ import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
-import { BRAND, FLIGHT_ROUTES, FlightBanner, FlightHeading, FlightShell, FlightSteps, FlightSummaryCard, FlightTag, INTER, formatDuration, formatPrice, formatTime, goBackOr, goTo, replaceTo } from '@/components/flights/FlightFlowUi';
+import { BRAND, FLIGHT_ROUTES, FlightHeading, FlightShell, FlightProgressBar, FlightSummaryCard, FlightTag, INTER, formatDuration, formatPrice, formatTime, goBackOr, goTo, replaceTo } from '@/components/flights/FlightFlowUi';
 import { computeFlightTotals, getFlightBookingDraft } from '@/components/flights/flightBookingStore';
 import { getFlightSelection } from '@/components/flights/flightSelectionStore';
 import { getAirport } from '@/components/flights/airports';
@@ -30,7 +30,6 @@ export default function FlightReviewScreen() {
     return (
       <FlightShell onBack={() => goBackOr(FLIGHT_ROUTES.seats)}>
         <ScrollView>
-          <FlightBanner title="Review your booking" text="Check every detail before you pay." />
           <EmptyState icon="document-text-outline" title="Nothing to review yet" text="Select a flight and add traveller details first." action={<PrimaryButton variant="dark" label="Search flights" onPress={() => replaceTo(FLIGHT_ROUTES.results)} />} />
         </ScrollView>
       </FlightShell>
@@ -62,8 +61,7 @@ export default function FlightReviewScreen() {
     <FlightShell onBack={() => goBackOr(FLIGHT_ROUTES.seats)} footer={footer}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
-          <FlightBanner title="Review your booking" text="Check every detail before you pay." />
-          <FlightSteps current={3} />
+          <FlightProgressBar current={3} />
           <FlightSummaryCard offer={offer} fare={fare} date={formatShortDate(request.departureDate)} />
 
           <View style={s.card}>

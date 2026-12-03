@@ -9,8 +9,8 @@ import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useSegments, type Href } from 'expo-router';
-import type { ReactNode } from 'react';
-import { StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Image, ScrollView, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { HeroBox } from '@/components/packages/PackageUi';
 import { AppScreen } from '@/components/AppScreen';
@@ -91,6 +91,104 @@ export function FlightSteps({ current, steps = STEPS, overlap = true }: { curren
             </View>
           );
         })}
+      </View>
+    </View>
+  );
+}
+
+/* ---------- first-step image slider ---------- */
+
+const flightPhoto = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=85`;
+/** Swap these ids/labels for your own aircraft photos any time. Slides that fail to load show a branded placeholder. */
+export const FLIGHT_GALLERY: { label: string; uri: string }[] = [
+  { label: 'Exterior', uri: flightPhoto('photo-1436491865332-7a61a109cc05') },
+  { label: 'Cabin interior', uri: flightPhoto('photo-1556388158-158ea5ccacbd') },
+  { label: 'Seats', uri: flightPhoto('photo-1517479149777-5f3b1511d5ad') },
+  { label: 'Wing view', uri: flightPhoto('photo-1474302770737-173ee21bab63') },
+  { label: 'On the runway', uri: flightPhoto('photo-1569154941061-e231b4725ef1') },
+];
+
+/** Auto-sliding aircraft photos (exterior, interior, seats). Used on the first flight step only. */
+export function FlightGallery({ images = FLIGHT_GALLERY, height = 190, fallbackIcon = 'airplane' }: { images?: { label: string; uri: string }[]; height?: number; fallbackIcon?: IconName }) {
+  const { width } = useWindowDimensions();
+  const slideWidth = Math.min(width, 760);
+  const [active, setActive] = useState(0);
+  const [failed, setFailed] = useState<Record<number, boolean>>({});
+  const ref = useRef<ScrollView>(null);
+  const activeRef = useRef(0);
+
+  useEffect(() => {
+    if (images.length < 2) return;
+    const timer = setInterval(() => {
+      const next = (activeRef.current + 1) % images.length;
+      activeRef.current = next;
+      setActive(next);
+      ref.current?.scrollTo({ x: next * slideWidth, animated: next !== 0 });
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [images.length, slideWidth]);
+
+  return (
+    <View>
+      <View style={[s.galFrame, { height }]}>
+        <ScrollView
+          ref={ref}
+          horizontal
+          decelerationRate="fast"
+          snapToInterval={slideWidth}
+          snapToAlignment="start"
+          showsHorizontalScrollIndicator={false}
+          style={StyleSheet.absoluteFill}
+          onMomentumScrollEnd={({ nativeEvent }) => {
+            const index = Math.max(0, Math.min(images.length - 1, Math.round(nativeEvent.contentOffset.x / slideWidth)));
+            activeRef.current = index;
+            setActive(index);
+          }}
+        >
+          {images.map((img, i) => (
+            <View key={`${img.label}-${i}`} style={[s.galSlide, { width: slideWidth, height }]}>
+              <View style={s.galCard}>
+                {failed[i] ? (
+                  <View style={s.galFallback}><Ionicons name={fallbackIcon} size={44} color="rgba(255,255,255,0.55)" /></View>
+                ) : (
+                  <Image accessibilityLabel={`${img.label} photo`} source={{ uri: img.uri }} resizeMode="cover" style={StyleSheet.absoluteFill} onError={() => setFailed((p) => ({ ...p, [i]: true }))} />
+                )}
+                <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.45)']} style={s.galShade} />
+                <View style={s.galLabel}><Text style={s.galLabelText}>{img.label}</Text></View>
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+      {images.length > 1 ? (
+        <View style={s.galDots}>
+          {images.map((img, i) => <View key={`${img.label}-dot-${i}`} style={[s.galDot, i === active && s.galDotOn]} />)}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/* ---------- segmented progress bar (flight flow) ---------- */
+
+export function FlightProgressBar({ current, steps = STEPS }: { current: number; steps?: readonly string[] }) {
+  const count = steps.length;
+  const percent = Math.round(((current + 1) / count) * 100);
+  return (
+    <View style={s.pbCard} accessibilityRole="progressbar" accessibilityLabel={`Step ${current + 1} of ${count}: ${steps[current]}`} accessibilityValue={{ min: 1, max: count, now: current + 1 }}>
+      <View style={s.pbHeader}>
+        <View style={s.pbBadge}><Text style={s.pbBadgeText}>{current + 1}</Text></View>
+        <View style={s.flex}>
+          <Text style={s.pbEyebrow}>{`STEP ${current + 1} OF ${count}`}</Text>
+          <Text style={s.pbName} numberOfLines={1}>{steps[current]}</Text>
+        </View>
+        <View style={s.pbPill}><Text style={s.pbPillText}>{`${percent}%`}</Text></View>
+      </View>
+      <View style={s.pbBars}>
+        {steps.map((label, i) => <View key={label} style={[s.pbSeg, i < current && s.pbSegDone, i === current && s.pbSegActive]} />)}
+      </View>
+      <View style={s.pbLabels}>
+        {steps.map((label, i) => <Text key={label} style={[s.pbLabel, i < current && s.pbLabelDone, i === current && s.pbLabelActive]} numberOfLines={1}>{label}</Text>)}
       </View>
     </View>
   );
@@ -181,6 +279,32 @@ export function FlightJourney({ offer, fare, date }: { offer: FlightOffer; fare?
 }
 
 const s = StyleSheet.create({
+  galFrame: { alignSelf: 'stretch', width: '100%', marginTop: 12, overflow: 'hidden' },
+  galSlide: { paddingHorizontal: 10 },
+  galCard: { flex: 1, borderRadius: 22, overflow: 'hidden', backgroundColor: '#0E3B52' },
+  galFallback: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: BRAND },
+  galShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 70 },
+  galLabel: { position: 'absolute', left: 12, bottom: 12, paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.5)' },
+  galLabelText: { fontFamily: INTER.semibold, fontSize: 12, color: Colors.white },
+  galDots: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 2 },
+  galDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#C6D0CC' },
+  galDotOn: { width: 18, backgroundColor: BRAND },
+  pbCard: { ...Ui.card, marginHorizontal: 10, marginTop: 8, marginBottom: 12, paddingVertical: 14, paddingHorizontal: 14, borderRadius: 22, backgroundColor: Colors.surface },
+  pbHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pbBadge: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: BRAND },
+  pbBadgeText: { fontFamily: INTER.extrabold, fontSize: 16, color: Colors.white },
+  pbEyebrow: { fontFamily: INTER.semibold, fontSize: 10, letterSpacing: 1.4, color: Colors.textLight },
+  pbName: { fontFamily: INTER.extrabold, fontSize: 17, color: Colors.textDark, marginTop: 1 },
+  pbPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, backgroundColor: '#E7F1ED' },
+  pbPillText: { fontFamily: INTER.extrabold, fontSize: 12, color: BRAND },
+  pbBars: { flexDirection: 'row', gap: 5, marginTop: 14 },
+  pbSeg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: Colors.border },
+  pbSegDone: { backgroundColor: BRAND },
+  pbSegActive: { backgroundColor: Colors.accent, borderWidth: 1, borderColor: BRAND },
+  pbLabels: { flexDirection: 'row', gap: 5, marginTop: 7 },
+  pbLabel: { flex: 1, textAlign: 'center', fontFamily: INTER.regular, fontSize: 10, color: Colors.textLight },
+  pbLabelDone: { fontFamily: INTER.semibold, color: BRAND },
+  pbLabelActive: { fontFamily: INTER.extrabold, color: Colors.textDark },
   sumTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   sumName: { fontFamily: INTER.bold, color: BRAND, fontSize: TextSize.bodyLarge },
   sumMeta: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, marginTop: 2 },

@@ -86,20 +86,20 @@ export default function ManageScreen() {
   if (section === 'travellers') {
     content = (
       <>
-        <SupportCard>
-          <SupportHeading eyebrow={editing ? 'EDITING' : 'NEW TRAVELLER'} title={editing ? 'Edit traveller' : 'Add a traveller'} />
+        <SupportCard style={ACCOUNT_CARD_STYLE}>
+          <SupportHeading eyebrow={editing ? 'EDITING' : 'NEW TRAVELLER'} title={editing ? 'Edit traveller' : 'Add a traveller'} lato />
           <Text style={s.body}>Save names on this device for easier booking. Use the name on the traveller’s identity document.</Text>
           <View style={s.gap} />
           <SupportField label="First name" placeholder="First name" value={firstName} onChangeText={setFirstName} autoCapitalize="words" />
           <SupportField label="Last name" placeholder="Last name" value={lastName} onChangeText={setLastName} autoCapitalize="words" />
-          <SupportButton label={editing ? 'Save changes' : 'Save traveller'} icon="checkmark" variant="dark" onPress={() => void saveTraveller()} />
-          {editing ? <><View style={s.gap} /><SupportButton variant="soft" label="Cancel" onPress={() => { setEditing(null); setFirstName(''); setLastName(''); }} /></> : null}
+          <SupportButton label={editing ? 'Save changes' : 'Save traveller'} icon="checkmark" variant="dark" lato onPress={() => void saveTraveller()} />
+          {editing ? <><View style={s.gap} /><SupportButton variant="outline" lato label="Cancel" onPress={() => { setEditing(null); setFirstName(''); setLastName(''); }} /></> : null}
         </SupportCard>
         {travellerStore.items.length ? (
-          <SupportCard>
-            <SupportHeading eyebrow="ON THIS DEVICE" title="Saved travellers" />
+          <SupportCard style={ACCOUNT_CARD_STYLE}>
+            <SupportHeading eyebrow="ON THIS DEVICE" title="Saved travellers" lato />
             {travellerStore.items.map((item, index) => (
-              <SupportItem tone="mint"
+              <SupportItem tone="plain"
                 key={item.id}
                 icon="person-outline"
                 title={`${item.firstName} ${item.lastName}`}
@@ -312,7 +312,7 @@ export default function ManageScreen() {
   }
 
   return (
-    <SupportPage promo={promos[section] ?? promos.default} title={titles[section] ?? 'Your account'} subtitle="Made for the way you travel." eyebrow={section === 'about' ? 'LEMONTRIP / ABOUT' : 'LEMONTRIP / ACCOUNT'} accountStyle={section === 'security' || section === 'language' || section === 'currency' || section === 'about'} hero={{ image: require('../../../assets/images/Tropical Travel Essentials in Green.png'), topTitle: titles[section] ?? 'Your account', onSettings: () => goTo('/settings') }}>
+    <SupportPage promo={promos[section] ?? promos.default} title={titles[section] ?? 'Your account'} subtitle="Made for the way you travel." eyebrow={section === 'about' ? 'LEMONTRIP / ABOUT' : 'LEMONTRIP / ACCOUNT'} accountStyle={section === 'security' || section === 'language' || section === 'currency' || section === 'about' || section === 'travellers'} hero={{ image: require('../../../assets/images/Tropical Travel Essentials in Green.png'), topTitle: titles[section] ?? 'Your account', onSettings: () => goTo('/settings') }}>
       {content}
       {note ? <SupportNotice tone={note.tone}>{note.text}</SupportNotice> : null}
       {preferences.error ? <SupportNotice tone="error">{preferences.error}</SupportNotice> : null}

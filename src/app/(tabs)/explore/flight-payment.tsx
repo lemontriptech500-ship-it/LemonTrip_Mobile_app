@@ -5,7 +5,7 @@ import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text, TextInput } from '@/components/ui/Text';
-import { BRAND, FLIGHT_ROUTES, FlightBanner, FlightHeading, FlightShell, FlightSteps, INTER, formatPrice, goBackOr, replaceTo } from '@/components/flights/FlightFlowUi';
+import { BRAND, FLIGHT_ROUTES, FlightHeading, FlightShell, FlightProgressBar, INTER, formatPrice, goBackOr, replaceTo } from '@/components/flights/FlightFlowUi';
 import { FLIGHT_COUPONS, computeFlightTotals, confirmFlightBooking, getFlightBookingDraft, updateFlightBookingDraft, validateFlightCoupon } from '@/components/flights/flightBookingStore';
 import { getFlightSelection } from '@/components/flights/flightSelectionStore';
 import { EmptyState, PrimaryButton } from '@/components/trains/TrainUi';
@@ -59,7 +59,6 @@ export default function FlightPaymentScreen() {
     return (
       <FlightShell onBack={goBack}>
         <ScrollView>
-          <FlightBanner title="Secure payment" text="Choose how you would like to pay." />
           <EmptyState
             icon="card-outline"
             title="No booking to pay for"
@@ -163,8 +162,7 @@ export default function FlightPaymentScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={s.content}>
-            <FlightBanner title="Secure payment" text="Choose how you would like to pay." />
-            <FlightSteps current={4} />
+            <FlightProgressBar current={4} />
 
             <View style={s.card}>
               <FlightHeading eyebrow="PAYMENT METHOD" title="Pay using" />

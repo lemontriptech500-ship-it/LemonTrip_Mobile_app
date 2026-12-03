@@ -177,23 +177,23 @@ export default function HotelsScreen() {
           </View>
 
           <View style={styles.resultsHeader}>
-            <View><Text style={styles.resultsEyebrow}>{hasSearched ? 'STAYS FOR YOUR SEARCH' : 'HANDPICKED PLACES'}</Text><Text style={styles.resultsTitle}>{hasSearched ? `${visibleHotels.length} stays to explore` : 'Places to stay'}</Text></View>
-            <View style={styles.sortWrap}>
-              <Text style={styles.sortLabel}>SORT</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sortOptions}>
-                {sortOptions.map((option) => <TouchableOpacity key={option} onPress={() => setSort(option)} style={[styles.sortChip, sort === option && styles.sortChipActive]}><Text style={[styles.sortChipText, sort === option && styles.sortChipTextActive]}>{option}</Text></TouchableOpacity>)}
-              </ScrollView>
-            </View>
+            <Text style={styles.resultsEyebrow}>{hasSearched ? 'STAYS FOR YOUR SEARCH' : 'HANDPICKED PLACES'}</Text>
+            <Text style={styles.resultsTitle}>{hasSearched ? `${visibleHotels.length} stays to explore` : 'Places to stay'}</Text>
           </View>
 
-          <View style={styles.filtersBlock}>
-            <View style={styles.filtersTitleRow}><Ionicons name="options-outline" size={15} color={Colors.primary} /><Text style={styles.filtersTitle}>Refine your stay</Text></View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterOptions}>
-              {filterOptions.map((filter) => <TouchableOpacity key={filter.id} onPress={() => toggleFilter(filter.id)} style={[styles.filterChip, activeFilters.includes(filter.id) && styles.filterChipActive]}><Text style={[styles.filterChipText, activeFilters.includes(filter.id) && styles.filterChipTextActive]}>{filter.label}</Text></TouchableOpacity>)}
-            </ScrollView>
-            <View style={styles.unavailableFilters}>
-              <Text style={styles.unavailableLabel}>Price</Text><Text style={styles.unavailableLabel}>Location</Text>
-              <Text style={styles.unavailableNote}>No distance or review data supplied</Text>
+          <View style={styles.toolbar}>
+            <View style={styles.toolRow}>
+              <View style={styles.toolLabel}><Ionicons name="swap-vertical" size={14} color={Colors.primary} /><Text style={styles.toolLabelText}>Sort</Text></View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.toolScroll} contentContainerStyle={styles.chips}>
+                {sortOptions.map((option) => <TouchableOpacity key={option} accessibilityRole="button" accessibilityState={{ selected: sort === option }} onPress={() => setSort(option)} style={[styles.chip, sort === option && styles.chipActive]}><Text style={[styles.chipText, sort === option && styles.chipTextActive]}>{option}</Text></TouchableOpacity>)}
+              </ScrollView>
+            </View>
+            <View style={styles.toolDivider} />
+            <View style={styles.toolRow}>
+              <View style={styles.toolLabel}><Ionicons name="options-outline" size={14} color={Colors.primary} /><Text style={styles.toolLabelText}>Filter</Text></View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.toolScroll} contentContainerStyle={styles.chips}>
+                {filterOptions.map((filter) => <TouchableOpacity key={filter.id} accessibilityRole="button" accessibilityState={{ selected: activeFilters.includes(filter.id) }} onPress={() => toggleFilter(filter.id)} style={[styles.chip, activeFilters.includes(filter.id) && styles.chipActive]}><Text style={[styles.chipText, activeFilters.includes(filter.id) && styles.chipTextActive]}>{filter.label}</Text></TouchableOpacity>)}
+              </ScrollView>
             </View>
           </View>
 
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: Colors.background },
   page: { paddingBottom: 30 },
   content: { width: '100%', maxWidth: 1120, alignSelf: 'center' },
-  searchPanel: { ...Ui.card, marginHorizontal: 10, marginTop: -34, padding: 14, borderRadius: 22, backgroundColor: Colors.surface },
+  searchPanel: { ...Ui.card, marginHorizontal: 10, marginTop: 10, marginBottom: 12, padding: 14, borderRadius: 22, backgroundColor: Colors.surface },
   searchTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 13 },
   searchTitle: { flexShrink: 1, color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold },
   searchFields: { width: '100%', gap: 8 },
@@ -243,28 +243,21 @@ const styles = StyleSheet.create({
   searchButton: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10, paddingLeft: 20, paddingRight: 8, borderRadius: 30, backgroundColor: Colors.primary },
   searchButtonText: { flex: 1, color: Colors.white, fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, textAlign: 'center' },
   searchArrow: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: Colors.white },
-  resultsHeader: { marginTop: 23, paddingHorizontal: 16, gap: 12 },
+  resultsHeader: { marginTop: 8, paddingHorizontal: 16 },
   resultsEyebrow: { color: Colors.secondary, fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.extraBold, letterSpacing: 1 },
-  resultsTitle: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.title, fontWeight: FontWeight.extraBold, marginTop: 3 },
-  sortWrap: { gap: 6 },
-  sortLabel: { color: Colors.textLight, fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.extraBold, letterSpacing: 0.8 },
-  sortOptions: { gap: 6 },
-  sortChip: { paddingHorizontal: 9, paddingVertical: 7, borderRadius: Ui.radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
-  sortChipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  sortChipText: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.bold },
-  sortChipTextActive: { color: Colors.white },
-  filtersBlock: { marginHorizontal: Ui.space.page, marginTop: 14, padding: 11, borderRadius: 13, backgroundColor: Colors.surfaceMuted },
-  filtersTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  filtersTitle: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold },
-  filterOptions: { gap: 6 },
-  filterChip: { paddingHorizontal: 9, paddingVertical: 7, borderRadius: Ui.radius.pill, backgroundColor: Colors.surface },
-  filterChipActive: { backgroundColor: Colors.primary },
-  filterChipText: { color: Colors.textLight, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.bold },
-  filterChipTextActive: { color: Colors.white },
-  unavailableFilters: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 8 },
-  unavailableLabel: { color: Colors.textLight, fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.bold },
-  unavailableNote: { flex: 1, color: Colors.textLight, fontFamily: FontFamily.sans, fontSize: TextSize.caption, textAlign: 'right' },
-  hotelList: { paddingHorizontal: 16, gap: 12, marginTop: 14 },
+  resultsTitle: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.title, fontWeight: FontWeight.extraBold, marginTop: 2 },
+  toolbar: { marginHorizontal: 10, marginTop: 10, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 18, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  toolRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  toolLabel: { width: 52, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  toolLabelText: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.caption, fontWeight: FontWeight.extraBold },
+  toolScroll: { flex: 1 },
+  toolDivider: { height: 1, backgroundColor: Colors.border },
+  chips: { gap: 6, alignItems: 'center', paddingRight: 4 },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: Ui.radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  chipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+  chipText: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.caption, fontWeight: FontWeight.bold },
+  chipTextActive: { color: Colors.white },
+  hotelList: { paddingHorizontal: 16, gap: 12, marginTop: 12 },
   emptyState: { minHeight: 180, alignItems: 'center', justifyContent: 'center', marginHorizontal: Ui.space.page, marginTop: 14, padding: 20, borderRadius: 15, backgroundColor: Colors.surface },
   emptyTitle: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, marginTop: 9 },
   emptyText: { color: Colors.textLight, fontFamily: FontFamily.sans, fontSize: TextSize.body, marginTop: 4 },
