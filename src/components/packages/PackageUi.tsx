@@ -28,26 +28,29 @@ export const packageDetailsRoute = (id: string) => `/packages/${id}`;
 const STEPS = ['Select', 'Plan', 'Travellers', 'Review', 'Payment', 'Done'];
 const GREEN = '#103D30';
 const LATO = { regular: 'Lato-Regular', bold: 'Lato-Bold', black: 'Lato-Black' } as const;
-/** Green step tracker for the whole package flow. `overlap` pulls it up over a hero image. */
+/** Segmented step tracker for the whole package flow. `overlap` pulls it up over a hero image (unused now). */
 export function PackageProgress({ current, overlap }: { current: 0 | 1 | 2 | 3 | 4 | 5; overlap?: boolean }) {
   const count = STEPS.length;
-  const inset = `${100 / (count * 2)}%` as const;
-  const fill = `${(current / (count - 1)) * 100}%` as const;
+  const percent = Math.round(((current + 1) / count) * 100);
   return (
     <View style={[s.pgCard, overlap ? s.pgOverlap : s.pgPlain]} accessibilityRole="progressbar" accessibilityLabel={`Step ${current + 1} of ${count}: ${STEPS[current]}`} accessibilityValue={{ min: 1, max: count, now: current + 1 }}>
-      <View style={s.pgRow}>
-        <View pointerEvents="none" style={[s.pgTrack, { left: inset, right: inset }]}><View style={[s.pgFill, { width: fill }]} /></View>
-        {STEPS.map((label, i) => {
-          const done = i < current; const active = i === current;
-          return (
-            <View key={label} style={s.pgItem}>
-              <View style={[s.pgDot, done && s.pgDotOn, active && s.pgDotOn]}>
-                {done ? <Ionicons name="checkmark" size={14} color={Colors.white} /> : <Text style={[s.pgDotText, active && s.pgDotTextOn]}>{i + 1}</Text>}
-              </View>
-              <Text style={[s.pgLabel, (done || active) && s.pgLabelOn]} numberOfLines={1}>{label}</Text>
-            </View>
-          );
-        })}
+      <View style={s.pgHeader}>
+        <View style={s.pgBadge}><Text style={s.pgBadgeText}>{current + 1}</Text></View>
+        <View style={s.pgHeaderCopy}>
+          <Text style={s.pgEyebrow}>{`STEP ${current + 1} OF ${count}`}</Text>
+          <Text style={s.pgStepName} numberOfLines={1}>{STEPS[current]}</Text>
+        </View>
+        <View style={s.pgPercentPill}><Text style={s.pgPercentText}>{`${percent}%`}</Text></View>
+      </View>
+      <View style={s.pgBars}>
+        {STEPS.map((label, i) => (
+          <View key={label} style={[s.pgSeg, i < current && s.pgSegDone, i === current && s.pgSegActive]} />
+        ))}
+      </View>
+      <View style={s.pgLabels}>
+        {STEPS.map((label, i) => (
+          <Text key={label} style={[s.pgLabel, i < current && s.pgLabelDone, i === current && s.pgLabelActive]} numberOfLines={1}>{label}</Text>
+        ))}
       </View>
     </View>
   );
@@ -204,19 +207,25 @@ const s = StyleSheet.create({
   totalBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.white },
   totalLabel: { fontFamily: LATO.black, fontSize: 13, color: Colors.textDark },
   totalValue: { fontFamily: LATO.black, fontSize: 16, color: GREEN },
-  pgCard: { ...Ui.card, marginHorizontal: 10, paddingVertical: 12, paddingHorizontal: 4, borderRadius: 22 },
-  pgPlain: { marginTop: 14, marginBottom: 14 },
+  pgCard: { ...Ui.card, marginHorizontal: 10, paddingVertical: 14, paddingHorizontal: 14, borderRadius: 22 },
+  pgPlain: { marginTop: 8, marginBottom: 12 },
   pgOverlap: { marginTop: -34, marginBottom: 12 },
-  pgRow: { flexDirection: 'row' },
-  pgTrack: { position: 'absolute', top: 14, height: 2, borderRadius: 1, backgroundColor: Colors.border },
-  pgFill: { height: 2, borderRadius: 1, backgroundColor: GREEN },
-  pgItem: { flex: 1, minWidth: 0, alignItems: 'center' },
-  pgDot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: Colors.borderStrong },
-  pgDotOn: { backgroundColor: GREEN, borderColor: GREEN },
-  pgDotText: { fontFamily: LATO.bold, fontSize: 12, color: Colors.textLight },
-  pgDotTextOn: { color: Colors.white },
-  pgLabel: { marginTop: 5, maxWidth: '100%', fontFamily: LATO.regular, fontSize: 11, color: Colors.textLight },
-  pgLabelOn: { fontFamily: LATO.bold, color: GREEN },
+  pgHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pgBadge: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: GREEN },
+  pgBadgeText: { fontFamily: LATO.black, fontSize: 16, color: Colors.white },
+  pgHeaderCopy: { flex: 1, minWidth: 0 },
+  pgEyebrow: { fontFamily: LATO.bold, fontSize: 10, letterSpacing: 1.4, color: Colors.textLight },
+  pgStepName: { fontFamily: LATO.black, fontSize: 17, color: Colors.textDark, marginTop: 1 },
+  pgPercentPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, backgroundColor: '#E7F1ED' },
+  pgPercentText: { fontFamily: LATO.black, fontSize: 12, color: GREEN },
+  pgBars: { flexDirection: 'row', gap: 5, marginTop: 14 },
+  pgSeg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: Colors.border },
+  pgSegDone: { backgroundColor: GREEN },
+  pgSegActive: { backgroundColor: Colors.accent, borderWidth: 1, borderColor: GREEN },
+  pgLabels: { flexDirection: 'row', gap: 5, marginTop: 7 },
+  pgLabel: { flex: 1, textAlign: 'center', fontFamily: LATO.regular, fontSize: 10, color: Colors.textLight },
+  pgLabelDone: { fontFamily: LATO.bold, color: GREEN },
+  pgLabelActive: { fontFamily: LATO.black, color: Colors.textDark },
   progress: { flexDirection: 'row', marginHorizontal: Ui.space.page, marginBottom: 16, paddingVertical: 12, paddingHorizontal: 8, ...Ui.card, borderRadius: 18 },
   progressItem: { flex: 1, alignItems: 'center' },
   progressLine: { position: 'absolute', top: 11, right: '50%', width: '100%', height: 2, backgroundColor: Colors.border },

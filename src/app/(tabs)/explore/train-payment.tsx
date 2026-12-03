@@ -3,7 +3,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { FareSummary } from '@/components/trains/TrainCards';
-import { BRAND, INTER, EmptyState, PrimaryButton, TRAIN_ROUTES, TrainBanner, TrainCardBox, TrainFooter, TrainHeading, TrainInput, TrainNotice, TrainShell, TrainSteps, goBackOr, replaceTo } from '@/components/trains/TrainFlowUi';
+import { BRAND, INTER, EmptyState, PrimaryButton, TRAIN_ROUTES, TrainCardBox, TrainFooter, TrainHeading, TrainInput, TrainNotice, TrainShell, TrainSteps, goBackOr, replaceTo } from '@/components/trains/TrainFlowUi';
 import { Colors } from '@/constants/colors';
 import { COUPONS, WALLET_BALANCE, inr, validateCoupon } from '@/data/trains';
 import { confirmTrainBooking, currentFare, setCoupon, useTrainBooking, type TrainPayment } from '@/utils/trainBookingStore';
@@ -37,7 +37,7 @@ export default function TrainPaymentScreen() {
 
   const derived = currentFare();
   if (!selection || !derived || passengers.some((p) => !p.name.trim())) {
-    return <TrainShell onBack={() => goBackOr(TRAIN_ROUTES.review)}><ScrollView><TrainBanner title="Secure payment" text="Choose how you would like to pay." /><EmptyState icon="card-outline" title="No booking to pay for" text="Select a train and add passenger details first." action={<PrimaryButton label="Search trains" onPress={() => replaceTo(TRAIN_ROUTES.results)} />} /></ScrollView></TrainShell>;
+    return <TrainShell onBack={() => goBackOr(TRAIN_ROUTES.review)}><ScrollView><EmptyState icon="card-outline" title="No booking to pay for" text="Select a train and add passenger details first." action={<PrimaryButton label="Search trains" onPress={() => replaceTo(TRAIN_ROUTES.results)} />} /></ScrollView></TrainShell>;
   }
   const { fare } = derived;
 
@@ -105,7 +105,6 @@ export default function TrainPaymentScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={s.content}>
-            <TrainBanner title="Secure payment" text="Choose how you would like to pay." />
             <TrainSteps current={4} />
 
             <TrainCardBox>

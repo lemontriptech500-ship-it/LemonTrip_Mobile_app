@@ -116,7 +116,7 @@ export default function PackageDetailScreen() {
       <View style={s.footer}>
         <View style={s.footerPrice}>
           <Text style={s.footerCaption}>From · per person</Text>
-          <Text style={s.footerAmount} numberOfLines={1}>{pkg.price} / person</Text>
+          <Text style={s.footerAmount} numberOfLines={1}>{pkg.price}</Text>
         </View>
         <View style={s.footerAction}><PrimaryButton variant="dark" label="Select your trip" icon="arrow-forward" onPress={book} /></View>
       </View>

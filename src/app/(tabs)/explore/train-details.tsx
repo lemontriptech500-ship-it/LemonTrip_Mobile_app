@@ -3,7 +3,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { JourneySummary } from '@/components/trains/TrainCards';
-import { BRAND, INTER, Chip, EmptyState, Pill, PrimaryButton, TRAIN_ROUTES, TrainBanner, TrainCardBox, TrainFooter, TrainHeading, TrainNotice, TrainShell, TrainSteps, TrainTag, goBackOr, goTo, replaceTo } from '@/components/trains/TrainFlowUi';
+import { BRAND, INTER, Chip, EmptyState, Pill, PrimaryButton, TRAIN_ROUTES, TrainGallery, TrainCardBox, TrainFooter, TrainHeading, TrainNotice, TrainShell, TrainSteps, TrainTag, goBackOr, goTo, replaceTo } from '@/components/trains/TrainFlowUi';
 import { Colors } from '@/constants/colors';
 import { CLASS_INFO, computeFare, formatDuration, formatLongDate, getAvailability, getClassOptions, getStation, getTrain, inr, type ClassCode, type TrainResult } from '@/data/trains';
 import { currentFare, selectTrain, updateSelection, useTrainBooking } from '@/utils/trainBookingStore';
@@ -37,7 +37,7 @@ export default function TrainDetailsScreen() {
   if (!train || !sel || !derived || sel.trainId !== train.id) {
     return (
       <TrainShell onBack={() => goBackOr(TRAIN_ROUTES.results)}>
-        <ScrollView><TrainBanner title="Choose your class" text="Pick a class, quota and check the route." />
+        <ScrollView>
           <EmptyState icon="train-outline" title={train ? 'Loading journey…' : 'Train not found'} text="Search for a route to pick a train." action={<PrimaryButton label="Search trains" onPress={() => replaceTo(TRAIN_ROUTES.results)} />} /></ScrollView>
       </TrainShell>
     );
@@ -56,7 +56,7 @@ export default function TrainDetailsScreen() {
     }>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
-          <TrainBanner title="Choose your class" text={`${train.name} #${train.number} · ${getStation(sel.fromCode)?.city} → ${getStation(sel.toCode)?.city}`} />
+          <TrainGallery />
           <TrainSteps current={0} />
           <JourneySummary result={result as TrainResult} date={sel.date} className={CLASS_INFO[sel.classCode].name} quota={sel.quota} />
 

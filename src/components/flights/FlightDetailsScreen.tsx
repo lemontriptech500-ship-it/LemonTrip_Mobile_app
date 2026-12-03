@@ -9,7 +9,7 @@ import { formatShortDate } from '@/data/trains';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { BRAND, FLIGHT_ROUTES, FlightBanner, FlightHeading, FlightShell, FlightSteps, FlightTag, INTER, goBackOr, goTo, replaceTo } from './FlightFlowUi';
+import { BRAND, FLIGHT_ROUTES, FlightGallery, FlightHeading, FlightProgressBar, FlightShell, FlightTag, INTER, goBackOr, goTo, replaceTo } from './FlightFlowUi';
 import { beginFlightBooking } from './flightBookingStore';
 import { airportLabel, getAirport } from './airports';
 import { formatDuration, formatPrice, formatTime } from './flightFormat';
@@ -44,7 +44,6 @@ export default function FlightDetailsScreen() {
     return (
       <FlightShell onBack={goBack}>
         <ScrollView>
-          <FlightBanner />
           <EmptyState icon="airplane-outline" title="No flight selected" text="Search for a flight and select an offer to view its itinerary and fares." action={<PrimaryButton variant="dark" label="Search flights" onPress={() => replaceTo(FLIGHT_ROUTES.results)} />} />
         </ScrollView>
       </FlightShell>
@@ -93,8 +92,8 @@ export default function FlightDetailsScreen() {
     <FlightShell onBack={goBack} footer={footer}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
-          <FlightBanner />
-          <FlightSteps current={0} />
+          <FlightGallery />
+          <FlightProgressBar current={0} />
 
           <View style={s.card}>
             <View style={s.airlineRow}>

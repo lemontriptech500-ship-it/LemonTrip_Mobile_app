@@ -4,7 +4,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { JourneySummary } from '@/components/buses/BusCards';
-import { BRAND, BUS_ROUTES, BusBanner, BusCardBox, BusFooter, BusHeading, BusNotice, BusShell, BusSteps, BusTag, EmptyState, INTER, PrimaryButton, goBackOr, goTo, replaceTo } from '@/components/buses/BusUi';
+import { BRAND, BUS_ROUTES, BusGallery, BusCardBox, BusFooter, BusHeading, BusNotice, BusShell, BusSteps, BusTag, EmptyState, INTER, PrimaryButton, goBackOr, goTo, replaceTo } from '@/components/buses/BusUi';
 import { Colors } from '@/constants/colors';
 import { CANCELLATION_POLICY, formatLongDate, getBoardingPoints, getBookedSeats, getBus, getCity, getDroppingPoints, getLayout, inr, seatPrice, shiftTime, type DeckId } from '@/data/buses';
 import { MAX_SEATS, currentFare, selectBus, setBoarding, setDropping, toggleSeat, useBusBooking } from '@/utils/busBookingStore';
@@ -35,7 +35,7 @@ export default function BusDetailsScreen() {
     return (
       <BusShell onBack={() => goBackOr(BUS_ROUTES.results)}>
         <ScrollView>
-          <BusBanner title="Choose your seats" text="Pick seats, boarding and dropping points." />
+          
           <EmptyState icon="bus-outline" title={bus ? 'Loading journey…' : 'Bus not found'} text="Search for a route to pick a bus." action={<PrimaryButton label="Search buses" onPress={() => replaceTo(BUS_ROUTES.results)} />} />
         </ScrollView>
       </BusShell>
@@ -61,7 +61,7 @@ export default function BusDetailsScreen() {
     }>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
-          <BusBanner title="Choose your seats" text={`${getCity(sel.fromCode)?.name} → ${getCity(sel.toCode)?.name} · ${bus.operator}`} />
+          <BusGallery />
           <BusSteps current={0} />
           <JourneySummary bus={bus} date={sel.date} seats={sel.seats} />
 

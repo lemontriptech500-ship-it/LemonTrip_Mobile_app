@@ -2,7 +2,6 @@ import { useAppLanguage, getAppLocale } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
-import { Card } from '@/components/trains/TrainUi';
 import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,7 +31,7 @@ export const activeFilterCount = (f: FlightFiltersState) =>
 function FilterPill({ label, selected, onPress, icon }: { label: string; selected: boolean; onPress: () => void; icon?: IconName }) {
   return (
     <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} activeOpacity={0.85} style={[s.pill, selected && s.pillOn]}>
-      {icon ? <Ionicons name={icon} size={15} color={selected ? Colors.white : GREEN} /> : null}
+      {icon ? <Ionicons name={icon} size={13} color={selected ? Colors.white : GREEN} /> : null}
       <Text style={[s.pillText, selected && s.pillTextOn]}>{label}</Text>
     </TouchableOpacity>
   );
@@ -66,15 +65,18 @@ export default function FlightFilters({ offers, value, onChange }: FlightFilters
 
   return (
     <View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-        <FilterPill label="All" selected={isAll} onPress={() => onChange({ ...value, stops: [], departurePeriods: [] })} />
-        {pills('stops', STOPS)}
-        {pills('departurePeriods', PERIODS)}
-        <FilterPill label={hidden ? `More · ${hidden}` : 'More'} icon="options-outline" selected={more} onPress={() => setMore((v) => !v)} />
-      </ScrollView>
+      <View style={s.row}>
+        <View style={s.toolLabel}><Ionicons name="options-outline" size={14} color={Colors.primary} /><Text style={s.toolLabelText}>Filter</Text></View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.scroll} contentContainerStyle={s.chips}>
+          <FilterPill label="All" selected={isAll} onPress={() => onChange({ ...value, stops: [], departurePeriods: [] })} />
+          {pills('stops', STOPS)}
+          {pills('departurePeriods', PERIODS)}
+          <FilterPill label={hidden ? `More · ${hidden}` : 'More'} icon="options-outline" selected={more} onPress={() => setMore((v) => !v)} />
+        </ScrollView>
+      </View>
 
       {more ? (
-        <Card style={s.moreCard}>
+        <View style={s.moreCard}>
           <ChipRow label="ARRIVES">{pills('arrivalPeriods', PERIODS)}</ChipRow>
           {airlines.length > 1 ? <ChipRow label="AIRLINE">{pills('airlines', airlines)}</ChipRow> : null}
           <ChipRow label="DURATION">
@@ -92,20 +94,24 @@ export default function FlightFilters({ offers, value, onChange }: FlightFilters
             </ChipRow>
           ) : null}
           {count ? <TouchableOpacity accessibilityRole="button" onPress={() => onChange(emptyFlightFilters)}><Text style={s.clear}>Clear all</Text></TouchableOpacity> : null}
-        </Card>
+        </View>
       ) : null}
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  group: { marginBottom: 10 },
+  group: { marginBottom: 8 },
   label: { ...Ui.eyebrow, color: Colors.textLight, marginBottom: 6 },
-  chips: { gap: 8, alignItems: 'center', paddingRight: 8 },
-  pill: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  chips: { gap: 6, alignItems: 'center', paddingRight: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  scroll: { flex: 1 },
+  toolLabel: { width: 52, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  toolLabelText: { fontFamily: 'Lato-Black', fontSize: TextSize.caption, color: Colors.textDark },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
   pillOn: { backgroundColor: GREEN, borderColor: GREEN },
-  pillText: { fontFamily: 'Lato-Regular', fontSize: TextSize.body, color: Colors.textDark },
+  pillText: { fontFamily: 'Lato-Bold', fontSize: TextSize.caption, color: Colors.textDark },
   pillTextOn: { color: Colors.white },
   clear: { fontFamily: 'Lato-Bold', fontSize: TextSize.body, color: Colors.error, paddingVertical: 6, alignSelf: 'flex-start' },
-  moreCard: { marginHorizontal: 0, marginTop: 12, paddingBottom: 6 },
+  moreCard: { marginTop: 4, paddingTop: 12, borderTopWidth: 1, borderTopColor: Colors.border },
 });

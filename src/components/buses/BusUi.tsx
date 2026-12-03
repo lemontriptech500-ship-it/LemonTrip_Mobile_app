@@ -7,9 +7,7 @@ import { Text, TextInput } from '@/components/ui/Text';
 import { TextSize } from '@/constants/typography';
 import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
-import { BRAND, INTER, FlightShell, FlightTag } from '@/components/flights/FlightFlowUi';
-import { HeroBox } from '@/components/packages/PackageUi';
-import { LinearGradient } from 'expo-linear-gradient';
+import { BRAND, INTER, FlightGallery, FlightProgressBar, FlightShell, FlightTag } from '@/components/flights/FlightFlowUi';
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View, type ImageSourcePropType, type TextInputProps } from 'react-native';
@@ -33,8 +31,6 @@ export const BUS_ROUTES = {
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
-// Banner artwork lives in assets/images (file names as saved in the project).
-const BUS_BANNER = require('../../../assets/images/Modern Coach Bus by a Grand Mosque.png');
 export const BUS_DONE_BANNER: ImageSourcePropType = require('../../../assets/images/Celebratory Green Payment Confirmation Banner.png');
 
 const BUS_STEPS = ['Seats', 'Passengers', 'Review', 'Payment', 'Done'] as const;
@@ -42,39 +38,24 @@ const BUS_STEPS = ['Seats', 'Passengers', 'Review', 'Payment', 'Done'] as const;
 export function BusShell({ children, footer, onBack }: { children: ReactNode; footer?: ReactNode; onBack: () => void }) {
   return <FlightShell title="Buses" onBack={onBack} footer={footer}>{children}</FlightShell>;
 }
-export function BusBanner({ title, text, overlap = true }: { title: string; text: string; overlap?: boolean }) {
-  return (
-    <HeroBox uri={undefined} image={BUS_BANNER} style={s.hero}>
-      <LinearGradient pointerEvents="none" colors={['rgba(8,34,52,0.78)', 'rgba(8,34,52,0.45)', 'rgba(8,34,52,0.05)']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0.4 }} end={{ x: 1, y: 0.6 }} style={StyleSheet.absoluteFill} />
-      <View style={s.heroCopy}>
-        <Text style={s.heroEyebrow}>LEMONTRIP / BUS</Text>
-        <Text style={s.heroTitle}>{title}</Text>
-        <Text style={s.heroSub} numberOfLines={2}>{text}</Text>
-      </View>
-    </HeroBox>
-  );
+/** Auto-sliding bus photos (exterior, interior, seats, sleeper). Used on the first bus step only. Swap the ids/labels for your own photos any time. */
+const busPhoto = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=85`;
+export const BUS_GALLERY = [
+  { label: 'Exterior', uri: busPhoto('photo-1544620347-c4fd4a3d5957') },
+  { label: 'Coach interior', uri: busPhoto('photo-1570125909232-eb263c188f7e') },
+  { label: 'Seats', uri: busPhoto('photo-1464219789935-c2d9d9aba644') },
+  { label: 'On the road', uri: busPhoto('photo-1557223562-6c77ef16210f') },
+  { label: 'Bus stand', uri: busPhoto('photo-1494515843206-f3117d3f51b7') },
+];
+export function BusGallery() {
+  return <FlightGallery images={BUS_GALLERY} fallbackIcon="bus" />;
 }
-export function BusSteps({ current, overlap = true }: { current: 0 | 1 | 2 | 3 | 4; overlap?: boolean }) {
-  const count = BUS_STEPS.length;
-  const inset = `${100 / (count * 2)}%` as const;
-  return (
-    <View style={[s.pgCard, overlap && s.pgOverlap]} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: count, now: current + 1 }}>
-      <View style={s.pgRow}>
-        <View pointerEvents="none" style={[s.pgTrack, { left: inset, right: inset }]}><View style={[s.pgFill, { width: `${(current / (count - 1)) * 100}%` }]} /></View>
-        {BUS_STEPS.map((label, i) => {
-          const done = i < current; const active = i === current;
-          return (
-            <View key={label} style={s.pgItem}>
-              <View style={[s.pgDot, (done || active) && s.pgDotOn]}>
-                {done ? <Ionicons name="checkmark" size={14} color={Colors.white} /> : <Text style={[s.pgDotText, active && { color: Colors.white }]}>{i + 1}</Text>}
-              </View>
-              <Text style={[s.pgLabel, (done || active) && s.pgLabelOn]} numberOfLines={1}>{label}</Text>
-            </View>
-          );
-        })}
-      </View>
-    </View>
-  );
+/** @deprecated The photo banner was removed. Kept as a no-op so any screen still importing it keeps working. */
+export function BusBanner(_props: { title?: string; text?: string; overlap?: boolean }) {
+  return null;
+}
+export function BusSteps({ current }: { current: 0 | 1 | 2 | 3 | 4; overlap?: boolean }) {
+  return <FlightProgressBar steps={BUS_STEPS} current={current} />;
 }
 export function BusHeading({ eyebrow, title, right }: { eyebrow: string; title: string; right?: ReactNode }) {
   return (
@@ -145,22 +126,6 @@ export const busStyles = StyleSheet.create({
 });
 
 const s = StyleSheet.create({
-  hero: { alignSelf: 'stretch', width: '100%', overflow: 'hidden', minHeight: 190, paddingTop: 14, paddingBottom: 48, paddingHorizontal: 16, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: '#0E3B52', justifyContent: 'flex-end' },
-  heroCopy: { width: '78%', paddingTop: 30 },
-  heroEyebrow: { fontFamily: INTER.semibold, fontSize: 11, letterSpacing: 1.2, color: Colors.white },
-  heroTitle: { fontFamily: INTER.extrabold, fontSize: 24, lineHeight: 28, color: Colors.white, marginTop: 6 },
-  heroSub: { fontFamily: INTER.regular, fontSize: 11, lineHeight: 16, color: Colors.white, marginTop: 10 },
-  pgCard: { ...Ui.card, marginHorizontal: 10, marginBottom: 12, paddingVertical: 12, paddingHorizontal: 4, borderRadius: 22 },
-  pgOverlap: { marginTop: -34 },
-  pgRow: { flexDirection: 'row' },
-  pgTrack: { position: 'absolute', top: 14, height: 2, borderRadius: 1, backgroundColor: Colors.border },
-  pgFill: { height: 2, borderRadius: 1, backgroundColor: GREEN },
-  pgItem: { flex: 1, minWidth: 0, alignItems: 'center' },
-  pgDot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: Colors.borderStrong },
-  pgDotOn: { backgroundColor: GREEN, borderColor: GREEN },
-  pgDotText: { fontFamily: INTER.semibold, fontSize: 12, color: Colors.textLight },
-  pgLabel: { marginTop: 5, maxWidth: '100%', fontFamily: INTER.regular, fontSize: 11, color: Colors.textLight },
-  pgLabelOn: { fontFamily: INTER.semibold, color: GREEN },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   headEyebrow: { fontFamily: INTER.extrabold, fontSize: 11, letterSpacing: 1.2, color: GREEN },
   headTitle: { fontFamily: INTER.extrabold, fontSize: 16, color: Colors.textDark, marginTop: 2 },

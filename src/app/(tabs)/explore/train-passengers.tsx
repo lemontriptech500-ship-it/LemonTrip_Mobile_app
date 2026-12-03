@@ -3,7 +3,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { FareSummary, JourneySummary } from '@/components/trains/TrainCards';
-import { BRAND, INTER, Chip, EmptyState, PrimaryButton, TRAIN_ROUTES, TrainBanner, TrainCardBox, TrainFooter, TrainHeading, TrainInput, TrainNotice, TrainShell, TrainSteps, goBackOr, goTo, replaceTo } from '@/components/trains/TrainFlowUi';
+import { BRAND, INTER, Chip, EmptyState, PrimaryButton, TRAIN_ROUTES, TrainCardBox, TrainFooter, TrainHeading, TrainInput, TrainNotice, TrainShell, TrainSteps, goBackOr, goTo, replaceTo } from '@/components/trains/TrainFlowUi';
 import { Colors } from '@/constants/colors';
 import { CLASS_INFO, berthOptions, inr } from '@/data/trains';
 import { useAuth } from '@/utils/authStore';
@@ -33,7 +33,7 @@ export default function TrainPassengersScreen() {
 
   const derived = currentFare();
   if (!selection || !derived) {
-    return <TrainShell onBack={() => goBackOr(TRAIN_ROUTES.results)}><ScrollView><TrainBanner title="Passenger details" text="Names must match a valid government ID." /><EmptyState icon="people-outline" title="No train selected" text="Pick a train and class before adding passengers." action={<PrimaryButton label="Search trains" onPress={() => replaceTo(TRAIN_ROUTES.results)} />} /></ScrollView></TrainShell>;
+    return <TrainShell onBack={() => goBackOr(TRAIN_ROUTES.results)}><ScrollView><EmptyState icon="people-outline" title="No train selected" text="Pick a train and class before adding passengers." action={<PrimaryButton label="Search trains" onPress={() => replaceTo(TRAIN_ROUTES.results)} />} /></ScrollView></TrainShell>;
   }
   const { fare, result } = derived;
   const berths = berthOptions(selection.classCode);
@@ -61,7 +61,6 @@ export default function TrainPassengersScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={s.content}>
-            <TrainBanner title="Passenger details" text="Names must match a valid government ID." />
             <TrainSteps current={1} />
             <JourneySummary result={result} date={selection.date} className={CLASS_INFO[selection.classCode].name} quota={selection.quota} />
 

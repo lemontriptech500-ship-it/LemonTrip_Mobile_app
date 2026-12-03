@@ -2,12 +2,14 @@ import { useAppLanguage } from '@/utils/intl';
 import { Text } from '@/components/ui/Text';
 import { EmptyState, PrimaryButton } from '@/components/trains/TrainUi';
 import { Colors } from '@/constants/colors';
+import { TextSize } from '@/constants/typography';
 import { Ui } from '@/constants/theme';
+import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import FlightCard from './FlightCard';
 import FlightFilters, { periodFor } from './FlightFilters';
-import FlightSort, { FlightSortOptions } from './FlightSort';
+import { FlightSortOptions } from './FlightSort';
 import { emptyFlightFilters, type FlightFiltersState, type FlightOffer, type FlightSortOption } from './types';
 
 type FlightResultsProps = { offers: FlightOffer[]; loading: boolean; onSelect: (offer: FlightOffer) => void; dateLabel?: string; routeLabel?: string };
@@ -16,7 +18,6 @@ export default function FlightResults({ offers, loading, onSelect, dateLabel, ro
   useAppLanguage();
   const [filters, setFilters] = useState<FlightFiltersState>(emptyFlightFilters);
   const [sort, setSort] = useState<FlightSortOption>('recommended');
-  const [sortOpen, setSortOpen] = useState(false);
 
   const visibleOffers = useMemo(() => {
     const filtered = offers.filter((offer) => {
@@ -47,7 +48,6 @@ export default function FlightResults({ offers, loading, onSelect, dateLabel, ro
           <Text style={s.title}>{loading ? 'Searching available flights' : 'Available flights'}</Text>
           {ready ? <Text style={s.count}>{visibleOffers.length} {visibleOffers.length === 1 ? 'flight' : 'flights'} {visibleOffers.length === offers.length ? 'found' : 'match'}</Text> : null}
         </View>
-        {ready ? <FlightSort selected={sort} open={sortOpen} onToggle={() => setSortOpen((v) => !v)} /> : null}
       </View>
     </View>
   );
@@ -62,8 +62,12 @@ export default function FlightResults({ offers, loading, onSelect, dateLabel, ro
   return (
     <View>
       {header}
-      {sortOpen ? <View style={s.sortRow}><FlightSortOptions selected={sort} onChange={(value) => { setSort(value); setSortOpen(false); }} /></View> : null}
-      <View style={s.filters}>
+      <View style={s.toolbar}>
+        <View style={s.toolRow}>
+          <View style={s.toolLabel}><Ionicons name="swap-vertical" size={14} color={Colors.primary} /><Text style={s.toolLabelText}>Sort</Text></View>
+          <FlightSortOptions selected={sort} onChange={setSort} />
+        </View>
+        <View style={s.toolDivider} />
         <FlightFilters offers={offers} value={filters} onChange={setFilters} />
       </View>
       {visibleOffers.length ? visibleOffers.map((offer) => <FlightCard key={offer.id} offer={offer} onSelect={onSelect} best={offer.id === bestId} dateLabel={dateLabel} />) : (
@@ -74,14 +78,17 @@ export default function FlightResults({ offers, loading, onSelect, dateLabel, ro
 }
 
 const s = StyleSheet.create({
-  head: { marginTop: 4, marginBottom: 12 },
+  head: { marginTop: 4, marginBottom: 10 },
   route: { fontFamily: 'Lato-Regular', fontSize: 13, color: '#1B6B4A', marginBottom: 6 },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   headLeft: { flex: 1, minWidth: 0 },
-  title: { fontFamily: 'Lato-Black', fontSize: 20, lineHeight: 26, color: Colors.textDark },
-  count: { fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.secondary, marginTop: 4 },
-  sortRow: { marginBottom: 12 },
-  filters: { marginBottom: 14 },
+  title: { fontFamily: 'Lato-Black', fontSize: 18, lineHeight: 24, color: Colors.textDark },
+  count: { fontFamily: 'Lato-Regular', fontSize: 13, color: Colors.secondary, marginTop: 2 },
+  toolbar: { marginBottom: 14, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 18, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  toolRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  toolLabel: { width: 52, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  toolLabelText: { fontFamily: 'Lato-Black', fontSize: TextSize.caption, color: Colors.textDark },
+  toolDivider: { height: 1, backgroundColor: Colors.border },
   skeleton: { ...Ui.card, minHeight: 150, padding: 14, marginBottom: 12, justifyContent: 'space-between' },
   skLine: { width: '42%', height: 11, backgroundColor: Colors.surfaceMuted, borderRadius: 6 },
   skLineShort: { width: '34%', height: 12, backgroundColor: Colors.surfaceMuted, borderRadius: 6 },

@@ -3,7 +3,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { JourneySummary } from '@/components/trains/TrainCards';
-import { BRAND, INTER, TRAIN_ROUTES, EmptyState, PrimaryButton, TrainBanner, TrainCardBox, TrainFooter, TrainHeading, TrainNotice, TrainShell, TrainSteps, TrainTag, goBackOr, goTo, replaceTo } from '@/components/trains/TrainFlowUi';
+import { BRAND, INTER, TRAIN_ROUTES, EmptyState, PrimaryButton, TrainCardBox, TrainFooter, TrainHeading, TrainNotice, TrainShell, TrainSteps, TrainTag, goBackOr, goTo, replaceTo } from '@/components/trains/TrainFlowUi';
 import { Colors } from '@/constants/colors';
 import { CLASS_INFO, coachCodes, describeSeat, getAvailability, getBookedSeats, getCoachLayout, inr, type CoachSeat } from '@/data/trains';
 import { clearSeats, currentFare, seatSelectionOpen, toggleSeat, useTrainBooking } from '@/utils/trainBookingStore';
@@ -31,7 +31,6 @@ export default function TrainSeatsScreen() {
     return (
       <TrainShell onBack={() => goBackOr(TRAIN_ROUTES.passengers)}>
         <ScrollView>
-          <TrainBanner title="Choose your seats" text="Pick berths or seats for every passenger." />
           <EmptyState icon="train-outline" title="No train selected" text="Pick a train and class before choosing seats." action={<PrimaryButton label="Search trains" onPress={() => replaceTo(TRAIN_ROUTES.results)} />} />
         </ScrollView>
       </TrainShell>
@@ -56,7 +55,6 @@ export default function TrainSeatsScreen() {
     }>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
-          <TrainBanner title={berth ? 'Choose your berths' : 'Choose your seats'} text="Seat selection is optional. We allot the rest automatically." />
           <TrainSteps current={2} />
           <JourneySummary result={result} date={selection.date} className={CLASS_INFO[cls].name} quota={selection.quota} />
 

@@ -3,7 +3,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { StaySummary } from '@/components/hotels/HotelBookingCards';
-import { HotelHeader, Card, EmptyState, FlowScreen, FooterBar, HOTEL_ROUTES, HotelProgress, Notice, Pill, PrimaryButton, SectionTitle, goBackOr, goTo, replaceTo } from '@/components/hotels/HotelUi';
+import { HotelHeader, HotelGallery, Card, EmptyState, FlowScreen, FooterBar, HOTEL_ROUTES, HotelProgress, Notice, Pill, PrimaryButton, SectionTitle, goBackOr, goTo, replaceTo } from '@/components/hotels/HotelUi';
 import { Colors } from '@/constants/colors';
 import { CHECK_IN_TIME, CHECK_OUT_TIME, MAX_GUESTS, MAX_ROOMS, cancellationInfo, getRoomOptions, inr, parsePrice } from '@/data/hotelBooking';
 import { getHotelSearch, getSelectedHotel } from '@/utils/hotelSearchStore';
@@ -49,7 +49,8 @@ export default function HotelRoomsScreen() {
     }>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
-          <HotelHeader title={hotel.name} subtitle={hotel.address ?? hotel.location} eyebrow="LEMONTRIP / HOTELS" onBack={() => goBackOr(HOTEL_ROUTES.details)} />
+          <HotelHeader onBack={() => goBackOr(HOTEL_ROUTES.details)} />
+          <HotelGallery images={hotel.gallery?.length ? hotel.gallery : [hotel.image]} name={hotel.name} />
           <HotelProgress current={0} />
           <StaySummary hotel={hotel} roomName={room.name} checkIn={sel.checkIn} checkOut={sel.checkOut} nights={nights} guests={sel.guests} rooms={sel.rooms} />
 

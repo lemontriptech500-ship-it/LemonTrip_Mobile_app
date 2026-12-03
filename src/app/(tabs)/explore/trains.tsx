@@ -4,10 +4,10 @@ import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { AppScreen } from '@/components/AppScreen';
 import { ServiceTopBar } from '@/components/ui/ServiceHeader';
-import { SortBox, SortOptions, type SortChoice } from '@/components/ui/SortBox';
+import type { SortChoice } from '@/components/ui/SortBox';
 import { StationPicker } from '@/components/trains/StationPicker';
 import { TrainCard } from '@/components/trains/TrainCards';
-import { Chip, EmptyState, PrimaryButton, TRAIN_ROUTES, TrainBanner, TrainCardBox as Card, TrainHeading as SectionTitle, TrainNotice as Notice, goTo } from '@/components/trains/TrainFlowUi';
+import { Chip, EmptyState, PrimaryButton, TRAIN_ROUTES, TrainCardBox as Card, TrainHeading as SectionTitle, TrainNotice as Notice, goTo } from '@/components/trains/TrainFlowUi';
 import { Colors } from '@/constants/colors';
 import { DateField } from '@/components/DatePickerField';
 import { Ui } from '@/constants/theme';
@@ -42,7 +42,6 @@ export default function TrainsScreen() {
   const [errorMsg, setErrorMsg] = useState('');
   const [sort, setSort] = useState<Sort>('earliest');
   const [slot, setSlot] = useState<Slot>('any');
-  const [sortOpen, setSortOpen] = useState(false);
 
   // Restore a saved/recent search (e.g. from Home → Recent searches).
   useEffect(() => {
@@ -82,9 +81,7 @@ export default function TrainsScreen() {
       <ServiceTopBar title="Trains" titleFontFamily="Lato-Bold" compact />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: Colors.white }} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
-          <TrainBanner title="Book train tickets" text="Search routes, compare classes and check seat availability." />
-
-          <Card style={{ marginTop: -34 }}>
+          <Card style={{ marginTop: 10 }}>
             <View style={s.stations}>
               <StationButton label="From" code={search.from} placeholder="Where from?" icon="radio-button-on-outline" onPress={() => setPicker('from')} />
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Swap stations" onPress={swap} style={s.swap}><Ionicons name="swap-horizontal" size={19} color={Colors.primary} /></TouchableOpacity>
@@ -118,13 +115,23 @@ export default function TrainsScreen() {
                     <Text style={s.count}>Available trains</Text>
                     <Text style={s.found}>{results.length} {results.length === 1 ? 'train' : 'trains'} found</Text>
                   </View>
-                  <SortBox currentLabel={SORTS.find((o) => o.id === sort)?.label ?? 'Earliest'} open={sortOpen} onToggle={() => setSortOpen((v) => !v)} />
                 </View>
               </View>
-              {sortOpen ? <View style={{ marginBottom: 10 }}><SortOptions options={SORTS} selected={sort} onChange={(v) => { setSort(v); setSortOpen(false); }} /></View> : null}
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.chips, { marginBottom: 14 }]}>
-                {SLOTS.map((o) => <Chip key={o.id} label={o.label} selected={slot === o.id} onPress={() => setSlot(o.id)} />)}
-              </ScrollView>
+              <View style={s.toolbar}>
+                <View style={s.toolRow}>
+                  <View style={s.toolLabel}><Ionicons name="swap-vertical" size={14} color={Colors.primary} /><Text style={s.toolLabelText}>Sort</Text></View>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.toolScroll} contentContainerStyle={s.toolChips}>
+                    {SORTS.map((o) => <TouchableOpacity key={o.id} accessibilityRole="button" accessibilityState={{ selected: sort === o.id }} onPress={() => setSort(o.id)} style={[s.toolChip, sort === o.id && s.toolChipOn]}><Text style={[s.toolChipText, sort === o.id && s.toolChipTextOn]}>{o.label}</Text></TouchableOpacity>)}
+                  </ScrollView>
+                </View>
+                <View style={s.toolDivider} />
+                <View style={s.toolRow}>
+                  <View style={s.toolLabel}><Ionicons name="time-outline" size={14} color={Colors.primary} /><Text style={s.toolLabelText}>Time</Text></View>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.toolScroll} contentContainerStyle={s.toolChips}>
+                    {SLOTS.map((o) => <TouchableOpacity key={o.id} accessibilityRole="button" accessibilityState={{ selected: slot === o.id }} onPress={() => setSlot(o.id)} style={[s.toolChip, slot === o.id && s.toolChipOn]}><Text style={[s.toolChipText, slot === o.id && s.toolChipTextOn]}>{o.label}</Text></TouchableOpacity>)}
+                  </ScrollView>
+                </View>
+              </View>
               {results.length ? results.map((r, i) => (
                 <TrainCard key={r.train.id} result={r} date={search.date} onOpen={() => open(i)} onSelectClass={(code) => open(i, code)} />
               )) : (
@@ -184,6 +191,17 @@ const s = StyleSheet.create({
   swap: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
   label: { ...Ui.eyebrow, fontFamily: 'Lato-Black', color: Colors.textLight, marginTop: 16, marginBottom: 8 },
   chips: { gap: 8, alignItems: 'center' },
+  toolbar: { marginBottom: 14, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 18, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  toolRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  toolLabel: { width: 52, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  toolLabelText: { fontFamily: 'Lato-Black', fontSize: TextSize.caption, color: Colors.textDark },
+  toolScroll: { flex: 1 },
+  toolDivider: { height: 1, backgroundColor: Colors.border },
+  toolChips: { gap: 6, alignItems: 'center', paddingRight: 4 },
+  toolChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  toolChipOn: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+  toolChipText: { fontFamily: 'Lato-Bold', fontSize: TextSize.caption, color: Colors.textDark },
+  toolChipTextOn: { color: Colors.white },
   error: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.error, marginTop: 10 },
   searchButton: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, paddingLeft: 20, paddingRight: 8, borderRadius: 30, backgroundColor: Colors.primary },
   searchButtonText: { flex: 1, color: Colors.white, fontFamily: 'Lato-Bold', fontSize: TextSize.bodyLarge, textAlign: 'center' },
@@ -195,5 +213,5 @@ const s = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6 },
   found: { fontFamily: 'Lato-Regular', fontSize: TextSize.caption, color: Colors.textLight, marginTop: 2 },
   eyebrow: { ...Ui.eyebrow, fontFamily: 'Lato-Black', color: Colors.secondary },
-  count: { fontFamily: FontFamily.sans, fontSize: TextSize.title, fontWeight: FontWeight.extraBold, color: Colors.textDark, marginTop: 3 },
+  count: { fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, color: Colors.textDark, marginTop: 3 },
 });

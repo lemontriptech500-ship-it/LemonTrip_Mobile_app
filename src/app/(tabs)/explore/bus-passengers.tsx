@@ -3,7 +3,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { FareSummary, JourneySummary } from '@/components/buses/BusCards';
-import { BRAND, BUS_ROUTES, BusBanner, BusCardBox, BusFooter, BusHeading, BusInput, BusNotice, BusShell, BusSteps, BusTag, EmptyState, INTER, PrimaryButton, goBackOr, goTo, replaceTo } from '@/components/buses/BusUi';
+import { BRAND, BUS_ROUTES, BusCardBox, BusFooter, BusHeading, BusInput, BusNotice, BusShell, BusSteps, BusTag, EmptyState, INTER, PrimaryButton, goBackOr, goTo, replaceTo } from '@/components/buses/BusUi';
 import { Colors } from '@/constants/colors';
 import { INSURANCE_PER_SEAT, inr } from '@/data/buses';
 import { useAuth } from '@/utils/authStore';
@@ -36,7 +36,6 @@ export default function BusPassengersScreen() {
     return (
       <BusShell onBack={() => goBackOr(BUS_ROUTES.details)}>
         <ScrollView>
-          <BusBanner title="Passenger details" text="One passenger per seat." />
           <EmptyState icon="people-outline" title="No seats selected" text="Pick a bus and choose your seats before adding passengers." action={<PrimaryButton label="Search buses" onPress={() => replaceTo(BUS_ROUTES.results)} />} />
         </ScrollView>
       </BusShell>
@@ -67,7 +66,6 @@ export default function BusPassengersScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={s.content}>
-            <BusBanner title="Passenger details" text="One passenger per seat. Names must match a valid government ID." />
             <BusSteps current={1} />
             <JourneySummary bus={bus} date={selection.date} seats={selection.seats} />
 

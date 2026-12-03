@@ -4,7 +4,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { FareSummary } from '@/components/buses/BusCards';
-import { BRAND, BUS_ROUTES, BusBanner, BusNotice, BusShell, BusSteps, EmptyState, INTER, PrimaryButton, goTo, replaceTo } from '@/components/buses/BusUi';
+import { BRAND, BUS_ROUTES, BusNotice, BusShell, BusSteps, EmptyState, INTER, PrimaryButton, goTo, replaceTo } from '@/components/buses/BusUi';
 import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
 import { formatLongDate, formatShortDate, inr } from '@/data/buses';
@@ -51,7 +51,6 @@ export default function BusConfirmationScreen() {
     <BusShell onBack={() => replaceTo(BUS_ROUTES.results)}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
-          <BusBanner title="Booking confirmed" text="Your bus ticket is booked. Have a safe journey!" />
           <BusSteps current={4} />
 
           <View style={s.card}>

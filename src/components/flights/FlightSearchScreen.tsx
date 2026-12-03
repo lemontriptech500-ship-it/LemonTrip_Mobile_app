@@ -2,7 +2,6 @@ import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
-import { FlightBanner } from '@/components/flights/FlightFlowUi';
 import { AppScreen } from '@/components/AppScreen';
 import { Card, Chip, Notice, SectionTitle } from '@/components/trains/TrainUi';
 import { Colors } from '@/constants/colors';
@@ -140,9 +139,7 @@ export default function FlightSearchScreen() {
       </View>
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: Colors.white }} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
-          <FlightBanner />
-
-          <Card style={{ marginTop: -34, marginHorizontal: 10, padding: 14, borderRadius: 22 }}>
+          <Card style={{ marginTop: 10, marginBottom: 12, marginHorizontal: 10, padding: 14, borderRadius: 22 }}>
             <View style={s.tripTabs}>
               {TRIP_TYPES.map((t) => (
                 <TouchableOpacity key={t.id} accessibilityRole="button" accessibilityState={{ selected: tripType === t.id }} onPress={() => { setTripType(t.id); setErrorMsg(''); }} style={[s.tripTab, tripType === t.id && s.tripTabSelected]}>

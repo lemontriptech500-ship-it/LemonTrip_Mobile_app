@@ -2,7 +2,7 @@ import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
-import { BRAND, FLIGHT_ROUTES, FlightBanner, FlightHeading, FlightShell, FlightSteps, FlightSummaryCard, INTER, formatPrice, goBackOr, goTo, replaceTo } from '@/components/flights/FlightFlowUi';
+import { BRAND, FLIGHT_ROUTES, FlightHeading, FlightShell, FlightProgressBar, FlightSummaryCard, INTER, formatPrice, goBackOr, goTo, replaceTo } from '@/components/flights/FlightFlowUi';
 import {
   getFlightBookingDraft,
   updateFlightBookingDraft,
@@ -47,7 +47,6 @@ export default function SeatsAddOnsScreen() {
     return (
       <FlightShell onBack={goBack}>
         <ScrollView>
-          <FlightBanner title="Seats and add-ons" text="Seat selection is optional." />
           <EmptyState
             icon="airplane-outline"
             title="No flight selected"
@@ -117,8 +116,7 @@ export default function SeatsAddOnsScreen() {
     <FlightShell onBack={goBack} footer={footer}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
-          <FlightBanner title="Seats and add-ons" text="Seat selection is optional." />
-          <FlightSteps current={2} />
+          <FlightProgressBar current={2} />
           <FlightSummaryCard offer={offer} fare={fare} date={formatShortDate(selection.request.departureDate)} />
 
           <View style={s.card}>

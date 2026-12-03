@@ -33,6 +33,7 @@ export default function BlogScreen() {
       title="Travel stories"
       subtitle="Ideas, guides, and places worth taking the long way to."
       onBack={() => goBackOr('/home')}
+      promo={{ title: 'Travel stories', text: 'Ideas, guides, and places worth taking the long way to.' }}
       hero={{ image: BANNER, topTitle: 'Travel stories', onSettings: () => goTo('/settings') }}
       accountStyle
     >

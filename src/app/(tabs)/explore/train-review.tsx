@@ -3,7 +3,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { FareSummary, JourneySummary } from '@/components/trains/TrainCards';
-import { BRAND, INTER, EmptyState, Pill, PrimaryButton, TRAIN_ROUTES, TrainBanner, TrainCardBox, TrainFooter, TrainHeading, TrainNotice, TrainShell, TrainSteps, goBackOr, goTo, replaceTo } from '@/components/trains/TrainFlowUi';
+import { BRAND, INTER, EmptyState, Pill, PrimaryButton, TRAIN_ROUTES, TrainCardBox, TrainFooter, TrainHeading, TrainNotice, TrainShell, TrainSteps, goBackOr, goTo, replaceTo } from '@/components/trains/TrainFlowUi';
 import { Colors } from '@/constants/colors';
 import { CLASS_INFO, describeSeat, formatLongDate, getAvailability, inr } from '@/data/trains';
 import { currentFare, useTrainBooking } from '@/utils/trainBookingStore';
@@ -18,7 +18,7 @@ export default function TrainReviewScreen() {
   const [showError, setShowError] = useState(false);
   const derived = currentFare();
   if (!selection || !derived || passengers.some((p) => !p.name.trim())) {
-    return <TrainShell onBack={() => goBackOr(TRAIN_ROUTES.seats)}><ScrollView><TrainBanner title="Review booking" text="Check every detail before you pay." /><EmptyState icon="document-text-outline" title="Nothing to review yet" text="Select a train and add passenger details first." action={<PrimaryButton label="Search trains" onPress={() => replaceTo(TRAIN_ROUTES.results)} />} /></ScrollView></TrainShell>;
+    return <TrainShell onBack={() => goBackOr(TRAIN_ROUTES.seats)}><ScrollView><EmptyState icon="document-text-outline" title="Nothing to review yet" text="Select a train and add passenger details first." action={<PrimaryButton label="Search trains" onPress={() => replaceTo(TRAIN_ROUTES.results)} />} /></ScrollView></TrainShell>;
   }
   const { fare, result } = derived;
   const availability = getAvailability(selection.trainId, selection.classCode, selection.date, selection.quota);
@@ -29,7 +29,6 @@ export default function TrainReviewScreen() {
     <TrainShell onBack={() => goBackOr(TRAIN_ROUTES.seats)} footer={<TrainFooter caption="Total payable" amount={inr(fare.total)} label="Proceed to payment" icon="lock-closed-outline" onPress={proceed} />}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
-          <TrainBanner title="Review your booking" text="Check every detail before you pay." />
           <TrainSteps current={3} />
           <JourneySummary result={result} date={selection.date} className={CLASS_INFO[selection.classCode].name} quota={selection.quota} />
 

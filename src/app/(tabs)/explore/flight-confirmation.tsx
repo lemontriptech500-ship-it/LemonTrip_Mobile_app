@@ -3,17 +3,16 @@ import { getAppLocale } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
-import { BRAND, FLIGHT_ROUTES, FlightHeading, FlightShell, FlightSteps, INTER, formatPrice, formatTime, replaceTo } from '@/components/flights/FlightFlowUi';
+import { BRAND, FLIGHT_ROUTES, FlightHeading, FlightShell, FlightProgressBar, INTER, formatPrice, formatTime, replaceTo } from '@/components/flights/FlightFlowUi';
 import { getFlightBookingDraft, resetFlightBookingDraft } from '@/components/flights/flightBookingStore';
 import { EmptyState, PrimaryButton } from '@/components/trains/TrainUi';
 import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { ImageBackground, Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
 
 // Banner artwork lives in assets/images (file name as saved in the project).
-const BANNER = require('../../../../assets/images/Celebratory Green Payment Confirmation Banner.png');
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -91,10 +90,10 @@ export default function FlightConfirmationScreen() {
     <FlightShell onBack={() => replaceTo(FLIGHT_ROUTES.results)}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
-          <FlightSteps current={5} />
+          <FlightProgressBar current={5} />
 
           <View style={s.bannerWrap}>
-            <ImageBackground source={BANNER} style={s.banner} imageStyle={s.bannerImage} resizeMode="cover">
+            <View style={s.banner}>
               <View style={s.bannerCopy}>
                 <Text style={s.bannerTitle} numberOfLines={1} adjustsFontSizeToFit>Payment successful</Text>
                 <Text style={s.bannerText} numberOfLines={2}>{formatPrice(ticket.total, ticket.currency)} paid via {ticket.payment.label}</Text>
@@ -108,7 +107,7 @@ export default function FlightConfirmationScreen() {
                   </TouchableOpacity>
                 </View>
               </View>
-            </ImageBackground>
+            </View>
           </View>
 
           <View style={s.ticket}>
@@ -255,9 +254,9 @@ const s = StyleSheet.create({
   content: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingTop: 14 },
   card: { ...Ui.card, marginHorizontal: 16, marginBottom: 14, padding: 16, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
   bannerWrap: { paddingHorizontal: 16, marginBottom: 14 },
-  banner: { width: '100%', aspectRatio: 2.55, borderRadius: 22, overflow: 'hidden', justifyContent: 'center', backgroundColor: BRAND },
-  bannerImage: { borderRadius: 22 },
-  bannerCopy: { marginLeft: '29%', width: '44%' },
+  banner: { width: '100%', borderRadius: 22, overflow: 'hidden', padding: 18, backgroundColor: BRAND },
+  
+  bannerCopy: { width: '100%' },
   bannerTitle: { fontFamily: INTER.extrabold, color: Colors.white, fontSize: TextSize.bodyLarge },
   bannerText: { fontFamily: INTER.regular, color: Colors.onDarkMuted, fontSize: TextSize.micro, marginTop: 2 },
   pnrBox: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: 8, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: Colors.onDarkSubtle },

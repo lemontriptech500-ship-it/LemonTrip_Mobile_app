@@ -3,11 +3,10 @@ import { getAppLocale } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { PACKAGE_ROUTES, PackageFareSummary, PackageHero, PackageProgress, PackageTopBar } from '@/components/packages/PackageUi';
+import { PACKAGE_ROUTES, PackageFareSummary, PackageProgress, PackageTopBar } from '@/components/packages/PackageUi';
 import { EmptyState, FlowScreen, PrimaryButton, goTo, replaceTo } from '@/components/trains/TrainUi';
 import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
-import { getPackageGallery } from '@/data/packageImages';
 import { addDaysISO, countsLabel, formatLongDate, formatShortDate, inr } from '@/data/packages';
 import { resetPackageBooking, usePackageBooking } from '@/utils/packageBookingStore';
 import { Ionicons } from '@expo/vector-icons';
@@ -37,7 +36,6 @@ export default function PackageConfirmationScreen() {
   const compact = (iso: string) => iso.replace(/-/g, '');
   const calendar = () => void Linking.openURL(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(ticket.title)}&dates=${compact(ticket.startDate)}/${compact(addDaysISO(ticket.endDate, 1))}&details=${encodeURIComponent(`Booking ${ticket.bookingId} · Voucher ${ticket.voucher}`)}&location=${encodeURIComponent(ticket.destination)}`);
 
-  const cover = getPackageGallery(ticket.packageId, ticket.title, ticket.destination, ticket.image)[0] ?? ticket.image;
   const day = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(getAppLocale(), { weekday: 'long' });
   const gender = (g: string) => (g === 'M' ? 'Male' : g === 'F' ? 'Female' : g === 'O' ? 'Other' : g);
   const copyId = () => void Share.share({ message: ticket.bookingId });
@@ -53,8 +51,7 @@ export default function PackageConfirmationScreen() {
       <PackageTopBar onBack={() => replaceTo(PACKAGE_ROUTES.list)} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
-          <PackageHero title="Booking confirmed" subtitle="Your holiday is booked. Pack your bags!" image={cover} />
-          <PackageProgress current={5} overlap />
+          <PackageProgress current={5} />
 
           <View style={s.card}>
             <View style={s.row}>

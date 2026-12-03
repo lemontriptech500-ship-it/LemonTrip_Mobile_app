@@ -6,7 +6,8 @@ import { Colors } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { removeFromCart, useCart } from '@/utils/cartStore';
 import { router } from 'expo-router';
-import { FlatList, Image, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { InfoBanner } from '@/components/account/InfoBanner';
 import { AppScreen as SafeAreaView } from '@/components/AppScreen';
 
 const LATO = { regular: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
@@ -26,29 +27,18 @@ export default function CartScreen() {
 
   const handleCheckout = () => router.push('/checkout');
 
-  const banner = (
-    <View style={styles.bannerWrap}>
-      <View style={styles.banner}>
-        <Image source={require('../../assets/images/Travel Booking Cart in Emerald Landscape.png')} resizeMode="cover" style={styles.bannerImg} />
-        <View style={styles.bannerCopy}>
-          <Text style={styles.bannerEyebrow} numberOfLines={1}>READY WHEN YOU ARE</Text>
-          <Text style={styles.bannerTitle} numberOfLines={1} adjustsFontSizeToFit>Your trip cart</Text>
-          <Text style={styles.bannerSub} numberOfLines={2}>Review everything before checkout.</Text>
-        </View>
-      </View>
-    </View>
-  );
+  const banner = <InfoBanner neutral lato title="Your trip cart" text="Review everything before checkout." />;
 
   return (
     <SafeAreaView headerTone="light" style={styles.safeArea} edges={['top']} lato>
       <View style={styles.screen}>
       <View style={styles.topBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={handleBack} style={styles.topBtn}>
-          <Ionicons name="arrow-back" size={24} color="#000000" />
+          <Ionicons name="arrow-back" size={22} color="#000000" />
         </TouchableOpacity>
         <Text accessibilityRole="header" style={styles.topTitle}>Your trip cart</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings' as never)} style={styles.topBtn}>
-          <Ionicons name="settings-outline" size={22} color="#000000" />
+          <Ionicons name="settings-outline" size={20} color="#000000" />
         </TouchableOpacity>
       </View>
 
@@ -104,16 +94,9 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: Colors.white },
   screen: { flex: 1, backgroundColor: Colors.white },
   flex: { flex: 1 },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: Colors.surface },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: Colors.surface },
   topBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   topTitle: { flex: 1, fontFamily: LATO.bold, fontSize: TextSize.title, color: '#000000' },
-  bannerWrap: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8, width: '100%', maxWidth: 820, alignSelf: 'center' },
-  banner: { width: '100%', aspectRatio: 2.993, borderRadius: 22, overflow: 'hidden', justifyContent: 'center', backgroundColor: GREEN },
-  bannerImg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  bannerCopy: { width: '60%', paddingLeft: 18 },
-  bannerEyebrow: { fontFamily: LATO.extrabold, fontSize: TextSize.micro, letterSpacing: 1.2, color: Colors.accent },
-  bannerTitle: { fontFamily: LATO.bold, fontSize: 24, lineHeight: 30, color: Colors.white, marginTop: 4 },
-  bannerSub: { fontFamily: LATO.regular, fontSize: TextSize.caption, lineHeight: 17, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
   emptyState: { flex: 1, justifyContent: 'flex-start', alignItems: 'center', paddingHorizontal: 32, paddingTop: 40 },
   emptyIcon: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.borderStrong, marginBottom: 16 },
   emptyTitle: { fontFamily: LATO.extrabold, fontSize: 20, color: Colors.textDark, marginBottom: 8, textAlign: 'center' },

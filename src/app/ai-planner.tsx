@@ -159,6 +159,7 @@ export default function AiPlannerScreen() {
       subtitle="Plan your next trip with help from AI."
       eyebrow="LEMONTRIP / AI PLANNER"
       onBack={goBack}
+      promo={{ title: 'Trip Planner', text: 'Plan your next trip with help from AI.' }}
       hero={{ image: require('../../assets/images/Emerald Travel Assistant Banner.png'), topTitle: 'Trip Planner', onSettings: () => router.push('/settings' as never) }}
       accountStyle
       scrollRef={scrollRef}

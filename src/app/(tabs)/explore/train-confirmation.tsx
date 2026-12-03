@@ -3,7 +3,7 @@ import { getAppLocale } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
 import { FareSummary } from '@/components/trains/TrainCards';
-import { BRAND, TRAIN_ROUTES, EmptyState, Pill, PrimaryButton, TrainBanner, TrainNotice, TrainShell, TrainSteps, goTo, replaceTo } from '@/components/trains/TrainFlowUi';
+import { BRAND, TRAIN_ROUTES, EmptyState, Pill, PrimaryButton, TrainNotice, TrainShell, TrainSteps, goTo, replaceTo } from '@/components/trains/TrainFlowUi';
 import { Colors } from '@/constants/colors';
 import { Ui } from '@/constants/theme';
 import { formatLongDate, formatShortDate, inr } from '@/data/trains';
@@ -49,7 +49,6 @@ export default function TrainConfirmationScreen() {
     <TrainShell onBack={() => replaceTo(TRAIN_ROUTES.results)}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
-          <TrainBanner title={waitlisted ? 'Booking received' : 'Booking confirmed'} text={waitlisted ? 'Your request is on the waiting list. We will update your PNR status.' : 'Your train ticket is booked. Have a safe journey!'} />
           <TrainSteps current={5} />
 
           <View style={s.card}>

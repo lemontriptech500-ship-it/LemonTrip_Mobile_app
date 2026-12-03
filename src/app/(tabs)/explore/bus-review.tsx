@@ -3,7 +3,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { FareSummary, JourneySummary } from '@/components/buses/BusCards';
-import { BRAND, BUS_ROUTES, BusBanner, BusCardBox, BusFooter, BusHeading, BusShell, BusSteps, BusTag, EmptyState, INTER, PrimaryButton, goBackOr, goTo, replaceTo } from '@/components/buses/BusUi';
+import { BRAND, BUS_ROUTES, BusCardBox, BusFooter, BusHeading, BusShell, BusSteps, BusTag, EmptyState, INTER, PrimaryButton, goBackOr, goTo, replaceTo } from '@/components/buses/BusUi';
 import { Colors } from '@/constants/colors';
 import { formatLongDate, inr } from '@/data/buses';
 import { currentFare, currentPoints, useBusBooking } from '@/utils/busBookingStore';
@@ -24,7 +24,6 @@ export default function BusReviewScreen() {
     return (
       <BusShell onBack={() => goBackOr(BUS_ROUTES.passengers)}>
         <ScrollView>
-          <BusBanner title="Review your booking" text="Check every detail before you pay." />
           <EmptyState icon="document-text-outline" title="Nothing to review yet" text="Select your seats and add passenger details first." action={<PrimaryButton label="Search buses" onPress={() => replaceTo(BUS_ROUTES.results)} />} />
         </ScrollView>
       </BusShell>
@@ -39,7 +38,6 @@ export default function BusReviewScreen() {
     <BusShell onBack={() => goBackOr(BUS_ROUTES.passengers)} footer={<BusFooter caption="Total payable" amount={inr(fare.total)} label="Proceed to payment" icon="lock-closed-outline" onPress={proceed} />}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={s.content}>
-          <BusBanner title="Review your booking" text="Check every detail before you pay." />
           <BusSteps current={2} />
           <JourneySummary bus={bus} date={selection.date} seats={selection.seats} />
 

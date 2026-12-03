@@ -3,12 +3,15 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 // Same slightly smaller type scale as Explore.
 const TextSize = { micro: 10, caption: 11, body: 13, bodyLarge: 14, title: 16, heading: 18, displaySmall: 20, display: 24 } as const;
 import { Text } from '@/components/ui/Text';
-import { BrandedPage, BRAND, INTER } from '@/components/account/BrandedPage';
+import { BrandedPage, BRAND } from '@/components/account/BrandedPage';
 import { Colors } from '@/constants/colors';
 import type { AccountBooking } from '@/utils/accountBookings';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { ActivityIndicator, StyleSheet, Switch, View } from 'react-native';
+
+// Lato, same as Help & Support / About LemonTrip.
+const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 
 // Banner artwork lives in assets/images (file name as saved in the project).
 const BELL_BANNER = require('../../../assets/images/Glossy Travel Alert Bell and Airplane.png');
@@ -112,19 +115,19 @@ export function NotificationSettingsScreen({ updates, onChange, error }: { updat
 const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   divider: { borderBottomWidth: 1, borderBottomColor: Colors.border },
-  settingsCard: { marginHorizontal: 16, marginBottom: 14, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  settingsCard: { marginHorizontal: 16, marginBottom: 14, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   squareIcon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: 'transparent' },
   rowTitle: { fontFamily: INTER.bold, color: Colors.textDark, fontSize: TextSize.body },
   rowDetail: { fontFamily: INTER.regular, color: Colors.textLight, fontSize: TextSize.caption, lineHeight: 17, marginTop: 2 },
 
-  card: { marginHorizontal: 16, marginBottom: 14, padding: 18, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
-  cardEyebrow: { fontFamily: INTER.extrabold, color: Colors.secondary, fontSize: TextSize.micro, letterSpacing: 1.2 },
-  cardTitle: { fontFamily: INTER.extrabold, color: BRAND, fontSize: TextSize.title, marginTop: 4, marginBottom: 6 },
+  card: { marginHorizontal: 16, marginBottom: 14, padding: 18, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
+  cardEyebrow: { fontFamily: INTER.extrabold, color: Colors.textLight, fontSize: TextSize.micro, letterSpacing: 0.8 },
+  cardTitle: { fontFamily: INTER.extrabold, color: '#000000', fontSize: TextSize.title, marginTop: 4, marginBottom: 6 },
   trip: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
 
-  empty: { marginHorizontal: 16, alignItems: 'center', padding: 24, borderRadius: 22, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  empty: { marginHorizontal: 16, alignItems: 'center', padding: 24, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },
   emptyIcon: { width: 76, height: 76, alignItems: 'center', justifyContent: 'center', borderRadius: 38, backgroundColor: 'transparent', borderWidth: 1, borderColor: Colors.borderStrong },
-  emptyTitle: { marginTop: 14, color: BRAND, fontFamily: INTER.extrabold, fontSize: TextSize.bodyLarge, textAlign: 'center' },
+  emptyTitle: { marginTop: 14, color: '#000000', fontFamily: INTER.extrabold, fontSize: TextSize.bodyLarge, textAlign: 'center' },
   emptyText: { marginTop: 6, color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption, lineHeight: 18, textAlign: 'center' },
 
   notice: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginBottom: 14, padding: 14, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.borderStrong },

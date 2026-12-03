@@ -2,10 +2,9 @@ import { useAppLanguage } from '@/utils/intl';
 import { Text, TextInput } from '@/components/ui/Text';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { PACKAGE_ROUTES, PackageFareSummary, PackageHero, PackageProgress, PackageSummary, PackageTopBar, TypePill } from '@/components/packages/PackageUi';
+import { PACKAGE_ROUTES, PackageFareSummary, PackageProgress, PackageSummary, PackageTopBar, TypePill } from '@/components/packages/PackageUi';
 import { Chip, EmptyState, FlowScreen, FooterBar, Notice, PrimaryButton, goBackOr, goTo, replaceTo } from '@/components/trains/TrainUi';
 import { Ui } from '@/constants/theme';
-import { getPackageGallery } from '@/data/packageImages';
 import { Ionicons } from '@expo/vector-icons';
 import { MAX_GUESTS, totalTravellers } from '@/data/packages';
 import { Colors } from '@/constants/colors';
@@ -65,7 +64,6 @@ export default function PackageTravellersScreen() {
   const proceed = () => { if (validate()) { setContact({ phone: normalizePhoneInput(contact.phone) ?? contact.phone }); goTo(PACKAGE_ROUTES.review); } };
   const fillSaved = (index: number, first: string, last: string) => updateTraveller(index, { name: `${first} ${last}`.trim() });
 
-  const cover = getPackageGallery(pkg.id, pkg.title, pkg.destination, pkg.image)[0] ?? pkg.image;
   const guests = totalTravellers(counts);
   const canAdd = counts.adults + counts.children < MAX_GUESTS;
   const addTraveller = () => { setCounts({ adults: counts.adults + 1 }); setOpen(guests); };
@@ -76,8 +74,7 @@ export default function PackageTravellersScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={s.content}>
-            <PackageHero title="Traveller details" subtitle="Names must match a valid government ID." image={cover} />
-            <PackageProgress current={2} overlap />
+            <PackageProgress current={2} />
             <PackageSummary pkg={pkg} date={date} endDate={endDate} counts={counts} rooms={rooms} compact onChange={() => replaceTo(PACKAGE_ROUTES.list)} />
 
             {travellers.map((t, i) => {

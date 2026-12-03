@@ -2,7 +2,7 @@ import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize } from '@/constants/typography';
 import { Text, TextInput } from '@/components/ui/Text';
-import { BRAND, FLIGHT_ROUTES, FlightBanner, FlightHeading, FlightShell, FlightSteps, FlightSummaryCard, INTER, formatPrice, goBackOr, goTo, replaceTo } from '@/components/flights/FlightFlowUi';
+import { BRAND, FLIGHT_ROUTES, FlightHeading, FlightShell, FlightProgressBar, FlightSummaryCard, INTER, formatPrice, goBackOr, goTo, replaceTo } from '@/components/flights/FlightFlowUi';
 import { getFlightBookingDraft, updateFlightBookingDraft, type Gender, type TravellerInfo } from '@/components/flights/flightBookingStore';
 import { getFlightSelection } from '@/components/flights/flightSelectionStore';
 import { EmptyState, PrimaryButton } from '@/components/trains/TrainUi';
@@ -56,7 +56,6 @@ export default function FlightTravellersScreen() {
     return (
       <FlightShell onBack={() => goBackOr(FLIGHT_ROUTES.details)}>
         <ScrollView>
-          <FlightBanner title="Traveller details" text="Names must match a valid government ID." />
           <EmptyState icon="airplane-outline" title="No flight selected" text="Pick a flight and fare before adding travellers." action={<PrimaryButton variant="dark" label="Search flights" onPress={() => replaceTo(FLIGHT_ROUTES.results)} />} />
         </ScrollView>
       </FlightShell>
@@ -114,8 +113,7 @@ export default function FlightTravellersScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={s.content}>
-            <FlightBanner title="Traveller details" text="Names must match a valid government ID." />
-            <FlightSteps current={1} />
+            <FlightProgressBar current={1} />
             <FlightSummaryCard offer={offer} fare={fare} date={formatShortDate(selection.request.departureDate)} />
 
             {travellers.map((t, i) => {
