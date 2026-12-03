@@ -1,6 +1,7 @@
 import { useAppLanguage } from '@/utils/intl';
 import { TouchableOpacity } from '@/components/ui/Pressable';
 import { Text, TextInput } from '@/components/ui/Text';
+import { ServiceCover } from '@/components/ui/ServiceCover';
 import { Ui } from '@/constants/theme';
 import { APP_API_URL } from '@/utils/apiConfig';
 import { Colors } from '@/constants/colors';
@@ -73,6 +74,7 @@ export default function VisaScreen() {
     <View style={s.safe}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         <View style={s.content}>
+          <ServiceCover service="visa" />
           <View style={s.searchCard}>
             <View style={s.searchPill}>
               <Ionicons name="search-outline" size={20} color={Colors.textLight} />

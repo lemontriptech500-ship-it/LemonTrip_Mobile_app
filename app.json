@@ -4,7 +4,7 @@
     "slug": "LemonTripMobile",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/Glossy Green_new.png",
+    "icon": "./assets/images/adaptive-icon.png",
     "scheme": "lemontripmobile",
     "userInterfaceStyle": "light",
     "ios": {
@@ -16,7 +16,7 @@
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#0F3D2E",
-        "foregroundImage": "./assets/images/Glossy Green_new.png"
+        "foregroundImage": "./assets/images/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false
     },

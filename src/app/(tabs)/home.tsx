@@ -24,17 +24,19 @@ type ServiceItem = {
   icon: IconName;
   /** Optional artwork that replaces the vector icon. */
   image?: number;
+  /** Optical size adjustment for the artwork (1 = default 52px). */
+  imageScale?: number;
   route: Parameters<typeof router.push>[0];
 };
 type QuickAction = { label: string; icon: IconName; route: Parameters<typeof router.push>[0] };
 
 // Colour artwork used for the service tabs (files live in assets/images).
-const PLANE_ICON = require('../../../assets/images/1.png');
-const HOTEL_ICON = require('../../../assets/images/4.png');
-const PACKAGE_ICON = require('../../../assets/images/5.png');
+const PLANE_ICON = require('../../../assets/images/Green and White Airplane Icon.png');
+const HOTEL_ICON = require('../../../assets/images/Isometric Green-and-White Hotel Icon.png');
+const PACKAGE_ICON = require('../../../assets/images/Isometric Travel Essentials Icon.png');
 const TRAIN_ICON = require('../../../assets/images/3.png');
 const BUS_ICON = require('../../../assets/images/2.png');
-const VISA_ICON = require('../../../assets/images/6.png');
+const VISA_ICON = require('../../../assets/images/Passport and Visa Approval Icon.png');
 const HERO_IMAGE = require('../../../assets/images/Modern Coach Bus by a Grand Mosque.png');
 const HERO_ASPECT_RATIO = 1969 / 799;
 const SEARCH_PROMPTS = [
@@ -52,17 +54,18 @@ const HERO_DIM = 0.3;
 const HERO_HEIGHT = 250;
 const HERO_OVERLAP = 22;
 // App logo shown at the top-left of the hero, before the location.
-const APP_LOGO = require('../../../assets/images/Glossy Lemon Trip Logo.png');
+const APP_LOGO = require('../../../assets/images/Trip_logo_only.png');
 // Script font from the design; the file lives in assets/fonts and is loaded in app/_layout.tsx.
 const SCRIPT_FONT = 'Italianno';
 // Lato (static weights, loaded in app/_layout.tsx) for all other text on this screen.
 const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 
 // The six booking tabs shown inside the search card.
+// Change imageScale to make a single icon bigger (> 1) or smaller (< 1).
 const services: ServiceItem[] = [
-  { label: 'Flights', icon: 'airplane-outline', image: PLANE_ICON, route: '/(tabs)/explore/flights' },
-  { label: 'Hotels', icon: 'bed-outline', image: HOTEL_ICON, route: '/(tabs)/explore/hotels' },
-  { label: 'Packages', icon: 'layers-outline', image: PACKAGE_ICON, route: '/packages' },
+  { label: 'Flights', icon: 'airplane-outline', image: PLANE_ICON, imageScale: 0.86, route: '/(tabs)/explore/flights' },
+  { label: 'Hotels', icon: 'bed-outline', image: HOTEL_ICON, imageScale: 1.15, route: '/(tabs)/explore/hotels' },
+  { label: 'Packages', icon: 'layers-outline', image: PACKAGE_ICON, imageScale: 1.15, route: '/packages' },
   { label: 'Trains', icon: 'train-outline', image: TRAIN_ICON, route: '/(tabs)/explore/trains' },
   { label: 'Buses', icon: 'bus-outline', image: BUS_ICON, route: '/(tabs)/explore/buses' },
   { label: 'Visa', icon: 'id-card-outline', image: VISA_ICON, route: '/(tabs)/explore/visa' },
@@ -282,7 +285,16 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`Open ${item.label}`}
                   onPress={() => router.push(item.route)}>
-                  {item.image ? <Image source={item.image} resizeMode="contain" accessible={false} style={styles.serviceTabImage} /> : <Ionicons name={item.icon} size={42} color={Colors.primaryDark} />}
+                  {item.image ? (
+                    <Image
+                      source={item.image}
+                      resizeMode="contain"
+                      accessible={false}
+                      style={[styles.serviceTabImage, { transform: [{ scale: item.imageScale ?? 1 }] }]}
+                    />
+                  ) : (
+                    <Ionicons name={item.icon} size={42} color={Colors.primaryDark} />
+                  )}
                   <Text numberOfLines={1} style={styles.serviceTabLabel}>{item.label}</Text>
                 </TouchableOpacity>
               );
@@ -506,8 +518,8 @@ const styles = StyleSheet.create({
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
   locationText: { color: '#FFFFFF', fontFamily: INTER.bold, fontSize: TextSize.body },
   heroBrand: { flex: 1, alignItems: 'flex-end' },
-  heroLogo: { width: 102, height: 38 },
-  heroLogoMark: { width: 66, height: 36, marginRight: 10 },
+  heroLogo: { width: 32, height: 38 },
+  heroLogoMark: { width: 70, height: 30, marginRight: 10 },
   bellButton: { width: 40, height: 40, marginLeft: 10, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: 'rgba(8,30,24,0.55)' },
   bellDot: { position: 'absolute', top: 10, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF3B30' },
   heroCopy: { marginTop: 18, maxWidth: '80%' },
@@ -625,4 +637,3 @@ const styles = StyleSheet.create({
   aiSub: { marginTop: 3, color: '#2F403A', fontFamily: INTER.regular, fontSize: 10.5, lineHeight: 14 },
   aiGo: { position: 'absolute', right: 12, top: 12, width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 19, backgroundColor: Colors.primaryDark, borderWidth: 1, borderColor: 'rgba(255,255,255,0.6)' },
 });
-

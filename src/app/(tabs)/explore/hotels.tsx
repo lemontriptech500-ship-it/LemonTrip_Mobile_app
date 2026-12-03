@@ -1,4 +1,5 @@
 import { HotelHeader } from '@/components/hotels/HotelUi';
+import { ServiceCover } from '@/components/ui/ServiceCover';
 import { useAppLanguage } from '@/utils/intl';
 import { Alert } from '@/components/ui/Alert';
 import { DateField } from '@/components/DatePickerField';
@@ -131,6 +132,7 @@ export default function HotelsScreen() {
         <View style={styles.content}>
           <HotelHeader title="Find your stay" subtitle="Distinctive stays, chosen for your journey." eyebrow="LEMONTRIP / HOTELS" onBack={handleBack} compactTopBar />
 
+          <ServiceCover service="hotels" />
           <View style={styles.searchPanel}>
             <View style={styles.searchTitleRow}><TravelArtworkIcon name="hotel" size={34} /><Text style={styles.searchTitle}>Where are you staying?</Text></View>
             <View style={styles.searchFields}>
@@ -170,9 +172,8 @@ export default function HotelsScreen() {
               </View>
             </View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Search hotels" onPress={handleSearch} style={styles.searchButton}>
-              <Ionicons name="search-outline" size={21} color={Colors.white} />
+              <Ionicons name="search-outline" size={18} color={Colors.white} />
               <Text style={styles.searchButtonText}>Search Hotels</Text>
-              <View style={styles.searchArrow}><Ionicons name="arrow-forward" size={21} color={Colors.primaryDark} /></View>
             </TouchableOpacity>
           </View>
 
@@ -240,9 +241,8 @@ const styles = StyleSheet.create({
   stepperButton: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: Ui.radius.control, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
   stepperButtonDisabled: { opacity: 0.35 },
   occupancyCount: { flexShrink: 0, minWidth: 22, color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.caption, fontWeight: FontWeight.bold, textAlign: 'center' },
-  searchButton: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10, paddingLeft: 20, paddingRight: 8, borderRadius: 30, backgroundColor: Colors.primary },
-  searchButtonText: { flex: 1, color: Colors.white, fontFamily: FontFamily.sans, fontSize: TextSize.bodyLarge, fontWeight: FontWeight.extraBold, textAlign: 'center' },
-  searchArrow: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: Colors.white },
+  searchButton: { alignSelf: 'center', minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10, paddingHorizontal: 28, borderRadius: 22, backgroundColor: Colors.primary },
+  searchButtonText: { color: Colors.white, fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, textAlign: 'center' },
   resultsHeader: { marginTop: 8, paddingHorizontal: 16 },
   resultsEyebrow: { color: Colors.secondary, fontFamily: FontFamily.sans, fontSize: TextSize.micro, fontWeight: FontWeight.extraBold, letterSpacing: 1 },
   resultsTitle: { color: Colors.textDark, fontFamily: FontFamily.sans, fontSize: TextSize.title, fontWeight: FontWeight.extraBold, marginTop: 2 },

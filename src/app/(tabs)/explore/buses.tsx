@@ -3,6 +3,7 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { TextSize, FontWeight } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { AppScreen } from '@/components/AppScreen';
+import { ServiceCover } from '@/components/ui/ServiceCover';
 import { ServiceTopBar } from '@/components/ui/ServiceHeader';
 import type { SortChoice } from '@/components/ui/SortBox';
 import { BusCard } from '@/components/buses/BusCards';
@@ -90,6 +91,7 @@ export default function BusesScreen() {
       <ServiceTopBar title="Buses" titleFontFamily="Lato-Bold" compact />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: Colors.white }} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.content}>
+          <ServiceCover service="buses" />
           <Card style={{ marginTop: 10 }}>
             <View style={s.stations}>
               <CityButton label="From" code={search.from} placeholder="Where from?" icon="radio-button-on-outline" onPress={() => setPicker('from')} />
@@ -108,9 +110,8 @@ export default function BusesScreen() {
 
             {errorMsg ? <Text style={s.error}>{errorMsg}</Text> : null}
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Search buses" onPress={runSearch} style={s.searchButton}>
-              <Ionicons name="search-outline" size={21} color={Colors.white} />
+              <Ionicons name="search-outline" size={18} color={Colors.white} />
               <Text style={s.searchButtonText}>Search Buses</Text>
-              <View style={s.searchArrow}><Ionicons name="arrow-forward" size={21} color={Colors.primaryDark} /></View>
             </TouchableOpacity>
           </Card>
 
@@ -210,9 +211,8 @@ const s = StyleSheet.create({
   toolChipText: { fontFamily: 'Lato-Bold', fontSize: TextSize.caption, color: Colors.textDark },
   toolChipTextOn: { color: Colors.white },
   error: { fontFamily: FontFamily.sans, fontSize: TextSize.caption, color: Colors.error, marginTop: 10 },
-  searchButton: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, paddingLeft: 20, paddingRight: 8, borderRadius: 30, backgroundColor: Colors.primary },
-  searchButtonText: { flex: 1, color: Colors.white, fontFamily: 'Lato-Bold', fontSize: TextSize.bodyLarge, textAlign: 'center' },
-  searchArrow: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: Colors.white },
+  searchButton: { alignSelf: 'center', minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14, paddingHorizontal: 28, borderRadius: 22, backgroundColor: Colors.primary },
+  searchButtonText: { color: Colors.white, fontFamily: 'Lato-Bold', fontSize: TextSize.body, textAlign: 'center' },
   popular: { flexDirection: 'row', gap: 8, paddingRight: Ui.space.page },
   route: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 999, backgroundColor: Colors.surfaceMuted },
   routeText: { fontFamily: FontFamily.sans, fontSize: TextSize.body, fontWeight: FontWeight.extraBold, color: Colors.primary },
