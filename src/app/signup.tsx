@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 const GREEN = '#103D30';
-const COUNTRIES = [{ n: 'India', c: '+91' }, { n: 'USA / Canada', c: '+1' }, { n: 'UK', c: '+44' }, { n: 'UAE', c: '+971' }, { n: 'Singapore', c: '+65' }, { n: 'Australia', c: '+61' }];
+const COUNTRIES = [{ n: 'India', c: '+91', f: ['#FF9933', '#FFFFFF', '#138808'] }, { n: 'USA / Canada', c: '+1', f: ['#B22234', '#FFFFFF', '#3C3B6E'] }, { n: 'UK', c: '+44', f: ['#012169', '#FFFFFF', '#C8102E'] }, { n: 'UAE', c: '+971', f: ['#00732F', '#FFFFFF', '#FF0000'] }, { n: 'Singapore', c: '+65', f: ['#EF3340', '#FFFFFF', '#EF3340'] }, { n: 'Australia', c: '+61', f: ['#012169', '#FFFFFF', '#E4002B'] }];
 
 export default function SignupScreen() {
   useAppLanguage();
@@ -122,6 +122,7 @@ export default function SignupScreen() {
                     <View style={[s.idWrap, !!(mode === 'phone' ? errors.phone : errors.email) && s.inputErr]}>
                       {(mode === 'phone' || !email.trim()) ? (
                         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Select country code" onPress={() => setCcOpen((o) => !o)} style={s.cc}>
+                          <View style={s.flag}>{(COUNTRIES.find((x) => x.c === cc)?.f ?? []).map((col, i) => <View key={i} style={{ flex: 1, backgroundColor: col }} />)}</View>
                           <Text style={s.ccText}>{cc}</Text>
                           <Ionicons name={ccOpen ? 'chevron-up' : 'chevron-down'} size={16} color={GREEN} />
                         </TouchableOpacity>
@@ -138,7 +139,7 @@ export default function SignupScreen() {
                       <View style={s.ccList}>
                         {COUNTRIES.map((x) => (
                           <TouchableOpacity key={x.n} accessibilityRole="button" onPress={() => { setCc(x.c); setCcOpen(false); setPhone((d) => d.slice(0, x.c === '+91' ? 10 : 15)); }} style={s.ccItem}>
-                            <Text style={s.ccItemText}>{x.n}</Text>
+                            <View style={s.ccItemLeft}><View style={s.flag}>{x.f.map((col, i) => <View key={i} style={{ flex: 1, backgroundColor: col }} />)}</View><Text style={s.ccItemText}>{x.n}</Text></View>
                             <Text style={s.ccItemCode}>{x.c}</Text>
                           </TouchableOpacity>
                         ))}
@@ -203,7 +204,9 @@ const s = StyleSheet.create({
   icons: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16 },
   idWrap: { minHeight: 54, flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: GREEN, borderRadius: 12, backgroundColor: '#FFFFFF', marginBottom: 14 },
   idInput: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, fontFamily: 'Lato-Regular', fontSize: 14, color: Colors.textDark },
-  cc: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 14, paddingRight: 8, height: 54, borderRightWidth: 1, borderRightColor: '#E1E6E3' },
+  cc: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 12, paddingRight: 10, height: 54, borderRightWidth: 1, borderRightColor: '#E1E6E3' },
+  flag: { width: 28, height: 20, borderRadius: 2, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border },
+  ccItemLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   ccText: { fontFamily: 'Lato-Bold', fontSize: 14, color: Colors.textDark },
   ccList: { marginTop: -8, marginBottom: 14, borderWidth: 1, borderColor: '#E1E6E3', borderRadius: 12, backgroundColor: '#FFFFFF', overflow: 'hidden' },
   ccItem: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F2F1' },
