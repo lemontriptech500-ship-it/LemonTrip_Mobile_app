@@ -18,7 +18,7 @@ import { usePreferences } from '@/utils/preferencesStore';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, View, Image } from 'react-native';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type Note = { text: string; tone: 'good' | 'error' } | null;
@@ -290,7 +290,7 @@ export default function ManageScreen() {
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28 }}>
             {hasItems ? content : (
               <View style={{ marginHorizontal: 24, marginTop: 70, alignItems: 'center', padding: 22, borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: Colors.border }}>
-                <Ionicons name="search-outline" size={44} color="#6B6B6B" />
+                <Image source={require('../../../assets/images/Green Travel Search Illustration.png')} style={{ width: 240, height: 170 }} resizeMode="contain" />
                 <Text style={{ fontFamily: 'Lato-Black', fontSize: 16, color: '#000000', marginTop: 14, textAlign: 'center' }}>No saved searches yet</Text>
                 <Text style={{ fontFamily: 'Lato-Regular', fontSize: 12, lineHeight: 18, color: Colors.textLight, marginTop: 6, marginBottom: 18, textAlign: 'center' }}>Your recent searches can be saved and repeated from this device.</Text>
                 <TouchableOpacity accessibilityRole="button" onPress={() => goTo('/manage/search')} style={{ alignSelf: 'stretch', minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, backgroundColor: '#103D30' }}>
