@@ -2,6 +2,7 @@ import { Text } from '@/components/ui/Text';
 import { Brand } from '@/constants/colors';
 import { getUser, restoreSession } from '@/utils/authStore';
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import LottieView from 'lottie-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
@@ -11,6 +12,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // (or after MAX_SPLASH_DURATION if the finish callback never fires).
 const SPLASH_ANIMATION = require('../../assets/images/lemontrip_splash.json');
 const MAX_SPLASH_DURATION = 6000;
+
+// Splash background. Keep this in sync with the color in app.json (expo-splash-screen)
+// so there is no white flash before this screen mounts.
+const SPLASH_BG = Brand.forest; // '#0F3D2E'
 
 export default function LaunchScreen() {
   const [spin] = useState(() => new Animated.Value(0));
@@ -70,6 +75,7 @@ export default function LaunchScreen() {
 
   return (
     <View style={styles.container}>
+      <StatusBar style="light" />
       <LottieView
         source={SPLASH_ANIMATION}
         autoPlay
@@ -93,7 +99,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: SPLASH_BG,
   },
   animation: { width: '100%', aspectRatio: 1 },
   loadingRow: {
@@ -108,13 +114,13 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     borderWidth: 3,
-    borderColor: 'rgba(15,61,46,0.16)',
-    borderTopColor: Brand.forest,
-    borderRightColor: Brand.forest,
-    borderLeftColor: Brand.forest,
+    borderColor: 'rgba(255,255,255,0.2)',
+    borderTopColor: '#FFD43B', // lemon accent; use '#FFFFFF' for all-white
+    borderRightColor: '#FFFFFF',
+    borderLeftColor: '#FFFFFF',
   },
   tagline: {
-    color: '#0F5A44',
+    color: '#E8F5EE',
     fontFamily: 'Lato-Regular',
     fontSize: 14,
     lineHeight: 20,
