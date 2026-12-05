@@ -3,8 +3,8 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { Text, TextInput } from '@/components/ui/Text';
 import { AppScreen } from '@/components/AppScreen';
 import { Colors } from '@/constants/colors';
-import { AuthButton, AuthDivider, AuthField, AuthLegalLinks, AuthLink, AuthNotice, AuthSwitch, GoogleAuthButton } from '@/components/auth/AuthLayout';
-import { checkPhoneAccount, exchangeFirebasePhoneIdentity, loginWithEmail, loginWithGoogle, normalizePhoneInput, resendVerificationEmail } from '@/utils/authApi';
+import { AuthButton, AuthDivider, AuthLoadingOverlay, AuthField, AuthLegalLinks, AuthLink, AuthNotice, AuthSwitch, GoogleAuthButton } from '@/components/auth/AuthLayout';
+import { checkPhoneAccount, exchangeFirebasePhoneIdentity, loginWithEmail, loginWithGoogle, normalizePhoneInput, resendVerificationEmail, warmUpAuthApi } from '@/utils/authApi';
 import { useFirebasePhoneOtp } from '@/utils/useFirebasePhoneOtp';
 import { login } from '@/utils/authStore';
 import { Ionicons } from '@expo/vector-icons';
@@ -34,6 +34,9 @@ export default function LoginScreen() {
   const [notice, setNotice] = useState<{ message: string; tone: 'info' | 'error' } | null>(null);
   const [needsVerification, setNeedsVerification] = useState(false);
   const [sendingVerification, setSendingVerification] = useState(false);
+  const [signingIn, setSigningIn] = useState(false); // blocking overlay while credentials are exchanged with the backend
+
+  useEffect(() => { warmUpAuthApi(); }, []); // wake a sleeping backend while the person is still typing
 
   // Clear reCAPTCHA when leaving the screen; the catch stops an unhandled rejection while navigating away.
   useEffect(() => () => { phoneOtp.reset().catch(() => undefined); }, []);
@@ -68,38 +71,47 @@ export default function LoginScreen() {
       if (!EMAIL_RX.test(email.trim())) { setFieldError('Enter a valid email address'); return; }
       if (!askPassword) { setAskPassword(true); return; }
       setLoading(true);
+      setSigningIn(true);
+      let done = false;
       try {
         await login(await loginWithEmail({ email: email.trim(), password }));
         router.replace('/(tabs)/home');
+        done = true;
       } catch (error) {
         if ((error as { code?: string } | null)?.code === 'EMAIL_NOT_VERIFIED') {
           setNeedsVerification(true);
           setNotice({ tone: 'info', message: 'Verify your email before signing in. Open the verification link in your inbox or spam folder, or request a new email below.' });
         } else setNotice({ tone: 'error', message: error instanceof Error ? error.message : 'Sign-in failed. Please try again.' });
       } finally {
-        setLoading(false);
+        setSigningIn(false);
+        if (!done) setLoading(false); // on success keep the button busy until the home screen replaces this one
       }
       return;
     }
     const number = normalizePhoneInput(cc + phone);
     if (!number) { setFieldError('Enter a valid mobile number'); return; }
     setLoading(true);
+    let done = false;
     try {
       if (!phoneOtp.challenge) { await checkPhoneAccount(number, 'login'); await phoneOtp.sendCode(number); return; } // no SMS for unknown numbers
       const idToken = await phoneOtp.verifyCode();
       if (!idToken) return;
+      setSigningIn(true);
       await login(await exchangeFirebasePhoneIdentity({ idToken, purpose: 'login' }));
       router.replace('/(tabs)/home');
+      done = true;
     } catch (error) {
       phoneOtp.showError(error instanceof Error ? error.message : 'Phone sign-in could not be completed.', (error as { code?: string } | null)?.code ?? '');
     } finally {
-      setLoading(false);
+      setSigningIn(false);
+      if (!done) setLoading(false);
     }
   };
 
   const insets = useSafeAreaInsets();
   return (
     <AppScreen headerTone="light" edges={[]} lato>
+      <AuthLoadingOverlay visible={signingIn} message="Signing you in…" />
       <View style={s.root}>
         <View pointerEvents="none" style={[s.skyline, { bottom: Math.max(insets.bottom, 48) }]}>
           <Image source={require('../../assets/images/Global Landmarks in Green Silhouette.png')} resizeMode="contain" style={s.skylineImg} />
