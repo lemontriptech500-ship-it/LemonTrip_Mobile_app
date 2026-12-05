@@ -8,8 +8,9 @@ import Svg, { Path } from 'react-native-svg';
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { getGoogleIdToken, signOutGoogleUser } from '@/utils/googleNativeAuth';
+import { warmUpAuthApi } from '@/utils/authApi';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Image, ImageBackground, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, useWindowDimensions, type TextInput as NativeTextInput } from 'react-native';
+import { ActivityIndicator, Image, ImageBackground, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View, useWindowDimensions, type TextInput as NativeTextInput } from 'react-native';
 import { AppScreen as SafeAreaView } from '@/components/AppScreen';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -187,6 +188,24 @@ export function AuthNotice({ children, tone = 'info' }: { children: ReactNode; t
   );
 }
 
+/** Full-screen blocking loader so the person always sees that sign-in is in progress and can't tap twice. */
+export function AuthLoadingOverlay({ visible, message = 'Signing you in…' }: { visible: boolean; message?: string }) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={() => undefined}>
+      <View style={styles.overlay} accessibilityViewIsModal>
+        <View accessibilityRole="progressbar" accessibilityLabel={message} accessibilityLiveRegion="polite" style={styles.overlayCard}>
+          <ActivityIndicator size="large" color={Colors.primary} />
+          <Text style={styles.overlayText}>{message}</Text>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+function GoogleMark({ loading }: { loading: boolean }) {
+  return loading ? <ActivityIndicator size="small" color={Colors.primary} /> : <GoogleLogo />;
+}
+
 function GoogleLogo() {
   return (
     <Svg width={20} height={20} viewBox="0 0 48 48">
@@ -225,28 +244,35 @@ export function GoogleAuthButton({ label, onSuccess, compact = false }: { label:
 
 function NativeGoogleAuthButton({ label, onSuccess, compact }: { label: string; onSuccess: (idToken: string) => Promise<void>; compact?: boolean }) {
   const [loading, setLoading] = useState(false);
+  const [exchanging, setExchanging] = useState(false); // account chosen, waiting for our backend
   const [authError, setAuthError] = useState('');
 
   const startGoogleAuth = async () => {
     if (loading) return;
     setAuthError('');
     setLoading(true);
+    warmUpAuthApi(); // wake the backend while the account picker is open
+    let signedIn = false;
     try {
       const idToken = await getGoogleIdToken();
       if (!idToken) return; // cancelled by the user
+      setExchanging(true);
       await onSuccess(idToken); // backend exchange + navigation happen in the screen
+      signedIn = true;
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : 'Google sign-in failed. Please try again.');
       void signOutGoogleUser(); // so the next attempt shows the account picker (e.g. to pick a different account)
     } finally {
-      setLoading(false);
+      setExchanging(false);
+      if (!signedIn) setLoading(false); // on success keep the spinner until the next screen replaces this one
     }
   };
 
   return (
     <View>
-      <TouchableOpacity accessibilityRole="button" disabled={loading} onPress={() => void startGoogleAuth()} style={[styles.googleButton, compact && styles.googleRound, loading && styles.googleButtonDisabled]}>
-        <View style={styles.googleMark}><GoogleLogo /></View>
+      <AuthLoadingOverlay visible={exchanging} message="Signing you in with Google…" />
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: loading, busy: loading }} disabled={loading} onPress={() => void startGoogleAuth()} style={[styles.googleButton, compact && styles.googleRound, loading && styles.googleButtonDisabled]}>
+        <View style={styles.googleMark}><GoogleMark loading={loading} /></View>
         <Text style={[styles.googleButtonText, compact && styles.googleHidden]}>{loading ? 'Connecting to Google…' : label}</Text>
       </TouchableOpacity>
       {authError ? <Text accessibilityRole="alert" style={styles.googleError}>{authError}</Text> : null}
@@ -276,6 +302,7 @@ function ConfiguredGoogleAuthButton({
   });
   const [authError, setAuthError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [exchanging, setExchanging] = useState(false);
   const handledResponse = useRef<unknown>(null);
 
   useEffect(() => {
@@ -283,18 +310,20 @@ function ConfiguredGoogleAuthButton({
 
     handledResponse.current = response;
     const idToken = response.params.id_token;
+    setExchanging(true);
     void Promise.resolve()
       .then(() => {
         if (!idToken) throw new Error('Google did not return a verified identity token. Please try again.');
         return onSuccess(idToken);
       })
       .catch((error) => setAuthError(error instanceof Error ? error.message : 'Google sign-in failed. Please try again.'))
-      .finally(() => setLoading(false));
+      .finally(() => { setExchanging(false); setLoading(false); });
   }, [response, onSuccess]);
 
   const startGoogleAuth = async () => {
     setAuthError('');
     setLoading(true);
+    warmUpAuthApi();
     try {
       const result = await promptAsync();
 
@@ -312,8 +341,9 @@ function ConfiguredGoogleAuthButton({
 
   return (
     <View>
-      <TouchableOpacity accessibilityRole="button" disabled={!request || loading} onPress={() => void startGoogleAuth()} style={[styles.googleButton, compact && styles.googleRound, (!request || loading) && styles.googleButtonDisabled]}>
-        <View style={styles.googleMark}><GoogleLogo /></View>
+      <AuthLoadingOverlay visible={exchanging} message="Signing you in with Google…" />
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !request || loading, busy: loading }} disabled={!request || loading} onPress={() => void startGoogleAuth()} style={[styles.googleButton, compact && styles.googleRound, (!request || loading) && styles.googleButtonDisabled]}>
+        <View style={styles.googleMark}><GoogleMark loading={loading || !request} /></View>
         <Text style={[styles.googleButtonText, compact && styles.googleHidden]}>{!request ? 'Preparing Google sign-in…' : loading ? 'Connecting to Google…' : label}</Text>
       </TouchableOpacity>
       {authError ? <Text accessibilityRole="alert" style={styles.googleError}>{authError}</Text> : null}
@@ -411,6 +441,9 @@ const styles = StyleSheet.create({
   googleButtonDisabled: { opacity: 0.55 },
   googleRound: { width: 56, minHeight: 56, borderRadius: 28, paddingHorizontal: 0, alignSelf: 'center' },
   googleHidden: { display: 'none' },
+  overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.82)' },
+  overlayCard: { minWidth: 200, alignItems: 'center', gap: 14, paddingVertical: 24, paddingHorizontal: 28, borderRadius: 18, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  overlayText: { color: Colors.textDark, fontFamily: INTER.semibold, fontSize: TextSize.body, textAlign: 'center' },
   googleError: { color: Colors.error, fontFamily: INTER.regular, fontSize: TextSize.body, lineHeight: 19, marginTop: 6, textAlign: 'center' },
   googleMark: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
   googleMarkText: { color: Colors.googleBlue, fontFamily: INTER.extrabold, fontSize: TextSize.title },
@@ -419,4 +452,3 @@ const styles = StyleSheet.create({
   legalText: { color: Colors.textLight, fontFamily: INTER.regular, fontSize: TextSize.caption, lineHeight: 18 },
   legalLink: { color: Colors.primary, fontFamily: INTER.extrabold, fontSize: TextSize.caption, lineHeight: 18 },
 });
-

@@ -3,8 +3,8 @@ import { TouchableOpacity } from '@/components/ui/Pressable';
 import { Text, TextInput } from '@/components/ui/Text';
 import { AppScreen } from '@/components/AppScreen';
 import { Colors } from '@/constants/colors';
-import { AuthButton, AuthDivider, AuthLegalLinks, AuthLink, AuthNotice, AuthSwitch, GoogleAuthButton } from '@/components/auth/AuthLayout';
-import { checkPhoneAccount, exchangeFirebasePhoneIdentity, loginWithGoogle, normalizePhoneInput, signupWithEmail } from '@/utils/authApi';
+import { AuthButton, AuthDivider, AuthLoadingOverlay, AuthLegalLinks, AuthLink, AuthNotice, AuthSwitch, GoogleAuthButton } from '@/components/auth/AuthLayout';
+import { checkPhoneAccount, exchangeFirebasePhoneIdentity, loginWithGoogle, normalizePhoneInput, signupWithEmail, warmUpAuthApi } from '@/utils/authApi';
 import { useFirebasePhoneOtp } from '@/utils/useFirebasePhoneOtp';
 import { login } from '@/utils/authStore';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,6 +31,9 @@ export default function SignupScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'info' | 'error' } | null>(null);
   const [verificationSent, setVerificationSent] = useState(false);
+  const [signingUp, setSigningUp] = useState(false); // blocking overlay while the backend creates the account
+
+  useEffect(() => { warmUpAuthApi(); }, []); // wake a sleeping backend while the person fills the form
 
   // Clear reCAPTCHA when leaving the screen so it never touches a removed element.
   useEffect(() => () => { phoneOtp.reset().catch(() => undefined); }, []);
@@ -53,8 +56,10 @@ export default function SignupScreen() {
     setErrors(nextErrors);
     if (Object.values(nextErrors).some(Boolean)) return;
     setLoading(true);
+    let done = false;
     try {
       if (mode === 'email') {
+        setSigningUp(true);
         const result = await signupWithEmail({ name: name.trim(), email: email.trim(), password });
         setVerificationSent(true);
         setNotice({ tone: 'info', message: result.message + ' Open the verification link in your inbox or spam folder before signing in.' });
@@ -66,8 +71,10 @@ export default function SignupScreen() {
       } else {
         const idToken = await phoneOtp.verifyCode();
         if (!idToken) return;
+        setSigningUp(true);
         await login(await exchangeFirebasePhoneIdentity({ idToken, purpose: 'signup', name: name.trim() }));
         router.replace('/(tabs)/home');
+        done = true;
       }
     } catch (error) {
       if (mode === 'phone') {
@@ -75,7 +82,8 @@ export default function SignupScreen() {
         phoneOtp.showError(error instanceof Error ? error.message : 'Phone registration could not be completed.', code);
       } else setNotice({ tone: 'error', message: error instanceof Error ? error.message : 'Sign-up failed. Please try again.' });
     } finally {
-      setLoading(false);
+      setSigningUp(false);
+      if (!done) setLoading(false); // on success keep the button busy until the home screen replaces this one
     }
   };
 
@@ -93,6 +101,7 @@ export default function SignupScreen() {
 
   return (
     <AppScreen headerTone="light" edges={[]} lato>
+      <AuthLoadingOverlay visible={signingUp} message="Creating your account…" />
       <View style={s.root}>
         <View pointerEvents="none" style={[s.skyline, { bottom: Math.max(insets.bottom, 48) }]}>
           <Image source={require('../../assets/images/Global Landmarks in Green Silhouette.png')} resizeMode="contain" style={s.skylineImg} />

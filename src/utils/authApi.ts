@@ -77,6 +77,22 @@ async function request<T>(path: string, body: Record<string, unknown>): Promise<
   return payload as T;
 }
 
+let lastWarmUp = 0;
+/**
+ * Wakes a sleeping host (Render free tier sleeps after ~15 min idle and takes 30-60s to cold start).
+ * Fire-and-forget: any HTTP response, even a 404, means the server is up. Throttled so screens can call it freely.
+ */
+export function warmUpAuthApi() {
+  const now = Date.now();
+  if (now - lastWarmUp < 4 * 60_000) return;
+  lastWarmUp = now;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60_000);
+  fetch(`${APP_API_URL}/health`, { signal: controller.signal, method: 'GET' })
+    .catch(() => { lastWarmUp = 0; }) // allow another attempt if it never reached the server
+    .finally(() => clearTimeout(timer));
+}
+
 export function signupWithEmail(input: { name: string; email: string; phone?: string; password: string }) {
   return request<{ success: true; verificationRequired: true; message: string }>('/signup', input);
 }
