@@ -13,6 +13,6 @@ export function ServiceCover({ service }: { service: keyof typeof SERVICE_COVERS
 }
 
 const s = StyleSheet.create({
-  wrap: { height: 160, marginHorizontal: 10, marginTop: 10, borderRadius: 22, overflow: 'hidden', backgroundColor: Colors.surfaceMuted },
+  wrap: { height: 120, marginHorizontal: 10, marginTop: 10, borderRadius: 22, overflow: 'hidden', backgroundColor: Colors.surfaceMuted },
   img: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
 });
