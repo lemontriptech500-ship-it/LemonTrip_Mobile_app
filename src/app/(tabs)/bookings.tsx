@@ -88,7 +88,7 @@ export default function BookingsScreen() {
   return (
     <AppScreen edges={['top']} headerTone="light">
       <View style={styles.root}>
-      {bookings.length === 0 ? <View pointerEvents="none" style={[styles.artWrap, { bottom: insets.bottom }]}><Image source={require('../../../assets/images/Green Wallet and Travel Finance Icons.png')} resizeMode="contain" style={styles.artImg} /></View> : null}
+      {bookings.length === 0 ? <View pointerEvents="none" style={[styles.artWrap, { bottom: insets.bottom }]}><Image source={require('../../../assets/images/Green Travel Suitcase and Map.png')} resizeMode="contain" style={styles.artImg} /></View> : null}
       <View style={styles.topBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home' as never))} style={styles.topBtn}>
           <Ionicons name="arrow-back" size={24} color="#1E8E3E" />

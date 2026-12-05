@@ -14,6 +14,7 @@ import { getPackageGallery } from '@/data/packageImages';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import LottieView, { type AnimationObject } from 'lottie-react-native';
 import { useEffect, useState } from 'react';
 import { Animated, Image, ImageBackground, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +25,8 @@ type ServiceItem = {
   icon: IconName;
   /** Optional artwork that replaces the vector icon. */
   image?: number;
+  /** Optional Lottie animation; takes priority over image. */
+  animation?: AnimationObject;
   /** Optical size adjustment for the artwork (1 = default 52px). */
   imageScale?: number;
   route: Parameters<typeof router.push>[0];
@@ -31,11 +34,13 @@ type ServiceItem = {
 type QuickAction = { label: string; icon: IconName; route: Parameters<typeof router.push>[0] };
 
 // Colour artwork used for the service tabs (files live in assets/images).
-const PLANE_ICON = require('../../../assets/images/Green and White Airplane Icon.png');
+const FLIGHT_ANIMATION = require('../../../assets/images/flight-drive.json');
 const HOTEL_ICON = require('../../../assets/images/Isometric Green-and-White Hotel Icon.png');
-const PACKAGE_ICON = require('../../../assets/images/Isometric Travel Essentials Icon.png');
-const TRAIN_ICON = require('../../../assets/images/3.png');
+const PACKAGE_ANIMATION = require('../../../assets/images/holiday-packages.json');
+const TRAIN_ANIMATION = require('../../../assets/images/train-drive.json');
 const BUS_ICON = require('../../../assets/images/2.png');
+// Looping "bus driving in place" animation for the Buses tab.
+const BUS_ANIMATION = require('../../../assets/images/bus-drive.json');
 const VISA_ICON = require('../../../assets/images/Passport and Visa Approval Icon.png');
 const HERO_IMAGE = require('../../../assets/images/Modern Coach Bus by a Grand Mosque.png');
 const HERO_ASPECT_RATIO = 1969 / 799;
@@ -63,11 +68,25 @@ const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato
 // The six booking tabs shown inside the search card.
 // Change imageScale to make a single icon bigger (> 1) or smaller (< 1).
 const services: ServiceItem[] = [
-  { label: 'Flights', icon: 'airplane-outline', image: PLANE_ICON, imageScale: 0.86, route: '/(tabs)/explore/flights' },
-  { label: 'Hotels', icon: 'bed-outline', image: HOTEL_ICON, imageScale: 1.15, route: '/(tabs)/explore/hotels' },
-  { label: 'Packages', icon: 'layers-outline', image: PACKAGE_ICON, imageScale: 1.15, route: '/packages' },
-  { label: 'Trains', icon: 'train-outline', image: TRAIN_ICON, route: '/(tabs)/explore/trains' },
-  { label: 'Buses', icon: 'bus-outline', image: BUS_ICON, route: '/(tabs)/explore/buses' },
+{
+  label: 'Flights',
+  icon: 'airplane-outline',
+  animation: FLIGHT_ANIMATION,
+  imageScale: 0.8,
+  route: '/(tabs)/explore/flights'
+},  { label: 'Hotels', icon: 'bed-outline', image: HOTEL_ICON, imageScale: 1.15, route: '/(tabs)/explore/hotels' },
+{
+  label: 'Packages',
+  icon: 'layers-outline',
+  animation: PACKAGE_ANIMATION,
+  imageScale: 1.15,
+  route: '/packages'
+},{
+  label: 'Trains',
+  icon: 'train-outline',
+  animation: TRAIN_ANIMATION,
+  route: '/(tabs)/explore/trains'
+},  { label: 'Buses', icon: 'bus-outline', image: BUS_ICON, animation: BUS_ANIMATION, route: '/(tabs)/explore/buses' },
   { label: 'Visa', icon: 'id-card-outline', image: VISA_ICON, route: '/(tabs)/explore/visa' },
 ];
 const quickActions: QuickAction[] = [
@@ -285,7 +304,15 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`Open ${item.label}`}
                   onPress={() => router.push(item.route)}>
-                  {item.image ? (
+                  {item.animation ? (
+                    <LottieView
+                      source={item.animation}
+                      autoPlay
+                      loop
+                      resizeMode="contain"
+                      style={[styles.serviceTabImage, { transform: [{ scale: item.imageScale ?? 1 }] }]}
+                    />
+                  ) : item.image ? (
                     <Image
                       source={item.image}
                       resizeMode="contain"
