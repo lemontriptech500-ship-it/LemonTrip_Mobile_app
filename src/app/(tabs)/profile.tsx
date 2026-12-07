@@ -81,7 +81,7 @@ export default function ProfileScreen() {
   const confirmLogout = () => {
     Alert.alert('Log out?', 'You will be signed out on this device.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Log out', style: 'destructive', onPress: logout },
+      { text: 'Log out', style: 'destructive', onPress: () => { logout(); router.replace('/(tabs)/home' as never); } },
     ]);
   };
 

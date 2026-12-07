@@ -9,6 +9,7 @@ export function useFirebasePhoneOtp() {
   const [errorCode, setErrorCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
+  const [autoFilled, setAutoFilled] = useState(false); // true when the SMS code was read automatically (Android)
 
   useEffect(() => {
     if (resendSeconds <= 0) return undefined;
@@ -27,10 +28,13 @@ export function useFirebasePhoneOtp() {
     setError('');
     setErrorCode('');
     try {
-      setChallenge(await sendFirebasePhoneCode(phone));
+      const next = await sendFirebasePhoneCode(phone);
+      setChallenge(next);
       setVerifiedIdToken('');
       setCode('');
+      setAutoFilled(false);
       setResendSeconds(60);
+      next.onAutoCode?.((autoCode) => { setCode(autoCode.replace(/\D/g, '').slice(0, 6)); setAutoFilled(true); }); // registered last so it wins over setCode('')
       return true;
     } catch (reason) {
       console.log('FIREBASE SEND ERROR:', reason);
@@ -74,7 +78,8 @@ export function useFirebasePhoneOtp() {
     setError('');
     setErrorCode('');
     setResendSeconds(0);
+    setAutoFilled(false);
   };
 
-  return { challenge, code, setCode: (value: string) => setCode(value.replace(/\D/g, '').slice(0, 6)), error, errorCode, busy, resendSeconds, sendCode, verifyCode, reset, showError };
+  return { challenge, autoFilled, code, setCode: (value: string) => setCode(value.replace(/\D/g, '').slice(0, 6)), error, errorCode, busy, resendSeconds, sendCode, verifyCode, reset, showError };
 }

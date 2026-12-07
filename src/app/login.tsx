@@ -6,10 +6,11 @@ import { Colors } from '@/constants/colors';
 import { AuthButton, AuthDivider, AuthLoadingOverlay, AuthField, AuthLegalLinks, AuthLink, AuthNotice, AuthSwitch, GoogleAuthButton } from '@/components/auth/AuthLayout';
 import { checkPhoneAccount, exchangeFirebasePhoneIdentity, loginWithEmail, loginWithGoogle, normalizePhoneInput, resendVerificationEmail, warmUpAuthApi } from '@/utils/authApi';
 import { useFirebasePhoneOtp } from '@/utils/useFirebasePhoneOtp';
+import { usePhoneNumberHint } from '@/utils/usePhoneNumberHint';
 import { login } from '@/utils/authStore';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -21,7 +22,7 @@ export default function LoginScreen() {
   useAppLanguage();
   const { mode: initialMode } = useLocalSearchParams<{ mode?: string }>();
   const phoneOtp = useFirebasePhoneOtp();
-  const [mode, setMode] = useState<'email' | 'phone'>(initialMode === 'phone' ? 'phone' : 'email');
+  const [mode, setMode] = useState<'email' | 'phone'>(initialMode === 'email' ? 'email' : 'phone');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [cc, setCc] = useState('+91');
@@ -44,6 +45,22 @@ export default function LoginScreen() {
   const verifying = mode === 'phone' && !!phoneOtp.challenge;
   const busy = loading || phoneOtp.busy || sendingVerification;
   const ready = verifying ? phoneOtp.code.length >= 6 : mode === 'phone' ? phone.length >= (cc === '+91' ? 10 : 6) : askPassword ? password.length > 0 : email.trim().length > 0;
+
+  // Android: open "Choose a phone number" on arrival and prefill the number the person picks.
+  const requestPhoneHint = usePhoneNumberHint(({ callingCode, national }) => {
+    setCc(callingCode);
+    setPhone(national.slice(0, callingCode === '+91' ? 10 : 15));
+    setFieldError('');
+  }, mode === 'phone' && !phoneOtp.challenge && !phone);
+
+  // Android read the SMS for us: submit it right away instead of waiting for a tap.
+  const autoSubmitted = useRef('');
+  useEffect(() => {
+    if (!verifying) { autoSubmitted.current = ''; return; }
+    if (!phoneOtp.autoFilled || phoneOtp.code.length < 6 || busy || autoSubmitted.current === phoneOtp.code) return;
+    autoSubmitted.current = phoneOtp.code;
+    void submit();
+  }, [verifying, phoneOtp.autoFilled, phoneOtp.code, busy]);
 
   const switchMode = (next: 'email' | 'phone') => {
     setMode(next); setFieldError(''); setNotice(null); setAskPassword(false); setNeedsVerification(false);
@@ -160,7 +177,7 @@ export default function LoginScreen() {
                         <Ionicons name={ccOpen ? 'chevron-up' : 'chevron-down'} size={16} color={Colors.textLight} />
                       </TouchableOpacity>
                       <View style={s.sep} />
-                      <TextInput accessibilityLabel="Mobile number" value={phone} onChangeText={(v) => { setPhone(v.replace(/\D/g, '').slice(0, cc === '+91' ? 10 : 15)); setFieldError(''); }} placeholder="Enter Mobile Number" placeholderTextColor={Colors.textLight} keyboardType="phone-pad" maxLength={cc === '+91' ? 10 : 15} style={s.phoneInput} />
+                      <TextInput accessibilityLabel="Mobile number" value={phone} onChangeText={(v) => { setPhone(v.replace(/\D/g, '').slice(0, cc === '+91' ? 10 : 15)); setFieldError(''); }} placeholder="Enter Mobile Number" placeholderTextColor={Colors.textLight} keyboardType="phone-pad" onFocus={() => { if (!phone) void requestPhoneHint(); }} maxLength={cc === '+91' ? 10 : 15} style={s.phoneInput} />
                     </View>
                     {ccOpen ? (
                       <View style={s.ccList}>
@@ -185,11 +202,10 @@ export default function LoginScreen() {
 
                 {!verifying ? (
                   <>
-                    {mode === 'email' ? <TouchableOpacity accessibilityRole="button" onPress={() => switchMode('phone')} style={s.mobileLink}><Text style={s.mobileLinkText}>Login/Signup with Mobile</Text></TouchableOpacity> : null}
+                    <TouchableOpacity accessibilityRole="button" onPress={() => switchMode(mode === 'email' ? 'phone' : 'email')} style={s.mobileLink}><Text style={s.mobileLinkText}>{mode === 'email' ? 'Login/Signup with Mobile' : 'Login/Signup with Email'}</Text></TouchableOpacity>
                     <AuthDivider />
                     <View style={s.icons}>
                       <GoogleAuthButton compact label="Continue with Google" onSuccess={async (idToken) => { await login(await loginWithGoogle(idToken, 'login')); router.replace('/(tabs)/home'); }} />
-                      {mode === 'phone' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Login with email" onPress={() => switchMode('email')} style={s.round}><Ionicons name="mail-outline" size={22} color={Colors.textDark} /></TouchableOpacity> : null}
                     </View>
                     <Text style={s.referral}>Have a <Text style={s.referralStrong}>Referral Code?</Text></Text>
                     <AuthSwitch prompt="Don't have an account?" action="Sign up" onPress={openSignup} />

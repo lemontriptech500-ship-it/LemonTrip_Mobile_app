@@ -1,4 +1,8 @@
-export type FirebasePhoneChallenge = { confirm(code: string): Promise<string> };
+export type FirebasePhoneChallenge = {
+  confirm(code: string): Promise<string>;
+  /** Android only: called with the 6-digit code when the SMS is read automatically. Replays a code that already arrived. */
+  onAutoCode?(listener: (code: string) => void): void;
+};
 
 export function firebasePhoneError(error: unknown) {
   const message = error instanceof Error ? error.message : '';
