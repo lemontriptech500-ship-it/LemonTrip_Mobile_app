@@ -27,7 +27,7 @@ export default function SettingsScreen() {
 
   const confirmLogout = () => Alert.alert('Log out?', 'You will be signed out on this device.', [
     { text: 'Cancel', style: 'cancel' },
-    { text: 'Log out', style: 'destructive', onPress: () => { logout(); router.replace('/login'); } },
+    { text: 'Log out', style: 'destructive', onPress: () => { logout(); router.replace('/(tabs)/home'); } },
   ]);
 
   return (

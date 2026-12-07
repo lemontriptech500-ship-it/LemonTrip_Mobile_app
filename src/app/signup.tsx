@@ -6,10 +6,11 @@ import { Colors } from '@/constants/colors';
 import { AuthButton, AuthDivider, AuthLoadingOverlay, AuthLegalLinks, AuthLink, AuthNotice, AuthSwitch, GoogleAuthButton } from '@/components/auth/AuthLayout';
 import { checkPhoneAccount, exchangeFirebasePhoneIdentity, loginWithGoogle, normalizePhoneInput, signupWithEmail, warmUpAuthApi } from '@/utils/authApi';
 import { useFirebasePhoneOtp } from '@/utils/useFirebasePhoneOtp';
+import { usePhoneNumberHint } from '@/utils/usePhoneNumberHint';
 import { login } from '@/utils/authStore';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -99,6 +100,22 @@ export default function SignupScreen() {
   const muted = verifying ? phoneOtp.code.length < 6 : !ready;
   const resendOff = phoneOtp.busy || phoneOtp.resendSeconds > 0;
 
+  // Android: open "Choose a phone number" on arrival and prefill the number the person picks.
+  const requestPhoneHint = usePhoneNumberHint(({ callingCode, national }) => {
+    setCc(callingCode);
+    setPhone(national.slice(0, callingCode === '+91' ? 10 : 15));
+    setErrors((e) => ({ ...e, phone: '' }));
+  }, mode === 'phone' && !phoneOtp.challenge && !phone);
+
+  // Android read the SMS for us: verify and sign up right away instead of waiting for a tap.
+  const autoSubmitted = useRef('');
+  useEffect(() => {
+    if (!verifying) { autoSubmitted.current = ''; return; }
+    if (!phoneOtp.autoFilled || phoneOtp.code.length < 6 || busy || autoSubmitted.current === phoneOtp.code) return;
+    autoSubmitted.current = phoneOtp.code;
+    void validateAndSignup();
+  }, [verifying, phoneOtp.autoFilled, phoneOtp.code, busy]);
+
   return (
     <AppScreen headerTone="light" edges={[]} lato>
       <AuthLoadingOverlay visible={signingUp} message="Creating your account…" />
@@ -137,7 +154,7 @@ export default function SignupScreen() {
                         </TouchableOpacity>
                       ) : null}
                       {mode === 'phone' ? (
-                        <TextInput accessibilityLabel="Mobile number" value={phone} placeholder="Enter Mobile Number" placeholderTextColor={Colors.textLight} keyboardType="phone-pad" maxLength={cc === '+91' ? 10 : 15} style={s.idInput}
+                        <TextInput accessibilityLabel="Mobile number" value={phone} placeholder="Enter Mobile Number" placeholderTextColor={Colors.textLight} keyboardType="phone-pad" onFocus={() => { if (!phone) void requestPhoneHint(); }} maxLength={cc === '+91' ? 10 : 15} style={s.idInput}
                           onChangeText={(v) => { setNotice(null); setPhone(v.replace(/\D/g, '').slice(0, cc === '+91' ? 10 : 15)); if (errors.phone) setErrors((c) => ({ ...c, phone: '' })); if (phoneOtp.challenge) void phoneOtp.reset(); }} />
                       ) : (
                         <TextInput accessibilityLabel="Email address" autoComplete="email" value={email} placeholder="Enter Email Address" placeholderTextColor={Colors.textLight} autoCapitalize="none" keyboardType="email-address" style={s.idInput}
