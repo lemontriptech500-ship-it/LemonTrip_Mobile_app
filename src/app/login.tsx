@@ -20,15 +20,16 @@ const COUNTRIES = [{ n: 'India', c: '+91', f: ['#FF9933', '#FFFFFF', '#138808'] 
 
 export default function LoginScreen() {
   useAppLanguage();
-  const { mode: initialMode } = useLocalSearchParams<{ mode?: string }>();
+  const { mode: initialMode, registeredEmail } = useLocalSearchParams<{ mode?: string; registeredEmail?: string }>();
+  const signupEmail = initialMode === 'email' && typeof registeredEmail === 'string' ? registeredEmail.trim() : '';
   const phoneOtp = useFirebasePhoneOtp();
   const [mode, setMode] = useState<'email' | 'phone'>(initialMode === 'email' ? 'email' : 'phone');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(signupEmail);
   const [phone, setPhone] = useState('');
   const [cc, setCc] = useState('+91');
   const [ccOpen, setCcOpen] = useState(false);
   const [password, setPassword] = useState('');
-  const [askPassword, setAskPassword] = useState(false);
+  const [askPassword, setAskPassword] = useState(EMAIL_RX.test(signupEmail));
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [fieldError, setFieldError] = useState('');
@@ -53,26 +54,26 @@ export default function LoginScreen() {
     setFieldError('');
   }, mode === 'phone' && !phoneOtp.challenge && !phone);
 
-  // Android read the SMS for us: submit it right away instead of waiting for a tap.
-  const autoSubmitted = useRef('');
-  useEffect(() => {
-    if (!verifying) { autoSubmitted.current = ''; return; }
-    if (!phoneOtp.autoFilled || phoneOtp.code.length < 6 || busy || autoSubmitted.current === phoneOtp.code) return;
-    autoSubmitted.current = phoneOtp.code;
-    void submit();
-  }, [verifying, phoneOtp.autoFilled, phoneOtp.code, busy]);
-
   const switchMode = (next: 'email' | 'phone') => {
     setMode(next); setFieldError(''); setNotice(null); setAskPassword(false); setNeedsVerification(false);
     if (phoneOtp.challenge) void phoneOtp.reset();
   };
   const openSignup = () => { try { router.push('/signup' as Href); } catch { router.replace('/signup' as Href); } };
 
+  const editEmail = (value: string) => {
+    setEmail(value);
+    setNotice(null);
+    setNeedsVerification(false);
+    setFieldError('');
+    setPassword('');
+    if (!signupEmail) setAskPassword(false);
+  };
+
   const resendEmail = async () => {
     if (sendingVerification) return;
     setSendingVerification(true);
     try {
-      const result = await resendVerificationEmail(email.trim());
+      const result = await resendVerificationEmail(email.trim(), password);
       setNotice({ tone: 'info', message: result.message + ' Check your inbox and spam folder, then open the verification link before signing in.' });
     } catch (error) {
       setNotice({ tone: 'error', message: error instanceof Error ? error.message : 'Could not resend the verification email. Try again.' });
@@ -125,6 +126,15 @@ export default function LoginScreen() {
     }
   };
 
+  // Android read the SMS for us: submit it right away instead of waiting for a tap.
+  const autoSubmitted = useRef('');
+  useEffect(() => {
+    if (!verifying) { autoSubmitted.current = ''; return; }
+    if (!phoneOtp.autoFilled || phoneOtp.code.length < 6 || busy || autoSubmitted.current === phoneOtp.code) return;
+    autoSubmitted.current = phoneOtp.code;
+    void submit();
+  }, [verifying, phoneOtp.autoFilled, phoneOtp.code, busy]);
+
   const insets = useSafeAreaInsets();
   return (
     <AppScreen headerTone="light" edges={[]} lato>
@@ -147,7 +157,7 @@ export default function LoginScreen() {
               <View style={s.form}>
                 {mode === 'email' ? (
                   <>
-                    <TextInput accessibilityLabel="Email address" value={email} placeholder="Enter Email Address" placeholderTextColor={Colors.textLight} autoCapitalize="none" keyboardType="email-address" onChangeText={(v) => { setEmail(v); setNotice(null); setNeedsVerification(false); setFieldError(''); if (askPassword) { setAskPassword(false); setPassword(''); } }} style={s.emailInput} />
+                    <TextInput accessibilityLabel="Email address" value={email} placeholder="Enter Email Address" placeholderTextColor={Colors.textLight} autoCapitalize="none" keyboardType="email-address" onChangeText={editEmail} style={s.emailInput} />
                     {fieldError ? <Text accessibilityRole="alert" style={s.err}>{fieldError}</Text> : null}
                     {askPassword ? (
                       <>

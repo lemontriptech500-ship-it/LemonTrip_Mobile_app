@@ -97,8 +97,8 @@ export function signupWithEmail(input: { name: string; email: string; phone?: st
   return request<{ success: true; verificationRequired: true; message: string }>('/signup', input);
 }
 
-export function resendVerificationEmail(email: string) {
-  return request<{ success: true; message: string }>('/email/send', { email });
+export function resendVerificationEmail(email: string, password: string) {
+  return request<{ success: true; message: string }>('/email/send', { email, password });
 }
 
 export function checkPhoneAccount(phone: string, purpose: 'signup' | 'login') {
