@@ -4,11 +4,15 @@ import { TextSize } from '@/constants/typography';
 import { Text } from '@/components/ui/Text';
 import { AppScreen } from '@/components/AppScreen';
 import { Colors } from '@/constants/colors';
-import { useAuth } from '@/utils/authStore';
+import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { featureRequest } from '@/utils/featureApi';
+import { APP_API_URL } from '@/utils/apiConfig';
+import { getUser, patchUser, useAuth, type User } from '@/utils/authStore';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ImageBackground, ScrollView, StyleSheet, View } from 'react-native';
+import { AppState, ScrollView, StyleSheet, View } from 'react-native';
 
 const INTER = { regular: 'Lato-Regular', medium: 'Lato-Regular', semibold: 'Lato-Bold', bold: 'Lato-Bold', extrabold: 'Lato-Black' } as const;
 const BRAND = '#103D30';
@@ -59,6 +63,47 @@ function LinkRow({ icon, title, detail, onPress, last = false }: { icon: IconNam
 export function PersonalInformationScreen() {
   useAppLanguage();
   const user = useAuth();
+  const id = user?.id;
+  const [sending, setSending] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const [notice, setNotice] = useState('');
+  useFocusEffect(useCallback(() => {
+    if (!id) return;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const { user: fresh } = await featureRequest<{ user: User }>(APP_API_URL, '/api/auth/me');
+        if (active && fresh.id === id && getUser()?.id === id) {
+          patchUser({ emailVerified: fresh.emailVerified, phoneVerified: fresh.phoneVerified });
+        }
+      } catch { /* Keep the cached profile while offline. */ }
+    };
+    void refresh();
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') void refresh();
+    });
+    return () => { active = false; subscription.remove(); };
+  }, [id]));
+  useEffect(() => {
+    if (!seconds) return;
+    const timer = setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [seconds]);
+
+  async function resend() {
+    if (sending || seconds) return;
+    setSending(true);
+    setNotice('');
+    try {
+      const result = await featureRequest<{ sent: boolean }>(APP_API_URL, '/api/auth/email/resend', { method: 'POST', body: {} });
+      setNotice(result.sent ? 'Check your inbox and spam folder.' : 'Refresh your profile.');
+    } catch {
+      setNotice('Could not send. Wait a minute and retry. Limit of three emails per hour.');
+    } finally {
+      setSending(false);
+      setSeconds(60);
+    }
+  }
   const go = (path: string) => router.push(path as Href);
   const goBack = () => { if (router.canGoBack()) router.back(); else router.replace('/(tabs)/profile' as Href); };
 
@@ -117,18 +162,20 @@ export function PersonalInformationScreen() {
               label="PHONE"
               value={user?.phone ?? 'Not added'}
               onPress={user && !user.phone ? () => go('/manage/edit-profile') : undefined}
-              trailing={user && !user.phone ? <Chip label="Add" trailingIcon="chevron-forward" /> : undefined}
+              trailing={user && !user.phone ? <Chip label="Add" trailingIcon="chevron-forward" /> : user?.phone ? <Chip label={user.phoneVerified ? 'Verified' : 'Not verified'} /> : undefined}
             />
             <InfoRow
               icon="shield-checkmark-outline"
               label="EMAIL VERIFIED"
-              value={user?.emailVerified ? 'Yes' : 'No'}
+              value={user?.emailVerified ? 'Yes' : user?.email ? 'Not verified' : 'No email'}
               valueTone={user?.emailVerified ? 'good' : undefined}
-              trailing={user?.emailVerified ? <Chip label="Verified" icon="checkmark-circle" /> : undefined}
+              onPress={user?.email && !user.emailVerified && !seconds && !sending ? resend : undefined}
+              trailing={user?.emailVerified ? <Chip label="Verified" icon="checkmark-circle" /> : user?.email ? <Chip label={sending ? 'Sending…' : seconds ? `Resend in ${seconds}s` : 'Verify email'} /> : undefined}
               last
             />
           </View>
 
+          {!!notice && !user?.emailVerified && <Text accessibilityLiveRegion="polite">{notice}</Text>}
           <TouchableOpacity accessibilityRole="button" onPress={() => go('/manage/security')} style={s.secure} activeOpacity={0.85}>
             <View style={s.secureIcon}><Ionicons name="shield-checkmark-outline" size={24} color={ICON_COLOR} /></View>
             <View style={s.flex}>

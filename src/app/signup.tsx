@@ -31,7 +31,7 @@ export default function SignupScreen() {
   const [errors, setErrors] = useState({ name: '', email: '', phone: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'info' | 'error' } | null>(null);
-  const [verificationSent, setVerificationSent] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState('');
   const [signingUp, setSigningUp] = useState(false); // blocking overlay while the backend creates the account
 
   useEffect(() => { warmUpAuthApi(); }, []); // wake a sleeping backend while the person fills the form
@@ -41,7 +41,7 @@ export default function SignupScreen() {
 
   const validateAndSignup = async () => {
     setNotice(null);
-    setVerificationSent(false);
+    setRegisteredEmail('');
     const nextErrors = { name: '', email: '', phone: '', password: '' };
     if (!name.trim()) nextErrors.name = 'Your name is required';
     if (mode === 'email') {
@@ -62,7 +62,8 @@ export default function SignupScreen() {
       if (mode === 'email') {
         setSigningUp(true);
         const result = await signupWithEmail({ name: name.trim(), email: email.trim(), password });
-        setVerificationSent(true);
+        setRegisteredEmail(email.trim());
+        setPassword('');
         setNotice({ tone: 'info', message: result.message + ' Open the verification link in your inbox or spam folder before signing in.' });
       } else if (!phoneOtp.challenge) {
         const number = normalizePhoneInput(cc + phone)!;
@@ -158,7 +159,7 @@ export default function SignupScreen() {
                           onChangeText={(v) => { setNotice(null); setPhone(v.replace(/\D/g, '').slice(0, cc === '+91' ? 10 : 15)); if (errors.phone) setErrors((c) => ({ ...c, phone: '' })); if (phoneOtp.challenge) void phoneOtp.reset(); }} />
                       ) : (
                         <TextInput accessibilityLabel="Email address" autoComplete="email" value={email} placeholder="Enter Email Address" placeholderTextColor={Colors.textLight} autoCapitalize="none" keyboardType="email-address" style={s.idInput}
-                          onChangeText={(v) => { setNotice(null); setVerificationSent(false); setEmail(v); if (errors.email) setErrors((c) => ({ ...c, email: '' })); }} />
+                          onChangeText={(v) => { setNotice(null); setRegisteredEmail(''); setEmail(v); if (errors.email) setErrors((c) => ({ ...c, email: '' })); }} />
                       )}
                     </View>
                     {(mode === 'phone' || !email.trim()) && ccOpen ? (
@@ -188,7 +189,15 @@ export default function SignupScreen() {
                     {mode === 'email' && notice ? <AuthNotice tone={notice.tone}>{notice.message}</AuthNotice> : null}
                   </>
                 )}
-                {mode === 'email' && verificationSent ? <AuthButton label="CONTINUE TO LOG IN" plain onPress={() => router.replace('/login')} /> : <AuthButton label={label} plain muted={muted} loading={busy} onPress={() => void validateAndSignup()} />}
+                {mode === 'email' && registeredEmail ? (
+                  <AuthButton
+                    label="Continue to email sign in"
+                    plain
+                    onPress={() => router.replace({ pathname: '/login', params: { mode: 'email', registeredEmail } })}
+                  />
+                ) : (
+                  <AuthButton label={label} plain muted={muted} loading={busy} onPress={() => void validateAndSignup()} />
+                )}
                 {!verifying ? (
                   <>
                     <TouchableOpacity accessibilityRole="button" onPress={() => { setMode(mode === 'email' ? 'phone' : 'email'); setCcOpen(false); setNotice(null); setErrors({ name: '', email: '', phone: '', password: '' }); if (phoneOtp.challenge) void phoneOtp.reset(); }} style={s.modeLink}><Text style={s.modeLinkText}>{mode === 'email' ? 'Sign up with Mobile' : 'Sign up with Email'}</Text></TouchableOpacity>
